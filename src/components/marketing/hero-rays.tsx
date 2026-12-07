@@ -29,18 +29,18 @@ export function HeroRays() {
         atmosphere={0.25}
         clickPulse={false}
         cursorShadow={false}
-        followMouse={false}
-        glow={0.5}
+        followMouse
+        glow={0.62}
         haze={0.3}
-        intensity={0.95}
+        intensity={1.05}
         lightSpread={0.46}
         maxDevicePixelRatio={1.25}
-        opacity={0.42}
+        opacity={0.62}
         rayDensity={0.75}
         rayLength={2.4}
         raysColor="#5285ff"
         raysOrigin="top-right"
-        raysSpeed={0.12}
+        raysSpeed={0.28}
       />
     </div>
   );

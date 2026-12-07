@@ -14,6 +14,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { HeroRays } from "./hero-rays";
+import { LandingMotion } from "./landing-motion";
 import "./landing.css";
 
 const navigation = [
@@ -26,6 +27,7 @@ const navigation = [
 export function LandingPage() {
   return (
     <main className="landing" id="top">
+      <LandingMotion />
       <Navbar />
       <HeroSection />
       <ProductSection />
@@ -71,6 +73,7 @@ function HeroSection() {
     <section aria-labelledby="hero-title" className="landing-hero">
       <div className="landing-hero-glow" aria-hidden="true" />
       <HeroRays />
+      <div className="landing-hero-beams" aria-hidden="true"><span /><span /><span /></div>
       <div className="landing-container landing-hero-inner">
         <div className="landing-hero-copy">
           <p className="landing-kicker"><span className="landing-kicker-dot" /> A clearer way to run lending</p>
@@ -124,11 +127,11 @@ function WorkspacePreview() {
 function ProductSection() {
   return (
     <section aria-labelledby="workspace-title" className="landing-section landing-product-section" id="workspace">
-      <div className="landing-container landing-product-grid">
+      <div className="landing-container landing-product-grid" data-landing-reveal>
         <div><p className="landing-eyebrow">THE WORKSPACE</p><h2 id="workspace-title">Keep the details connected.</h2></div>
         <p>Move from a borrower profile to the loan, then to the payment history without losing the thread. The preview above uses illustrative, masked records.</p>
       </div>
-      <div className="landing-container landing-capability-strip" aria-label="MortgagePro workflows">
+      <div className="landing-container landing-capability-strip" aria-label="MortgagePro workflows" data-landing-reveal>
         <span><UsersRound size={18} /> Borrower records</span>
         <span><Banknote size={18} /> Loan tracking</span>
         <span><QrCode size={18} /> QR collections</span>
@@ -142,22 +145,22 @@ function Features() {
   return (
     <section aria-labelledby="features-title" className="landing-section landing-feature-section" id="features">
       <div className="landing-container">
-        <div className="landing-section-intro"><p className="landing-eyebrow">BUILT FOR THE DAILY WORK</p><h2 id="features-title">One system across the lending cycle.</h2><p>Each workflow is designed around the records your team uses every day.</p></div>
+        <div className="landing-section-intro" data-landing-reveal><p className="landing-eyebrow">BUILT FOR THE DAILY WORK</p><h2 id="features-title">One system across the lending cycle.</h2><p>Each workflow is designed around the records your team uses every day.</p></div>
         <div className="landing-feature-grid">
-          <article className="landing-feature landing-feature-primary">
+          <article className="landing-feature landing-feature-primary" data-landing-reveal>
             <div className="landing-feature-icon"><LayoutDashboard size={21} /></div>
             <div><h3>See the whole operation</h3><p>Review borrowers, active loans, collections, and overdue loans from the lender dashboard.</p></div>
             <div className="landing-feature-visual" aria-hidden="true"><span>Business overview</span><div><i /><i /><i /><i /></div><em>From overview to detail</em></div>
           </article>
-          <article className="landing-feature">
+          <article className="landing-feature" data-landing-reveal>
             <div className="landing-feature-icon"><QrCode size={21} /></div><h3>Support field collections</h3><p>Collectors can scan a loan QR code and record a daily or custom payment.</p>
             <div className="landing-feature-tag"><Check size={14} /> QR loan lookup</div>
           </article>
-          <article className="landing-feature">
+          <article className="landing-feature" data-landing-reveal>
             <div className="landing-feature-icon"><BellRing size={21} /></div><h3>Stay on top of follow-up</h3><p>Use SMS tools and notification activity alongside your borrower and payment records.</p>
             <div className="landing-feature-tag"><MessageSquareText size={14} /> Communication tools</div>
           </article>
-          <article className="landing-feature landing-feature-wide">
+          <article className="landing-feature landing-feature-wide" data-landing-reveal>
             <div className="landing-feature-icon"><Download size={21} /></div><div><h3>Take your records with you</h3><p>Export borrower and payment data when you need to review it outside the portal.</p></div>
             <div className="landing-export-visual" aria-hidden="true"><span>Borrowers.csv <ArrowUpRight size={15} /></span><span>Payments.csv <ArrowUpRight size={15} /></span></div>
           </article>
@@ -175,8 +178,8 @@ function HowItWorks() {
   ];
   return (
     <section aria-labelledby="how-title" className="landing-section landing-how" id="how-it-works">
-      <div className="landing-container"><p className="landing-eyebrow">HOW IT WORKS</p><h2 id="how-title">From first record to final repayment.</h2>
-        <ol className="landing-steps">{steps.map((step) => <li key={step.number}><span>{step.number}</span><h3>{step.title}</h3><p>{step.detail}</p></li>)}</ol>
+      <div className="landing-container"><p className="landing-eyebrow" data-landing-reveal>HOW IT WORKS</p><h2 id="how-title" data-landing-reveal>From first record to final repayment.</h2>
+        <ol className="landing-steps">{steps.map((step) => <li data-landing-reveal key={step.number}><span>{step.number}</span><h3>{step.title}</h3><p>{step.detail}</p></li>)}</ol>
       </div>
     </section>
   );
@@ -190,12 +193,12 @@ function FAQ() {
     { question: "Can I export my records?", answer: "Borrower and payment exports are available in the lender portal." },
   ];
   return (
-    <section aria-labelledby="faq-title" className="landing-section landing-faq" id="faq"><div className="landing-container landing-faq-grid"><div><p className="landing-eyebrow">COMMON QUESTIONS</p><h2 id="faq-title">A few things to know.</h2><p>Answers about the lender workspace and access process.</p></div><div className="landing-faq-list">{questions.map((item) => <details key={item.question}><summary><span>{item.question}</span><CircleHelp aria-hidden="true" size={18} /></summary><p>{item.answer}</p></details>)}</div></div></section>
+    <section aria-labelledby="faq-title" className="landing-section landing-faq" id="faq"><div className="landing-container landing-faq-grid"><div data-landing-reveal><p className="landing-eyebrow">COMMON QUESTIONS</p><h2 id="faq-title">A few things to know.</h2><p>Answers about the lender workspace and access process.</p></div><div className="landing-faq-list" data-landing-reveal>{questions.map((item) => <details key={item.question}><summary><span>{item.question}</span><CircleHelp aria-hidden="true" size={18} /></summary><p>{item.answer}</p></details>)}</div></div></section>
   );
 }
 
 function CallToAction() {
-  return <section aria-labelledby="cta-title" className="landing-cta"><div className="landing-container landing-cta-inner"><div><p className="landing-eyebrow">READY WHEN YOU ARE</p><h2 id="cta-title">Bring your lending work into focus.</h2><p>Request a lender account to start managing your operation in MortgagePro.</p></div><Link className="landing-button" href="/auth/register">Request lender access <ArrowRight aria-hidden="true" size={18} /></Link></div></section>;
+  return <section aria-labelledby="cta-title" className="landing-cta"><div className="landing-container landing-cta-inner" data-landing-reveal><div><p className="landing-eyebrow">READY WHEN YOU ARE</p><h2 id="cta-title">Bring your lending work into focus.</h2><p>Request a lender account to start managing your operation in MortgagePro.</p></div><Link className="landing-button" href="/auth/register">Request lender access <ArrowRight aria-hidden="true" size={18} /></Link></div></section>;
 }
 
 function Footer() {

@@ -67,6 +67,19 @@ test.describe("public authentication surfaces", () => {
     await expectNoSeriousAccessibilityViolations(page);
   });
 
+  test("@public landing motion respects reduced-motion preference", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "One browser is enough for the motion preference check");
+
+    await page.goto("/");
+    await expect.poll(() => page.locator(".landing-preview").evaluate((element) => getComputedStyle(element).animationName)).not.toBe("none");
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await expect(page.locator(".landing-preview")).toBeVisible();
+    expect(await page.locator(".landing-preview").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+    await expect(page.locator(".landing-rays canvas")).toHaveCount(0);
+  });
+
   test("@public mobile inputs use a zoom-safe font size", async ({ page }, testInfo) => {
     test.skip(
       !["iphone-critical", "android-critical"].includes(testInfo.project.name),

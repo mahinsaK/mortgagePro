@@ -13,3 +13,7 @@ Only what exists in the code today. Planned work is in `redesign-roadmap.md`.
 - **Form dialogs:** add `form-sheet` to the dialog, `form-sheet-header` to its title row and `form-sheet-footer` to the submit row, so both stay visible on phones.
 - **Confirmations:** do not use `window.confirm`. For a form submit use `ConfirmSubmitButton` (`src/components/ui/confirm-submit-button.tsx`); otherwise use `ConfirmDialog` (`src/components/ui/confirm-dialog.tsx`). Both focus Cancel first.
 - **Dropdowns:** use `Select` (`src/components/ui/select.tsx`), not `<select>`. Give it a `label`; with `name` it submits with the form.
+
+## Loading and errors
+
+A page draws its heading and its data-free actions first. Each data block sits in its own `PageSection` with a placeholder shaped like the content and an error title. A slow or failed block shows that state alone, with its own "Try again"; the rest of the page keeps working. Key the section by the URL filters it depends on. An action that depends on a record (such as Create loan) appears only after that record is confirmed to belong to the lender.

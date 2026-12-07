@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { PageSection } from "@/components/ui/page-section";
+import { ListSkeleton } from "@/components/ui/section-skeletons";
 import { isValidDateOnly } from "@/features/notifications/domain/dto";
 import { getLoansPageData } from "@/server/services/lending-service";
 import type { LoanAttentionFilter } from "@/server/services/lending-service";
@@ -6,7 +8,7 @@ import { LoansInfiniteList } from "@/features/loans/components/loans-infinite-li
 
 export const dynamic = "force-dynamic";
 
-/** Renders the first filtered loan page and delegates later pages to the client. */
+/** Renders the loan page shell; the filtered list loads on its own. */
 export default async function LoansPage({
   searchParams,
 }: {
@@ -15,13 +17,6 @@ export default async function LoansPage({
   const { asOf, attention: requestedAttention } = await searchParams;
   const attention = normalizeAttention(requestedAttention);
   const normalizedAsOf = asOf && isValidDateOnly(asOf) ? asOf : undefined;
-  const { loans, pageInfo } = await getLoansPageData({
-    asOf: normalizedAsOf,
-    attention,
-    page: 1,
-    pageSize: 20,
-  });
-
   return (
     <div>
       <div className="mb-4 sm:mb-8">
@@ -49,17 +44,31 @@ export default async function LoansPage({
         </div>
       ) : null}
 
-      <section className="portal-card overflow-hidden">
-        <div className="border-b border-[#dfe5ec] px-5 py-4">
-          <h2 className="text-lg font-semibold">Loans list</h2>
-        </div>
-        <LoansInfiniteList
-          asOf={attention ? normalizedAsOf : undefined}
-          attention={normalizedAsOf ? attention : undefined}
-          initialPage={{ items: loans, pageInfo }}
-        />
-      </section>
+      <PageSection
+        errorTitle="Loans could not load"
+        fallback={<ListSkeleton label="Loading loans…" title="Loans list" />}
+        key={`${attention ?? "all"}:${normalizedAsOf ?? ""}`}
+      >
+        <LoansSection asOf={normalizedAsOf} attention={attention} />
+      </PageSection>
     </div>
+  );
+}
+
+async function LoansSection({ asOf, attention }: { asOf?: string; attention?: LoanAttentionFilter }) {
+  const { loans, pageInfo } = await getLoansPageData({ asOf, attention, page: 1, pageSize: 20 });
+
+  return (
+    <section className="portal-card overflow-hidden">
+      <div className="border-b border-[#dfe5ec] px-5 py-4">
+        <h2 className="text-lg font-semibold">Loans list</h2>
+      </div>
+      <LoansInfiniteList
+        asOf={attention ? asOf : undefined}
+        attention={asOf ? attention : undefined}
+        initialPage={{ items: loans, pageInfo }}
+      />
+    </section>
   );
 }
 

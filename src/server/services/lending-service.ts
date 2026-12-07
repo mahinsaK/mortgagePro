@@ -14,6 +14,7 @@ export type {
 
 export {
   getBorrowerLoansPageData,
+  getBorrowerHeaderData,
   getBorrowerProfileData,
   getBorrowersExportData,
   getBorrowersPageData,

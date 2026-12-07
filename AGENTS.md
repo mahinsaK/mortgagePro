@@ -13,6 +13,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Show record statuses with `StatusBadge`; take colours from `--mp-*` tokens, not new hex classes.
 - An infinite list seeded with a server page must also call `useServerPage`, or it shows old records after a change.
 - Interactive table rows need a real button or link in the row for keyboard users.
+- Portal pages must not await data before rendering. Put each data block in its own `PageSection` so headings and actions stay usable.
 - Ask before changing financial calculations, payment rules, deletion behaviour or permissions.
 - See `docs/design-system.md` and `docs/redesign-validation.md`.
 

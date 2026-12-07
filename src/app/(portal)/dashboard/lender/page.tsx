@@ -1,4 +1,5 @@
-import { Suspense } from "react";
+import { PageSection } from "@/components/ui/page-section";
+import { CardSkeletons, ListSkeleton } from "@/components/ui/section-skeletons";
 import { getLenderDashboardLoansData, getLenderDashboardStatsData } from "@/features/dashboard/server/dashboard-service";
 import { LenderDashboardLoansPanel } from "@/features/dashboard/components/lender-dashboard-loans-panel";
 import { LenderDashboardStats } from "@/features/dashboard/components/lender-dashboard-stats";
@@ -19,13 +20,24 @@ export default async function LenderDashboardPage({
     <div>
       <h1 className="sr-only">Business overview</h1>
 
-      <Suspense fallback={<DashboardSectionLoading label="Loading business totals…" />}>
+      <PageSection
+        errorClassName="mb-6"
+        errorTitle="Business totals could not load"
+        fallback={
+          <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <CardSkeletons count={4} label="Loading business totals…" />
+          </div>
+        }
+      >
         <DashboardStatsSection today={today} />
-      </Suspense>
+      </PageSection>
 
-      <Suspense fallback={<DashboardSectionLoading label="Loading recent loans…" />}>
+      <PageSection
+        errorTitle="Recent loans could not load"
+        fallback={<ListSkeleton label="Loading recent loans…" title="Loans" />}
+      >
         <DashboardLoansSection query={q ?? ""} />
-      </Suspense>
+      </PageSection>
     </div>
   );
 }
@@ -38,19 +50,6 @@ async function DashboardStatsSection({ today }: { today: string }) {
 async function DashboardLoansSection({ query }: { query: string }) {
   const dashboard = await getLenderDashboardLoansData({ page: 1, query });
   return <LenderDashboardLoansPanel initialPage={{ items: dashboard.loans, pageInfo: dashboard.pageInfo }} initialQuery={query} />;
-}
-
-function DashboardSectionLoading({ label }: { label: string }) {
-  return (
-    <div aria-live="polite" className="mb-6 rounded-xl border border-[#dfe5ec] bg-white p-5" role="status">
-      <span className="text-sm font-medium text-[#657386]">{label}</span>
-      <div aria-hidden="true" className="mt-4 grid animate-pulse gap-3 sm:grid-cols-4 motion-reduce:animate-none">
-        {Array.from({ length: 4 }, (_, index) => (
-          <div className="h-20 rounded-lg bg-[#eef2f6]" key={index} />
-        ))}
-      </div>
-    </div>
-  );
 }
 
 function toColomboDateInputValue(date: Date) {

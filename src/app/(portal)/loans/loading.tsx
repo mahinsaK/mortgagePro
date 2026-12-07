@@ -1,5 +1,5 @@
 import { PortalListLoading } from "@/components/ui/portal-list-loading";
 
 export default function Loading() {
-  return <PortalListLoading title="Loan records" />;
+  return <PortalListLoading eyebrow="Loans" listTitle="Loans list" title="Loan records" />;
 }

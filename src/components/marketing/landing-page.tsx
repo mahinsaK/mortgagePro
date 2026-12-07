@@ -11,6 +11,7 @@ import {
   Download,
   HandCoins,
   LayoutDashboard,
+  MessageCircle,
   MessageSquareText,
   Plus,
   QrCode,
@@ -264,7 +265,7 @@ function CallToAction() {
 
 function Footer() {
   return (
-    <footer className="landing-footer">
+    <footer className="landing-footer" id="contact">
       <div className="landing-container landing-footer-inner">
         <div className="landing-footer-brand">
           <Link className="landing-brand" href="/">
@@ -275,9 +276,10 @@ function Footer() {
         </div>
         <div className="landing-footer-contact">
           <h2>Need lender access?</h2>
-          <p>Submit the request form first. Then message us on WhatsApp to confirm your details and help us review your account promptly.</p>
-          <a href={lenderWhatsAppHref} rel="noopener noreferrer" target="_blank">
-            WhatsApp {lenderWhatsAppDisplayNumber}
+          <p>Submit the request form, then message us to confirm your details and help us review your account.</p>
+          <a aria-label={`Message MortgagePro on WhatsApp at ${lenderWhatsAppDisplayNumber} (opens in a new tab)`} href={lenderWhatsAppHref} rel="noopener noreferrer" target="_blank">
+            <MessageCircle aria-hidden="true" size={18} />
+            <span>WhatsApp {lenderWhatsAppDisplayNumber}</span>
             <ArrowUpRight aria-hidden="true" size={16} />
           </a>
         </div>

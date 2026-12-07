@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { PageSection } from "@/components/ui/page-section";
+import { ListSkeleton } from "@/components/ui/section-skeletons";
+import { DailyCollectionsDateFilter } from "@/features/payments/components/daily-collections-date-filter";
 import {
   getDailyCollectionCollectors,
   getDailyCollectionsData,
@@ -7,7 +10,7 @@ import { DailyCollectionsTable } from "@/features/payments/components/daily-coll
 
 export const dynamic = "force-dynamic";
 
-/** Renders the selected day's first tenant-scoped collection page. */
+/** Renders the daily page shell; the selected day loads on its own. */
 export default async function DailyCollectionsPage({
   searchParams,
 }: {
@@ -15,10 +18,6 @@ export default async function DailyCollectionsPage({
 }) {
   const { date } = await searchParams;
   const selectedDate = date || toDateInputValue(new Date());
-  const [{ payments, pageInfo }, collectors] = await Promise.all([
-    getDailyCollectionsData(selectedDate, { page: 1, pageSize: 20 }),
-    getDailyCollectionCollectors(),
-  ]);
 
   return (
     <div>
@@ -37,13 +36,30 @@ export default async function DailyCollectionsPage({
         </Link>
       </div>
 
-      <DailyCollectionsTable
-        collectors={collectors}
-        initialPage={{ items: payments, pageInfo }}
+      <PageSection
+        errorActions={<DailyCollectionsDateFilter selectedDate={selectedDate} />}
+        errorTitle="Collections for this day could not load"
+        fallback={<ListSkeleton label="Loading collections…" title="Collection details" />}
         key={selectedDate}
-        selectedDate={selectedDate}
-      />
+      >
+        <DailyCollectionsSection selectedDate={selectedDate} />
+      </PageSection>
     </div>
+  );
+}
+
+async function DailyCollectionsSection({ selectedDate }: { selectedDate: string }) {
+  const [{ payments, pageInfo }, collectors] = await Promise.all([
+    getDailyCollectionsData(selectedDate, { page: 1, pageSize: 20 }),
+    getDailyCollectionCollectors(),
+  ]);
+
+  return (
+    <DailyCollectionsTable
+      collectors={collectors}
+      initialPage={{ items: payments, pageInfo }}
+      selectedDate={selectedDate}
+    />
   );
 }
 

@@ -4,13 +4,12 @@ import { LenderProfileForm } from "@/features/settings/components/lender-profile
 import { LenderPasswordForm } from "@/features/settings/components/lender-password-form";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { ThemeSettings } from "@/features/settings/components/theme-settings";
+import { PageSection } from "@/components/ui/page-section";
+import { LinesSkeleton } from "@/components/ui/section-skeletons";
 
 export const dynamic = "force-dynamic";
 
-export default async function SettingsPage() {
-  const lender = await getPrimaryLender();
-  const contact = parseContactInfo(lender?.contactInfo ?? "");
-
+export default function SettingsPage() {
   return (
     <div>
       <div className="mb-6 sm:mb-8">
@@ -24,14 +23,12 @@ export default async function SettingsPage() {
           <h2 className="mt-1 text-lg font-semibold">Update profile</h2>
           <p className="mt-2 text-sm text-[var(--mp-muted)]">Keep the business details your team uses to identify this workspace up to date.</p>
         </div>
-        <LenderProfileForm
-          address={contact.address}
-          companyName={lender?.companyName ?? ""}
-          currency={lender?.currency ?? "LKR"}
-          email={lender?.email ?? ""}
-          phone={contact.phone}
-          status={formatStatus(lender?.status)}
-        />
+        <PageSection
+          errorTitle="Business details could not load"
+          fallback={<LinesSkeleton label="Loading business details…" />}
+        >
+          <ProfileSection />
+        </PageSection>
       </section>
 
       <section className="portal-card mt-5 max-w-3xl p-4 sm:mt-6 sm:p-6">
@@ -78,6 +75,22 @@ export default async function SettingsPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+async function ProfileSection() {
+  const lender = await getPrimaryLender();
+  const contact = parseContactInfo(lender?.contactInfo ?? "");
+
+  return (
+    <LenderProfileForm
+      address={contact.address}
+      companyName={lender?.companyName ?? ""}
+      currency={lender?.currency ?? "LKR"}
+      email={lender?.email ?? ""}
+      phone={contact.phone}
+      status={formatStatus(lender?.status)}
+    />
   );
 }
 

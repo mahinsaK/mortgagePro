@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Script from "next/script";
 import { NavigationProgress } from "@/components/ui/navigation-progress";
 import "@/styles/globals.css";
 import "@/styles/theme.css";
@@ -42,6 +43,9 @@ export default function RootLayout({
         className="min-h-full flex flex-col"
         suppressHydrationWarning
       >
+        <Script id="mortgagepro-initial-theme" strategy="beforeInteractive">
+          {`try { const portal = /^\\/(dashboard|borrowers|collectors|loans|payments|sms|settings|notifications)(\\/|$)/.test(location.pathname); const saved = localStorage.getItem("mortgagepro-theme"); document.documentElement.dataset.theme = portal ? (saved === "light" || saved === "dark" ? saved : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : "light"; } catch { document.documentElement.dataset.theme = "light"; }`}
+        </Script>
         <Suspense fallback={null}>
           <NavigationProgress />
         </Suspense>

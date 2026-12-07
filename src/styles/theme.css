@@ -9,6 +9,10 @@
   --mp-card-surface: #ffffff;
   --mp-card-border: #e4eaf2;
   --mp-card-shadow: 0 14px 38px rgb(25 49 99 / 0.07), 0 2px 7px rgb(25 49 99 / 0.035);
+  --mp-portal-background: #f4f7ff;
+  --mp-nav-active: #e8f0ff;
+  --mp-signout-hover: #fef2f2;
+  --mp-signout-text: #b91c1c;
 }
 
 :root[data-theme="dark"] {
@@ -24,6 +28,19 @@
   --mp-card-surface: #171d24;
   --mp-card-border: #344151;
   --mp-card-shadow: 0 14px 38px rgb(0 0 0 / 0.22), 0 2px 7px rgb(0 0 0 / 0.12);
+  --mp-portal-background: #101419;
+  --mp-nav-active: #203754;
+  --mp-signout-hover: #3a242b;
+  --mp-signout-text: #fda4af;
+}
+
+.portal-shell {
+  background-color: var(--mp-portal-background);
+  background-image: radial-gradient(circle at 90% 0%, rgb(219 234 254 / 0.55), transparent 34rem);
+}
+
+:root[data-theme="dark"] .portal-shell {
+  background-image: none;
 }
 
 /* Shared lender-portal surface: one visual treatment for lists, metrics, and settings. */
@@ -63,7 +80,7 @@
 }
 
 .portal-topbar {
-  background-color: rgb(255 255 255 / 95%);
+  background-color: rgb(249 251 255 / 95%);
 }
 
 :root[data-theme="dark"] .portal-topbar {

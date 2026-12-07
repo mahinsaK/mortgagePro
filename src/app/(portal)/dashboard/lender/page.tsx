@@ -1,4 +1,5 @@
-import { getLenderDashboardData } from "@/features/dashboard/server/dashboard-service";
+import { Suspense } from "react";
+import { getLenderDashboardLoansData, getLenderDashboardStatsData } from "@/features/dashboard/server/dashboard-service";
 import { DashboardDateTime } from "@/features/dashboard/components/dashboard-date-time";
 import { LenderDashboardLoansPanel } from "@/features/dashboard/components/lender-dashboard-loans-panel";
 import { LenderDashboardStats } from "@/features/dashboard/components/lender-dashboard-stats";
@@ -12,10 +13,6 @@ export default async function LenderDashboardPage({
   searchParams: Promise<{ page?: string; q?: string }>;
 }) {
   const { q } = await searchParams;
-  const dashboard = await getLenderDashboardData({
-    page: 1,
-    query: q,
-  });
   const now = new Date();
   const today = toColomboDateInputValue(now);
 
@@ -31,15 +28,36 @@ export default async function LenderDashboardPage({
         <DashboardDateTime initialIso={now.toISOString()} />
       </div>
 
-      <LenderDashboardStats
-        stats={dashboard.stats}
-        today={today}
-      />
+      <Suspense fallback={<DashboardSectionLoading label="Loading business totals…" />}>
+        <DashboardStatsSection today={today} />
+      </Suspense>
 
-      <LenderDashboardLoansPanel
-        initialPage={{ items: dashboard.loans, pageInfo: dashboard.pageInfo }}
-        initialQuery={q ?? ""}
-      />
+      <Suspense fallback={<DashboardSectionLoading label="Loading recent loans…" />}>
+        <DashboardLoansSection query={q ?? ""} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function DashboardStatsSection({ today }: { today: string }) {
+  const stats = await getLenderDashboardStatsData();
+  return <LenderDashboardStats stats={stats} today={today} />;
+}
+
+async function DashboardLoansSection({ query }: { query: string }) {
+  const dashboard = await getLenderDashboardLoansData({ page: 1, query });
+  return <LenderDashboardLoansPanel initialPage={{ items: dashboard.loans, pageInfo: dashboard.pageInfo }} initialQuery={query} />;
+}
+
+function DashboardSectionLoading({ label }: { label: string }) {
+  return (
+    <div aria-live="polite" className="mb-6 rounded-xl border border-[#dfe5ec] bg-white p-5" role="status">
+      <span className="text-sm font-medium text-[#657386]">{label}</span>
+      <div aria-hidden="true" className="mt-4 grid animate-pulse gap-3 sm:grid-cols-4 motion-reduce:animate-none">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div className="h-20 rounded-lg bg-[#eef2f6]" key={index} />
+        ))}
+      </div>
     </div>
   );
 }

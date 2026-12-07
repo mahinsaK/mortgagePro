@@ -1,9 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import type { LoanRow } from "@/server/services/lending-service";
-import { LoanDetailsDialog } from "@/features/loans/components/loan-details-dialog";
 import { LoanQrTableActions } from "@/features/loans/components/loan-qr-table-actions";
+
+const LoanDetailsDialog = dynamic(
+  () => import("@/features/loans/components/loan-details-dialog").then((module) => module.LoanDetailsDialog),
+  { loading: () => <p className="p-4 text-sm text-[#657386]" role="status">Opening loan details…</p> },
+);
 
 export function LoansTable({ loans }: { loans: LoanRow[] }) {
   const [selectedLoan, setSelectedLoan] = useState<LoanRow | null>(null);

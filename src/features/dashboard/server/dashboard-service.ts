@@ -135,6 +135,42 @@ export async function getLenderDashboardData(
   };
 }
 
+/** Loads dashboard totals independently of the searchable loan list. */
+export async function getLenderDashboardStatsData(): Promise<DashboardStat[]> {
+  const lender = await getPrimaryLender();
+  if (!lender) return emptyStats();
+
+  const todayRange = getDateRange(toColomboDateInputValue(new Date()));
+  const [totalBorrowers, activeLoans, todaysPayments, overdueLoanCount] =
+    await Promise.all([
+      listTenantDocuments("borrowers", lender.id, [Query.limit(1), Query.select(["$id"])]),
+      listTenantDocuments("loans", lender.id, [Query.equal("status", "active"), Query.limit(1), Query.select(["$id"])]),
+      listTenantDocuments("payments", lender.id, [
+        Query.greaterThanEqual("date", todayRange.start),
+        Query.lessThan("date", todayRange.end),
+        Query.limit(MAX_DAILY_PAYMENT_LIMIT),
+        Query.select(["amount"]),
+      ]),
+      listTenantDocuments("loans", lender.id, [
+        Query.equal("status", ["active", "overdue"]),
+        Query.lessThan("end_date", todayRange.start),
+        Query.limit(1),
+        Query.select(["$id"]),
+      ]),
+    ]);
+
+  const todaysCollection = todaysPayments.documents.reduce(
+    (total, payment) => total + Number(payment.amount ?? 0),
+    0,
+  );
+  return [
+    { label: "Total borrowers", value: String(totalBorrowers.total), change: "Registered profiles" },
+    { label: "Active loans", value: String(activeLoans.total), change: "Currently running" },
+    { label: "Today's collection", value: formatMoney(todaysCollection, lender.currency), change: "Collected today" },
+    { label: "Overdue loans", value: String(overdueLoanCount.total), change: "Past the end date" },
+  ];
+}
+
 /** Loads only the dashboard loan list without recalculating dashboard totals. */
 export async function getLenderDashboardLoansData(
   options: DashboardOptions = {},

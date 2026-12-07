@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { userAgentFromString } from "next/server";
+import { WavyBackground } from "@/components/velora/wavy-background";
 import { requireActiveCollectorPrincipal } from "@/server/services/collector-auth-service";
 import { resolvePrimaryLender } from "@/server/services/lender-service";
 
@@ -34,5 +35,12 @@ export default async function Home() {
     redirect("/auth/unavailable");
   }
 
-  redirect("/auth/login");
+  return (
+    <main className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-background">
+      <WavyBackground />
+      <h1 className="relative text-3xl font-semibold tracking-tight">
+        Landing page
+      </h1>
+    </main>
+  );
 }

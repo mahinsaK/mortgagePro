@@ -19,17 +19,28 @@ const INITIAL_UPDATE_STATE: UpdateCollectorActionState = {
 
 export function CollectorsTable({ collectors }: { collectors: CollectorRow[] }) {
   const [copiedUsername, setCopiedUsername] = useState("");
+  const [copyError, setCopyError] = useState("");
 
   async function copyUsername(username: string) {
-    await navigator.clipboard.writeText(username);
-    setCopiedUsername(username);
-    window.setTimeout(() => {
-      setCopiedUsername((current) => (current === username ? "" : current));
-    }, 2000);
+    try {
+      await navigator.clipboard.writeText(username);
+      setCopyError("");
+      setCopiedUsername(username);
+      window.setTimeout(() => {
+        setCopiedUsername((current) => (current === username ? "" : current));
+      }, 2000);
+    } catch {
+      setCopiedUsername("");
+      setCopyError("Could not copy the username. Select and copy it manually.");
+    }
   }
 
   return (
     <>
+      <span aria-live="polite" className="sr-only">
+        {copyError || (copiedUsername ? "Username copied" : "")}
+      </span>
+      {copyError ? <p className="m-3 rounded-md border border-[#fecaca] bg-[#fef2f2] p-3 text-sm text-[#b91c1c]" role="alert">{copyError}</p> : null}
       <div className="divide-y divide-[#eef2f6] @min-[600px]:grid @min-[600px]:grid-cols-2 @min-[600px]:gap-3 @min-[600px]:divide-y-0 @min-[600px]:bg-[#f8fafc] @min-[600px]:p-3 @min-[1040px]:hidden">
         {collectors.map((collector) => (
           <article className="min-w-0 p-4 @min-[600px]:rounded-lg @min-[600px]:border @min-[600px]:border-[#dfe5ec] @min-[600px]:bg-white" key={collector.id}>

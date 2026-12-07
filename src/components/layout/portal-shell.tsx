@@ -9,6 +9,7 @@ import { NotificationOwnerProvider } from "@/features/notifications/components/n
 import { SessionKeepAlive } from "@/features/auth/components/session-keep-alive";
 
 type Theme = "light" | "dark";
+type ThemePreference = Theme | "system";
 type SidebarState = "collapsed" | "expanded";
 type ShellLender = {
   companyName: string;
@@ -32,16 +33,21 @@ export function PortalShell({
     getSidebarSnapshot,
     getSidebarServerSnapshot,
   );
-  const theme = useSyncExternalStore(
+  const themePreference = useSyncExternalStore(
     subscribeToPreferences,
     getThemeSnapshot,
     getThemeServerSnapshot,
   );
+  const systemTheme = useSyncExternalStore(subscribeToSystemTheme, getSystemTheme, getSystemThemeServerSnapshot);
+  const theme: Theme = themePreference === "system" ? systemTheme : themePreference;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const collapsed = sidebar === "collapsed";
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    return () => {
+      document.documentElement.dataset.theme = "light";
+    };
   }, [theme]);
 
   useEffect(() => {
@@ -60,9 +66,8 @@ export function PortalShell({
     window.dispatchEvent(new Event(preferencesEvent));
   }
 
-  function toggleTheme() {
-    const next = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
+  function changeTheme(next: ThemePreference) {
+    document.documentElement.dataset.theme = next === "system" ? getSystemTheme() : next;
     window.localStorage.setItem("mortgagepro-theme", next);
     window.dispatchEvent(new Event(preferencesEvent));
   }
@@ -73,7 +78,7 @@ export function PortalShell({
       ownerKey={notificationOwnerKey}
     >
       <SessionKeepAlive kind="lender" />
-      <div className="min-h-[100dvh] overflow-x-clip bg-[#f6f7f9] text-[#15191f]">
+      <div className="portal-shell min-h-[100dvh] overflow-x-clip text-[#15191f]">
       {mobileMenuOpen ? (
         <button
           aria-label="Close navigation menu"
@@ -120,8 +125,9 @@ export function PortalShell({
               </p>
               <HeaderActions
                 lender={lender}
-                onToggleTheme={toggleTheme}
+                onChangeTheme={changeTheme}
                 theme={theme}
+                themePreference={themePreference}
               />
             </div>
           </div>
@@ -146,12 +152,26 @@ function subscribeToPreferences(callback: () => void) {
   };
 }
 
-function getThemeSnapshot(): Theme {
+function getThemeSnapshot(): ThemePreference {
   const savedTheme = window.localStorage.getItem("mortgagepro-theme");
-  return savedTheme === "dark" || savedTheme === "light" ? savedTheme : "light";
+  return savedTheme === "dark" || savedTheme === "light" ? savedTheme : "system";
 }
 
-function getThemeServerSnapshot(): Theme {
+function getThemeServerSnapshot(): ThemePreference {
+  return "system";
+}
+
+function subscribeToSystemTheme(callback: () => void) {
+  const query = window.matchMedia("(prefers-color-scheme: dark)");
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+
+function getSystemTheme(): Theme {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function getSystemThemeServerSnapshot(): Theme {
   return "light";
 }
 

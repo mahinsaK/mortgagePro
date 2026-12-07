@@ -3,7 +3,7 @@
 import Link from "next/link";
 import * as Popover from "@radix-ui/react-popover";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { Moon, Settings, Sun } from "lucide-react";
+import { Check, Monitor, Moon, Settings, Sun } from "lucide-react";
 import { NotificationPopover } from "@/features/notifications/components/local-notifications";
 
 type HeaderLender = {
@@ -16,27 +16,41 @@ type HeaderLender = {
 export function HeaderActions({
   lender,
   theme,
-  onToggleTheme,
+  themePreference,
+  onChangeTheme,
 }: {
   lender: HeaderLender | null;
   theme: "light" | "dark";
-  onToggleTheme: () => void;
+  themePreference: "light" | "dark" | "system";
+  onChangeTheme: (theme: "light" | "dark" | "system") => void;
 }) {
   const contactInfo = parseContactInfo(lender?.contactInfo ?? "");
 
   return (
     <Tooltip.Provider delayDuration={150}>
       <div className="flex items-center gap-2 lg:gap-3">
-        <TooltipButton
-          label={theme === "dark" ? "Switch to light mode" : "Switch to night mode"}
-          onClick={onToggleTheme}
-        >
-          {theme === "dark" ? (
-            <Sun aria-hidden="true" size={18} strokeWidth={2} />
-          ) : (
-            <Moon aria-hidden="true" size={18} strokeWidth={2} />
-          )}
-        </TooltipButton>
+        <Popover.Root>
+          <Popover.Trigger asChild>
+            <button aria-label={`Appearance: ${themePreference === "system" ? `system (${theme})` : theme}`} className="flex size-11 items-center justify-center gap-2 rounded-xl border border-[#cfd8e3] bg-white text-[#2d3745] transition-colors hover:bg-[#f8fafc] sm:w-auto sm:px-3" type="button">
+              {theme === "dark" ? <Moon aria-hidden="true" size={18} /> : <Sun aria-hidden="true" size={18} />}
+              <span className="hidden text-sm font-medium sm:inline">{themePreference === "system" ? "System" : theme === "dark" ? "Dark" : "Light"}</span>
+            </button>
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Content align="end" className="z-50 w-48 rounded-xl border border-[var(--mp-border)] bg-[var(--mp-surface)] p-2 text-[var(--foreground)] shadow-xl" sideOffset={10}>
+              <p className="px-2 py-2 text-xs font-semibold text-[var(--mp-muted)]">Appearance</p>
+              {(["light", "dark", "system"] as const).map((option) => {
+                const Icon = option === "light" ? Sun : option === "dark" ? Moon : Monitor;
+                return <button aria-pressed={themePreference === option} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left text-sm hover:bg-[var(--mp-surface-muted)] aria-pressed:bg-[var(--mp-surface-muted)]" key={option} onClick={() => onChangeTheme(option)} type="button">
+                  <Icon aria-hidden="true" size={17} />
+                  <span className="flex-1 capitalize">{option}</span>
+                  {themePreference === option ? <Check aria-hidden="true" size={16} /> : null}
+                </button>;
+              })}
+              <p className="px-2 py-2 text-xs leading-4 text-[var(--mp-muted)]" role="status">{themePreference === "system" ? `Following device: ${theme}` : `${themePreference === "dark" ? "Dark" : "Light"} mode selected`}</p>
+            </Popover.Content>
+          </Popover.Portal>
+        </Popover.Root>
 
         <NotificationPopover />
 
@@ -102,32 +116,6 @@ function parseContactInfo(value: string) {
   } catch {
     return { phone: value, address: "" };
   }
-}
-
-function TooltipButton({
-  children,
-  label,
-  onClick,
-}: {
-  children: React.ReactNode;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <Tooltip.Root>
-      <Tooltip.Trigger asChild>
-        <button
-          aria-label={label}
-          className="flex size-11 items-center justify-center rounded-xl border border-[#cfd8e3] bg-white text-[#2d3745] transition hover:border-[#94a3b8] hover:bg-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#dbeafe] lg:size-10"
-          onClick={onClick}
-          type="button"
-        >
-          {children}
-        </button>
-      </Tooltip.Trigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip.Root>
-  );
 }
 
 function PopoverIconButton({

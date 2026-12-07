@@ -48,13 +48,13 @@ test.describe("public authentication surfaces", () => {
     await expectNoSeriousAccessibilityViolations(page);
   });
 
-  test("@public @critical root opens lender login", async ({
+  test("@public @critical root shows the landing placeholder", async ({
     page,
   }) => {
     await page.goto("/");
 
-    await expect(page).toHaveURL(/\/auth\/login$/);
-    await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { name: "Landing page" })).toBeVisible();
     await expectNoHorizontalOverflow(page);
     await expectNoSeriousAccessibilityViolations(page);
   });

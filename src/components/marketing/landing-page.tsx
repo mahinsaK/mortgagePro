@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MortgageProMark } from "@/components/brand/mortgagepro-mark";
+import { lenderWhatsAppDisplayNumber, lenderWhatsAppHref } from "@/shared/lender-contact";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -262,5 +263,31 @@ function CallToAction() {
 }
 
 function Footer() {
-  return <footer className="landing-footer"><div className="landing-container landing-footer-inner"><Link className="landing-brand" href="/"><span className="landing-brand-mark"><MortgageProMark /></span><span>MortgagePro</span></Link><nav aria-label="Footer navigation"><Link href="/auth/login">Sign in</Link><Link href="/auth/register">Request access</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav><span>Built for lending operations.</span></div></footer>;
+  return (
+    <footer className="landing-footer">
+      <div className="landing-container landing-footer-inner">
+        <div className="landing-footer-brand">
+          <Link className="landing-brand" href="/">
+            <span className="landing-brand-mark"><MortgageProMark /></span>
+            <span>MortgagePro</span>
+          </Link>
+          <p>Built for lending operations.</p>
+        </div>
+        <div className="landing-footer-contact">
+          <h2>Need lender access?</h2>
+          <p>Submit the request form first. Then message us on WhatsApp to confirm your details and help us review your account promptly.</p>
+          <a href={lenderWhatsAppHref} rel="noopener noreferrer" target="_blank">
+            WhatsApp {lenderWhatsAppDisplayNumber}
+            <ArrowUpRight aria-hidden="true" size={16} />
+          </a>
+        </div>
+        <nav aria-label="Footer navigation">
+          <Link href="/auth/login">Sign in</Link>
+          <Link href="/auth/register">Request access</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+        </nav>
+      </div>
+    </footer>
+  );
 }

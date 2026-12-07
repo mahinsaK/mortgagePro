@@ -318,7 +318,7 @@ export async function registerLenderAction(formData: FormData) {
     headers: requestHeaders,
   });
   redirectWithAuthStatus(
-    "/auth/login",
+    "/auth/register?request=received",
     "success",
     "Registration received. Your account is awaiting approval.",
   );

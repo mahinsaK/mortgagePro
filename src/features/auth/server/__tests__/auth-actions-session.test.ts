@@ -228,7 +228,7 @@ describe("lender session actions", () => {
 
   it("registers a lender as inactive without creating a session", async () => {
     await expect(registerLenderAction(registrationForm())).rejects.toThrow(
-      "redirect:/auth/login?status=success",
+      "redirect:/auth/register?request=received&status=success",
     );
 
     expect(mocks.createDocument).toHaveBeenCalledWith(

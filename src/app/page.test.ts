@@ -1,4 +1,3 @@
-import { isValidElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -24,10 +23,9 @@ vi.mock("@/server/services/lender-service", () => ({
   resolvePrimaryLender: mocks.resolvePrimaryLender,
 }));
 
-import { LandingPage } from "@/features/marketing/components/landing-page";
 import Home from "./page";
 
-describe("home landing and session routing", () => {
+describe("home session routing", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.deviceType = undefined;
@@ -38,33 +36,21 @@ describe("home landing and session routing", () => {
     });
   });
 
-  it("renders the landing page for an anonymous desktop browser", async () => {
-    const view = await Home();
-
-    expect(isValidElement(view)).toBe(true);
-    expect(view.type).toBe(LandingPage);
+  it("opens lender login for an anonymous desktop browser", async () => {
+    await expect(Home()).rejects.toThrow("redirect:/auth/login");
     expect(mocks.requireActiveCollectorPrincipal).not.toHaveBeenCalled();
-    expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
-  it("renders the landing page for an anonymous mobile visitor", async () => {
+  it("opens lender login for an anonymous mobile visitor", async () => {
     mocks.deviceType = "mobile";
 
-    const view = await Home();
-
-    expect(isValidElement(view)).toBe(true);
-    expect(view.type).toBe(LandingPage);
-    expect(mocks.redirect).not.toHaveBeenCalled();
+    await expect(Home()).rejects.toThrow("redirect:/auth/login");
   });
 
-  it("renders the landing page for an anonymous tablet visitor", async () => {
+  it("opens lender login for an anonymous tablet visitor", async () => {
     mocks.deviceType = "tablet";
 
-    const view = await Home();
-
-    expect(isValidElement(view)).toBe(true);
-    expect(view.type).toBe(LandingPage);
-    expect(mocks.redirect).not.toHaveBeenCalled();
+    await expect(Home()).rejects.toThrow("redirect:/auth/login");
   });
 
   it("opens the scanner for an existing collector session on mobile", async () => {
@@ -91,5 +77,11 @@ describe("home landing and session routing", () => {
     mocks.resolvePrimaryLender.mockResolvedValue({ status: "invalid" });
 
     await expect(Home()).rejects.toThrow("redirect:/auth/session/clear");
+  });
+
+  it("opens the unavailable page when lender authentication is unavailable", async () => {
+    mocks.resolvePrimaryLender.mockResolvedValue({ status: "unavailable" });
+
+    await expect(Home()).rejects.toThrow("redirect:/auth/unavailable");
   });
 });

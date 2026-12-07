@@ -33,7 +33,7 @@ export default async function DailyCollectionsPage({
           className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-[#cfd8e3] px-3 py-2 text-sm font-medium text-[#2d3745] transition hover:bg-[#f8fafc] sm:px-4"
           href="/dashboard/lender"
         >
-          Back
+          Back to dashboard
         </Link>
       </div>
 

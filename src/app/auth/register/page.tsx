@@ -4,7 +4,6 @@ import { registerLenderAction } from "@/features/auth/server/auth-actions";
 import { RegisterLenderForm } from "@/features/auth/components/register-lender-form";
 import {
   AuthPageHeader,
-  CollectorAccessLink,
   PublicAuthShell,
 } from "@/features/auth/components/public-auth-shell";
 
@@ -21,7 +20,7 @@ export default async function RegisterPage({
   const { message, status } = await searchParams;
 
   return (
-    <PublicAuthShell secondaryAction={<CollectorAccessLink />} wide>
+    <PublicAuthShell wide>
       <div className="mx-auto max-w-2xl">
         <AuthPageHeader
           description="Tell us about your business. Your account will be available after it is reviewed and approved."

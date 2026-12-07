@@ -1,6 +1,4 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { userAgentFromString } from "next/server";
 import type { Metadata } from "next";
 import { LandingPage } from "@/components/marketing/landing-page";
 import { requireActiveCollectorPrincipal } from "@/server/services/collector-auth-service";
@@ -13,23 +11,16 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const userAgent = (await headers()).get("user-agent") ?? "";
-  const deviceType = userAgentFromString(userAgent).device.type;
-  const prefersCollectorLogin =
-    deviceType === "mobile" || deviceType === "tablet";
-
-  if (prefersCollectorLogin) {
-    const collector = await requireActiveCollectorPrincipal();
-
-    if (collector) {
-      redirect("/collector/scan");
-    }
-  }
-
   const lenderAuth = await resolvePrimaryLender();
 
   if (lenderAuth.status === "authenticated") {
     redirect("/dashboard/lender");
+  }
+
+  const collector = await requireActiveCollectorPrincipal();
+
+  if (collector) {
+    redirect("/collector/scan");
   }
 
   if (lenderAuth.status === "invalid" || lenderAuth.status === "inactive") {

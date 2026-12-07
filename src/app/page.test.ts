@@ -24,6 +24,7 @@ vi.mock("@/server/services/lender-service", () => ({
 }));
 
 import Home from "./page";
+import { LandingPage } from "@/components/marketing/landing-page";
 
 describe("home session routing", () => {
   beforeEach(() => {
@@ -36,26 +37,25 @@ describe("home session routing", () => {
     });
   });
 
-  it("renders the landing placeholder for an anonymous desktop browser", async () => {
+  it("renders the landing page for an anonymous desktop browser", async () => {
     const view = await Home();
 
-    expect(view.type).toBe("main");
-    expect(view.props.children[1].props.children).toBe("Landing page");
+    expect(view.type).toBe(LandingPage);
     expect(mocks.requireActiveCollectorPrincipal).not.toHaveBeenCalled();
   });
 
-  it("renders the landing placeholder for an anonymous mobile visitor", async () => {
+  it("renders the landing page for an anonymous mobile visitor", async () => {
     mocks.deviceType = "mobile";
 
     const view = await Home();
-    expect(view.type).toBe("main");
+    expect(view.type).toBe(LandingPage);
   });
 
-  it("renders the landing placeholder for an anonymous tablet visitor", async () => {
+  it("renders the landing page for an anonymous tablet visitor", async () => {
     mocks.deviceType = "tablet";
 
     const view = await Home();
-    expect(view.type).toBe("main");
+    expect(view.type).toBe(LandingPage);
   });
 
   it("opens the scanner for an existing collector session on mobile", async () => {

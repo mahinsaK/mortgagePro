@@ -1,11 +1,16 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { userAgentFromString } from "next/server";
-import { WavyBackground } from "@/components/velora/wavy-background";
+import type { Metadata } from "next";
+import { LandingPage } from "@/components/marketing/landing-page";
 import { requireActiveCollectorPrincipal } from "@/server/services/collector-auth-service";
 import { resolvePrimaryLender } from "@/server/services/lender-service";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "MortgagePro | Lending operations in clear view",
+  description: "Manage borrowers, loans, repayments, and field collections in one lender workspace. Request access to MortgagePro.",
+};
 
 export default async function Home() {
   const userAgent = (await headers()).get("user-agent") ?? "";
@@ -35,12 +40,5 @@ export default async function Home() {
     redirect("/auth/unavailable");
   }
 
-  return (
-    <main className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-background">
-      <WavyBackground />
-      <h1 className="relative text-3xl font-semibold tracking-tight">
-        Landing page
-      </h1>
-    </main>
-  );
+  return <LandingPage />;
 }

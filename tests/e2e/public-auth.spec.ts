@@ -48,13 +48,21 @@ test.describe("public authentication surfaces", () => {
     await expectNoSeriousAccessibilityViolations(page);
   });
 
-  test("@public @critical root shows the landing placeholder", async ({
+  test("@public @critical root shows the lender landing page", async ({
     page,
   }) => {
     await page.goto("/");
 
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("heading", { name: "Landing page" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your lending operation, in clear view." })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Request lender access/ }).first()).toHaveAttribute("href", "/auth/register");
+    await page.getByText("Who is MortgagePro for?").click();
+    await expect(page.getByText("MortgagePro is built for lenders managing borrowers")).toBeVisible();
+    const mobileMenu = page.getByText("Menu", { exact: true });
+    if (await mobileMenu.isVisible()) {
+      await mobileMenu.click();
+      await expect(page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Request access" })).toBeVisible();
+    }
     await expectNoHorizontalOverflow(page);
     await expectNoSeriousAccessibilityViolations(page);
   });

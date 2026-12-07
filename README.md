@@ -207,6 +207,6 @@ npm run appwrite:permissions:apply
 
 ## Notes
 
-- The app redirects the root route to the login flow.
+- The root route shows the public lender landing page to anonymous visitors and routes authenticated lenders and collectors to their workspaces.
 - The portal layout requires an authenticated lender session before rendering protected routes.
 - Keep secrets out of version control and store them only in local environment files.

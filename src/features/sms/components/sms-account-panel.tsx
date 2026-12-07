@@ -15,6 +15,7 @@ import {
 } from "@/features/sms/server/sms-actions";
 import type { SmsManagementData } from "@/features/sms/server/sms-management-service";
 import { SmsTemplatePlaceholderHelp } from "@/features/sms/components/sms-template-placeholder-help";
+import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 
 const INITIAL_STATE: SmsManagementActionState = {
   status: "idle",
@@ -79,28 +80,16 @@ export function SmsAccountPanel({
                   {deleteState.message}
                 </p>
               ) : null}
-              <button
-                aria-busy={isDeleting || undefined}
+              <ConfirmSubmitButton
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#fecaca] bg-white px-4 text-sm font-semibold text-[#b91c1c] transition hover:bg-[#fef2f2] disabled:cursor-not-allowed disabled:text-[#9aa6b2] sm:justify-self-start"
+                confirmLabel="Delete sender ID"
+                confirmMessage="SMS sending will stop until another sender is approved."
+                confirmTitle="Delete this approved sender ID?"
                 disabled={isDeleting}
-                onClick={(event) => {
-                  if (
-                    !confirm(
-                      "Delete this approved sender ID? SMS sending will stop until another sender is approved.",
-                    )
-                  ) {
-                    event.preventDefault();
-                  }
-                }}
-                type="submit"
+                pendingLabel="Deleting…"
               >
-                {isDeleting ? (
-                  <>
-                    <LoaderCircle aria-hidden="true" className="animate-spin" size={16} />
-                    Deleting…
-                  </>
-                ) : "Delete sender ID"}
-              </button>
+                Delete sender ID
+              </ConfirmSubmitButton>
             </form>
           ) : (
             <form action={action} className="mt-3 grid gap-2">

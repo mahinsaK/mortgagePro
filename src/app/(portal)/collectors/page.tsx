@@ -21,14 +21,10 @@ export default async function CollectorsPage() {
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:mb-6">
         <SummaryCard label="Total collectors" value={String(summary.total)} />
         <SummaryCard label="Active collectors" value={String(summary.active)} />
-        <SummaryCard
-          label="Inactive collectors"
-          value={String(summary.inactive)}
-          wideOnMobile
-        />
+        <SummaryCard label="Inactive collectors" value={String(summary.inactive)} />
+        {/* Fills the fourth cell on phones; sits on its own row on wider screens. */}
+        <AddCollectorForm />
       </div>
-
-      <AddCollectorForm />
 
       <section className="portal-card @container overflow-hidden">
         <div className="border-b border-[#dfe5ec] px-5 py-4">
@@ -41,17 +37,9 @@ export default async function CollectorsPage() {
 }
 
 /** Displays one collector summary metric. */
-function SummaryCard({
-  label,
-  value,
-  wideOnMobile = false,
-}: {
-  label: string;
-  value: string;
-  wideOnMobile?: boolean;
-}) {
+function SummaryCard({ label, value }: { label: string; value: string }) {
   return (
-    <article className={`portal-card p-4 sm:col-span-1 lg:p-5 ${wideOnMobile ? "col-span-2" : ""}`}>
+    <article className="portal-card p-4 lg:p-5">
       <p className="text-xs font-medium leading-tight text-[#657386] sm:text-sm">{label}</p>
       <p className="mt-2 text-xl font-semibold tracking-tight sm:mt-3 sm:text-2xl">{value}</p>
     </article>

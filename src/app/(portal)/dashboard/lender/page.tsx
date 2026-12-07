@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { getLenderDashboardLoansData, getLenderDashboardStatsData } from "@/features/dashboard/server/dashboard-service";
-import { DashboardDateTime } from "@/features/dashboard/components/dashboard-date-time";
 import { LenderDashboardLoansPanel } from "@/features/dashboard/components/lender-dashboard-loans-panel";
 import { LenderDashboardStats } from "@/features/dashboard/components/lender-dashboard-stats";
 
@@ -18,14 +17,11 @@ export default async function LenderDashboardPage({
 
   return (
     <div>
-      <div className="mb-4 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="hidden text-sm font-medium text-[#657386] sm:block">Dashboard</p>
-          <h1 className="text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">
-            Business overview
-          </h1>
-        </div>
-        <DashboardDateTime initialIso={now.toISOString()} />
+      <div className="mb-4 sm:mb-8">
+        <p className="hidden text-sm font-medium text-[#657386] sm:block">Dashboard</p>
+        <h1 className="text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">
+          Business overview
+        </h1>
       </div>
 
       <Suspense fallback={<DashboardSectionLoading label="Loading business totals…" />}>

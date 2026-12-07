@@ -18,6 +18,7 @@ import {
   SmsUsageDashboard,
   type SmsReportingData,
 } from "./sms-usage-dashboard";
+import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 
 type Recipient = {
   id: string;
@@ -329,21 +330,19 @@ export function SmsWorkbench({
                 the selected list
               </p>
               <div className="grid gap-2 sm:flex sm:flex-wrap sm:justify-end">
-                <PendingSubmitButton
+                <ConfirmSubmitButton
+                  confirmLabel="Send to all"
+                  confirmMessage="The message goes to every borrower on your account and uses SMS units. A sent SMS can't be recalled."
+                  confirmTitle="Send to all borrowers?"
                   className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#cfd8e3] px-4 text-sm font-semibold text-[#2d3745] transition hover:bg-[#f8fafc] disabled:cursor-not-allowed disabled:text-[#9aa6b2]"
                   disabled={!messageText.trim() || !sendingEnabled}
                   formAction={sendAllBorrowersSmsAction}
-                  onClick={(event) => {
-                    if (!confirm("Send this SMS to all borrowers?")) {
-                      event.preventDefault();
-                    }
-                  }}
                   pendingLabel="Sending to all…"
                   title="Sends this message to every borrower under this lender account."
                 >
                   <Users aria-hidden="true" size={17} />
                   Send all borrowers
-                </PendingSubmitButton>
+                </ConfirmSubmitButton>
                 <PendingSubmitButton
                   className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#15191f] px-5 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-not-allowed disabled:bg-[#9aa6b2]"
                   disabled={

@@ -55,13 +55,13 @@ export function LoanPaymentsPanel({ loanId }: { loanId: string }) {
 
   return (
     <Dialog.Root onOpenChange={handleOpenChange}>
-      <section className="mt-6 border-t border-[#eef2f6] pt-5">
+      <section className="mt-4 border-t border-[#eef2f6] pt-4 sm:mt-6 sm:pt-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base font-semibold">Payments</h3>
           <div className="flex items-center gap-2">
             <a
               aria-label="Download loan payments as CSV"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#15191f] text-white shadow-sm transition hover:bg-[#2d3745] sm:size-10"
+              className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-[#15191f] text-white shadow-sm transition hover:bg-[#2d3745] sm:flex"
               href={`/api/loans/${encodeURIComponent(loanId)}/payments?format=csv`}
               title="Download loan payments as CSV"
             >

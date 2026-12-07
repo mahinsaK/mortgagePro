@@ -10,7 +10,7 @@ import {
 } from "@/features/sms/server/sms-actions";
 import type { SmsTemplate } from "@/features/sms/server/sms-management-service";
 import { SmsTemplatePlaceholderHelp } from "@/features/sms/components/sms-template-placeholder-help";
-import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
+import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 
 const INITIAL_STATE: SmsManagementActionState = {
   status: "idle",
@@ -203,18 +203,16 @@ function TemplateCard({
           </button>
           <form action={deleteSmsTemplateAction}>
             <input name="template_id" type="hidden" value={template.id} />
-            <PendingSubmitButton
+            <ConfirmSubmitButton
+              confirmLabel="Delete template"
+              confirmMessage="This can't be undone."
+              confirmTitle={"Delete the “" + template.name + "” template?"}
               aria-label={"Delete " + template.name}
               className="rounded-md p-2 text-[#b91c1c] hover:bg-[#fef2f2]"
-              onClick={(event) => {
-                if (!confirm("Delete the “" + template.name + "” template?")) {
-                  event.preventDefault();
-                }
-              }}
               pendingLabel={null}
             >
               <Trash2 aria-hidden="true" size={15} />
-            </PendingSubmitButton>
+            </ConfirmSubmitButton>
           </form>
         </div>
       </div>

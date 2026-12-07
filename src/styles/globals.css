@@ -347,3 +347,38 @@ table tbody {
     overscroll-behavior: contain;
   }
 }
+
+/* Form dialogs: the title and the submit button stay put while fields scroll. */
+.form-sheet {
+  padding-inline: 1.25rem;
+  scroll-padding-block: 5rem;
+}
+
+.form-sheet-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--mp-surface);
+  padding-block: 1rem 0.75rem;
+}
+
+.form-sheet-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  background: var(--mp-surface);
+  padding-block: 0.75rem max(1rem, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 639px) {
+  .form-sheet input:not([type="hidden"]),
+  .form-sheet select,
+  .form-sheet button {
+    min-height: 44px;
+  }
+
+  /* Safari ignores min-height on select. */
+  .form-sheet select {
+    height: 44px;
+  }
+}

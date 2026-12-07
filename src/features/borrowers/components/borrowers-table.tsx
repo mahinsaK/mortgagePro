@@ -13,6 +13,7 @@ import { announceNavigationStart } from "@/components/ui/navigation-progress";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SwipeHint, SwipeRow, swipeDeleteClass, swipeEditClass } from "@/components/ui/swipe-row";
+import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 
 type BorrowerRow = {
   id: string;
@@ -194,21 +195,19 @@ function DeleteBorrowerForm({
   return (
     <form
       action={action}
-      onSubmit={(event) => {
-        if (!confirm(`Delete ${borrower.name}? This can't be undone.`)) {
-          event.preventDefault();
-        }
-      }}
     >
       <input name="borrower_id" type="hidden" value={borrower.id} />
-      <PendingSubmitButton
+      <ConfirmSubmitButton
+        confirmLabel="Delete borrower"
+        confirmMessage="This removes the borrower profile and can't be undone."
+        confirmTitle={`Delete ${borrower.name}?`}
         aria-label={`Delete ${borrower.name}`}
         className={swipe ? swipeDeleteClass : "flex size-11 items-center justify-center rounded-full border border-[#fecaca] text-[#b91c1c] transition hover:bg-[#fef2f2] lg:size-9"}
         pendingLabel={null}
       >
         <Trash2 aria-hidden="true" size={16} />
         {swipe ? "Delete" : null}
-      </PendingSubmitButton>
+      </ConfirmSubmitButton>
     </form>
   );
 }
@@ -234,8 +233,8 @@ function EditBorrowerDialog({
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45" />
-        <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[calc(100dvh-0.75rem)] overflow-y-auto rounded-t-2xl border border-[#dfe5ec] bg-white p-5 text-[#15191f] shadow-xl sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[min(620px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg">
-          <div className="mb-5 flex items-start justify-between gap-4">
+        <Dialog.Content className="form-sheet fixed inset-x-0 bottom-0 z-50 max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-t-2xl border border-[#dfe5ec] bg-white text-[#15191f] shadow-xl sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[min(620px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg">
+          <div className="form-sheet-header flex items-start justify-between gap-4">
             <div>
               <Dialog.Title className="text-lg font-semibold">
                 Edit borrower
@@ -255,7 +254,7 @@ function EditBorrowerDialog({
             </Dialog.Close>
           </div>
 
-          <form action={updateBorrowerAction} className="grid gap-4 sm:grid-cols-2">
+          <form action={updateBorrowerAction} className="grid gap-3 sm:grid-cols-2 sm:gap-4">
             <input name="borrower_id" type="hidden" value={borrower.id} />
             <Field
               defaultValue={borrower.name}
@@ -288,7 +287,7 @@ function EditBorrowerDialog({
                 <option value="inactive">Inactive</option>
               </select>
             </label>
-            <div className="flex items-end sm:col-span-2">
+            <div className="form-sheet-footer sm:col-span-2">
               <PendingSubmitButton
                 className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-wait disabled:opacity-70"
                 pendingLabel="Updating borrower…"

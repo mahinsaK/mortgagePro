@@ -21,8 +21,8 @@ export function AddBorrowerForm() {
         </Dialog.Trigger>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45" />
-          <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[100dvh] overflow-y-auto rounded-t-2xl border border-[#dfe5ec] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-[#15191f] shadow-xl sm:left-1/2 sm:top-1/2 sm:bottom-auto sm:w-[min(620px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg">
-            <div className="mb-5 flex items-start justify-between gap-4">
+          <Dialog.Content className="form-sheet fixed inset-x-0 bottom-0 z-50 max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-t-2xl border border-[#dfe5ec] bg-white text-[#15191f] shadow-xl sm:left-1/2 sm:top-1/2 sm:bottom-auto sm:w-[min(620px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg">
+            <div className="form-sheet-header flex items-start justify-between gap-4">
               <div>
                 <Dialog.Title className="text-lg font-semibold">
                   Add borrower
@@ -44,7 +44,7 @@ export function AddBorrowerForm() {
 
             <form
               action={createBorrowerAction}
-              className="grid gap-4 sm:grid-cols-2"
+              className="grid gap-3 sm:grid-cols-2 sm:gap-4"
             >
               <Field label="Name" name="name" placeholder="Avery Stone" required />
               <Field
@@ -54,7 +54,7 @@ export function AddBorrowerForm() {
               />
               <PhoneField name="phone" />
               <Field label="Address" name="address" placeholder="Main Street" />
-              <div className="flex items-end sm:col-span-2">
+              <div className="form-sheet-footer sm:col-span-2">
                 <PendingSubmitButton
                   className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-wait disabled:opacity-70"
                   pendingLabel="Adding borrower…"

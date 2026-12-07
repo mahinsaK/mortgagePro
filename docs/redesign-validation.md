@@ -12,7 +12,7 @@ Updated 2026-12-07. Covers what has actually been checked and changed. The audit
 | AUD-08 green overdue text, identical status pills | Confirmed | Fixed for list and table statuses. Deriving "overdue" from the end date was not done |
 | AUD-09 keyboard access | Confirmed for the dashboard and loans tables. Borrower rows already handle Enter and Space | Table rows fixed. The three hand-built dialogs now use `Modal`, and the closed phone menu is out of the tab order |
 | AUD-14 tall SMS templates panel | Confirmed in the code | Panel height fixed; form reset and bulk-send confirmation open |
-| AUD-11 top bar | Confirmed | Email and "Active lender" heading removed. Command search, quick actions and the dashboard clock are open |
+| AUD-11 top bar | Confirmed | Email and "Active lender" heading removed. Dashboard clock removed. Command search and quick actions are open |
 | AUD-13 Daily collections not in navigation | Confirmed | Sidebar link added. Search and filters are open |
 | All other items | Not yet checked | Open |
 
@@ -21,6 +21,8 @@ Updated 2026-12-07. Covers what has actually been checked and changed. The audit
 Floating bottom navigation, round top bar buttons, no repeated section label above page titles, shorter loan cards and borrower rows with initials. Checked in Chromium at 320 and 390 px with sample data, light and dark. Not checked in iOS Safari by me.
 
 Row actions on phone lists (edit and delete for borrowers and collectors; delete for payments and daily collections) open with a left swipe or a ⋯ button, one row at a time. Gestures were tested in Chromium's phone emulation for the first three; daily collections uses the same component but was not run. Not tested on a real phone by me.
+
+The dashboard clock was removed. On phones both loan popups show the main figures first, keep the QR code collapsed with Share only, and leave Print, QR download and payment CSV download to wider screens. Checked in Chromium at 320, 390 and 1280 px with sample data.
 
 ## Held for approval
 

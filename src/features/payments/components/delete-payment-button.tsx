@@ -3,10 +3,11 @@
 import { LoaderCircle, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { deletePaymentAction } from "@/features/payments/server/payment-actions";
 
 const DELETE_WARNING =
-  "Delete this payment permanently?\n\nOnly continue if this payment was recorded by mistake. The amount will be removed from the loan's total paid, the remaining balance will increase, and this action cannot be undone.";
+  "Only continue if this payment was recorded by mistake. The amount will be removed from the loan's total paid, the remaining balance will increase, and this action cannot be undone.";
 
 export function DeletePaymentButton({
   paymentId,
@@ -20,6 +21,7 @@ export function DeletePaymentButton({
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState("");
+  const [isAsking, setIsAsking] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -33,10 +35,6 @@ export function DeletePaymentButton({
   }, []);
 
   function deletePayment() {
-    if (!window.confirm(DELETE_WARNING)) {
-      return;
-    }
-
     setError("");
     setSecondsLeft(5);
     timeoutRef.current = setTimeout(() => {
@@ -78,7 +76,7 @@ export function DeletePaymentButton({
       aria-label="Delete payment"
       className="flex size-11 shrink-0 items-center justify-center rounded-md border border-[#fecaca] text-[#b91c1c] transition hover:bg-[#fef2f2] disabled:cursor-not-allowed disabled:opacity-50 md:size-9"
       disabled={isPending || isDeleting}
-      onClick={deletePayment}
+      onClick={() => setIsAsking(true)}
       title="Delete payment"
       type="button"
     >
@@ -89,6 +87,14 @@ export function DeletePaymentButton({
       )}
     </button>
     )}
+    <ConfirmDialog
+      confirmLabel="Delete payment"
+      description={DELETE_WARNING}
+      onConfirm={deletePayment}
+      onOpenChange={setIsAsking}
+      open={isAsking}
+      title="Delete this payment permanently?"
+    />
     {error ? <p className="max-w-56 text-right text-xs text-[#b91c1c]" role="alert">{error}</p> : null}
     </div>
   );

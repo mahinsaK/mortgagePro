@@ -12,6 +12,7 @@ import type { LoanRow } from "@/server/services/lending-service";
 import { LoanPaymentsPanel } from "@/features/loans/components/loan-payments-panel";
 import { LoanQrPanel } from "@/features/loans/components/loan-qr-panel";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
+import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 
 export function LoanDetailsDialog({
   loan,
@@ -57,19 +58,17 @@ export function LoanDetailsDialog({
                 </button>
                 <form
                   action={deleteLoanAction}
-                  onSubmit={(event) => {
-                    if (!confirm("Delete this loan and its payments?")) {
-                      event.preventDefault();
-                    }
-                  }}
                 >
                   <input name="loan_id" type="hidden" value={loan.id} />
-                  <PendingSubmitButton
+                  <ConfirmSubmitButton
+                    confirmLabel="Delete loan"
+                    confirmMessage="Every payment recorded on this loan is deleted too. This can't be undone."
+                    confirmTitle="Delete this loan?"
                     className="flex h-9 w-full items-center gap-2 rounded px-3 text-left font-medium text-[#b91c1c] transition hover:bg-[#fef2f2] disabled:cursor-wait disabled:opacity-70"
                     pendingLabel="Deleting…"
                   >
                     Delete loan
-                  </PendingSubmitButton>
+                  </ConfirmSubmitButton>
                 </form>
               </div>
             ) : null}
@@ -85,15 +84,15 @@ export function LoanDetailsDialog({
       </div>
 
       <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
-        <dl className="grid gap-4 sm:grid-cols-2">
-          <Detail label="Borrower" value={loan.borrowerName} />
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:gap-4">
+          <Detail desktopOnly label="Borrower" value={loan.borrowerName} />
           <Detail label="Status" value={loan.status} />
           <Detail label="Amount" value={loan.amount} />
           <Detail label="Total paid" value={loan.totalPaid} />
           <Detail label="Remaining" value={loan.remainingAmount} />
           <Detail label="Daily payment" value={loan.dailyPayment} />
-          <Detail label="Interest rate" value={loan.interestRate} />
-          <Detail label="Start date" value={loan.startDate} />
+          <Detail desktopOnly label="Interest rate" value={loan.interestRate} />
+          <Detail desktopOnly label="Start date" value={loan.startDate} />
           <Detail label="End date" value={loan.endDate} />
         </dl>
 
@@ -208,9 +207,9 @@ function Field({
   );
 }
 
-function Detail({ label, value }: { label: string; value: string }) {
+function Detail({ desktopOnly, label, value }: { desktopOnly?: boolean; label: string; value: string }) {
   return (
-    <div>
+    <div className={desktopOnly ? "hidden sm:block" : "min-w-0"}>
       <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-[#657386]">
         {label}
       </dt>

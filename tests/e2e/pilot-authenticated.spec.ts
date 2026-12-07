@@ -412,9 +412,12 @@ async function deleteSmsTemplateIfPresent(
   if ((await editButton.count()) === 0) return;
 
   const templateCard = page.getByRole("article").filter({ has: editButton });
-  page.once("dialog", (dialog) => dialog.accept());
   await templateCard
     .getByRole("button", { name: `Delete ${templateName}` })
+    .click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Delete template" })
     .click();
   await expect(editButton).toHaveCount(0);
 }

@@ -10,3 +10,4 @@ Only what exists in the code today. Planned work is in `redesign-roadmap.md`.
 - **Phone controls:** round icon buttons of at least 44 px, full-width blue pill for a page's main action, floating bottom navigation.
 - **Row actions on card lists:** wrap the row in `SwipeRow` (`src/components/ui/swipe-row.tsx`) and show `SwipeHint`. Actions open by swiping left or with the ⋯ button, so no action depends on a gesture. Label them with text and keep a confirmation on delete.
 - **Portal navigation:** add pages to `src/components/layout/portal-navigation.ts`. The sidebar and the top bar title both read from it.
+- **Form dialogs:** add `form-sheet` to the dialog, `form-sheet-header` to its title row and `form-sheet-footer` to the submit row, so both stay visible on phones.

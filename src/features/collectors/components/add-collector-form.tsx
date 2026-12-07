@@ -160,7 +160,7 @@ export function AddCollectorForm() {
     !username;
 
   return (
-    <div className="flex sm:col-span-3 sm:justify-end">
+    <div className="flex">
       <Dialog.Root
         onOpenChange={(open) => {
           setIsOpen(open);
@@ -172,10 +172,10 @@ export function AddCollectorForm() {
       >
         <Dialog.Trigger asChild>
           <button
-            className="flex w-full flex-col items-center justify-center gap-2 rounded-[1.75rem] bg-[#2563eb] p-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgb(37_99_235/0.28)] transition hover:bg-[#1d4ed8] sm:h-10 sm:w-auto sm:flex-row sm:rounded-full sm:px-5 sm:py-0 sm:shadow-none"
+            className="flex w-full flex-col items-center justify-center gap-2 rounded-[2rem] bg-[#2563eb] p-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgb(37_99_235/0.28)] transition hover:bg-[#1d4ed8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb] lg:p-5"
             type="button"
           >
-            <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-white/20 sm:size-auto sm:bg-transparent">
+            <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-white/20 lg:size-11">
               <Plus size={18} />
             </span>
             Add collector

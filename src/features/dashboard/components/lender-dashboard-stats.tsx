@@ -3,7 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Modal } from "@/components/ui/modal";
 import Link from "next/link";
-import { LoaderCircle } from "lucide-react";
+import { Briefcase, CircleDollarSign, LoaderCircle, TriangleAlert, Users } from "lucide-react";
 import { useState } from "react";
 import type { DashboardLoan } from "@/features/dashboard/server/dashboard-service";
 import { DashboardLoanDetailsDialog } from "@/features/dashboard/components/dashboard-loan-details-dialog";
@@ -86,16 +86,14 @@ export function LenderDashboardStats({
           if (stat.label === "Overdue loans") {
             return (
               <button
-                className="portal-card portal-card--interactive block min-h-28 p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] focus-visible:ring-offset-2 disabled:cursor-default sm:min-h-36 sm:p-5"
+                className="portal-card portal-card--interactive flex min-h-28 flex-col p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] focus-visible:ring-offset-2 disabled:cursor-default sm:min-h-36 sm:p-5"
                 disabled={overdueTotal === 0}
                 key={`${stat.label}-${index}`}
                 onClick={openOverdueLoans}
                 type="button"
               >
-                <span className="block text-sm font-medium text-[#657386]">
-                  {stat.label}
-                </span>
-                <span className="mt-2 block text-2xl font-semibold tracking-tight sm:mt-3 sm:text-3xl">
+                <StatHeading label={stat.label} />
+                <span className={`mt-3 block text-xl font-semibold tracking-tight tabular-nums sm:mt-5 sm:text-3xl xl:text-2xl 2xl:text-3xl ${overdueTotal > 0 ? "text-[var(--mp-signout-text)]" : ""}`}>
                   {stat.value}
                 </span>
                 <span className={`mt-2 hidden text-sm sm:block ${overdueTotal > 0 ? "status-warning-text" : "status-muted-text"}`}>
@@ -209,11 +207,36 @@ export function LenderDashboardStats({
   );
 }
 
+const statStyles: Record<string, { icon: typeof Users; tone: string }> = {
+  "Total borrowers": { icon: Users, tone: "bg-[var(--mp-info-bg)] text-[var(--mp-info-text)]" },
+  "Active loans": { icon: Briefcase, tone: "bg-[var(--mp-info-bg)] text-[var(--mp-info-text)]" },
+  "Today's collection": { icon: CircleDollarSign, tone: "bg-[var(--mp-success-bg)] text-[var(--mp-success-text)]" },
+  "Overdue loans": { icon: TriangleAlert, tone: "bg-[var(--mp-signout-hover)] text-[var(--mp-signout-text)]" },
+};
+
+function StatHeading({ label }: { label: string }) {
+  const style = statStyles[label];
+  const Icon = style?.icon;
+
+  return (
+    <span className="flex items-start justify-between gap-2">
+      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#657386] sm:text-xs">
+        {label}
+      </span>
+      {Icon ? (
+        <span aria-hidden="true" className={`flex size-8 shrink-0 items-center justify-center rounded-xl sm:size-11 ${style.tone}`}>
+          <Icon className="size-4 sm:size-5" />
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 function StatCard({ stat }: { stat: DashboardStat }) {
   return (
     <article className="portal-card h-full min-h-28 p-4 sm:min-h-36 sm:p-5">
-      <p className="text-sm font-medium text-[#657386]">{stat.label}</p>
-      <p className="mt-2 text-2xl font-semibold tracking-tight sm:mt-3 sm:text-3xl">
+      <StatHeading label={stat.label} />
+      <p className="mt-3 break-words text-sm font-semibold tracking-tight tabular-nums min-[360px]:text-xl sm:mt-5 sm:text-3xl xl:text-2xl 2xl:text-3xl">
         {stat.value}
       </p>
       <p className="status-muted-text mt-2 hidden text-sm sm:block">

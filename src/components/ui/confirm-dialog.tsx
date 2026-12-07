@@ -14,7 +14,9 @@ export function ConfirmDialog({
   onOpenChange,
   open,
   title,
+  tone = "danger",
 }: {
+  tone?: "danger" | "primary";
   confirmLabel: string;
   description: string;
   onConfirm: () => void;
@@ -60,7 +62,7 @@ export function ConfirmDialog({
               Cancel
             </button>
             <button
-              className="min-h-11 flex-1 rounded-full bg-[#b91c1c] px-5 text-sm font-semibold text-white transition hover:bg-[#991b1b] sm:flex-none"
+              className={`min-h-11 flex-1 rounded-full px-5 text-sm font-semibold text-white transition sm:flex-none ${tone === "danger" ? "bg-[#b91c1c] hover:bg-[#991b1b]" : "bg-[#2563eb] hover:bg-[#1d4ed8]"}`}
               onClick={() => {
                 onOpenChange(false);
                 onConfirm();

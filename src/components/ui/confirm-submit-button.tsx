@@ -11,6 +11,7 @@ export function ConfirmSubmitButton({
   confirmLabel,
   confirmMessage,
   confirmTitle,
+  confirmTone,
   disabled,
   formAction,
   pendingLabel = "Working…",
@@ -20,6 +21,7 @@ export function ConfirmSubmitButton({
   confirmLabel: string;
   confirmMessage: string;
   confirmTitle: string;
+  confirmTone?: "danger" | "primary";
   pendingLabel?: ReactNode;
 }) {
   const status = useFormStatus();
@@ -71,6 +73,7 @@ export function ConfirmSubmitButton({
         onOpenChange={setOpen}
         open={open}
         title={confirmTitle}
+        tone={confirmTone}
       />
     </>
   );

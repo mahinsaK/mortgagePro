@@ -18,6 +18,8 @@ export type DashboardLoan = {
   borrowerPhone: string;
   amount: string;
   totalPaid: string;
+  /** Share of the loan amount already paid, 0 to 100. For the progress bar only. */
+  paidPercent: number;
   remainingAmount: string;
   dailyPayment: string;
   status: string;
@@ -337,6 +339,7 @@ function toDashboardLoan(
     borrowerPhone: contact.phone,
     amount: formatMoney(Number(loan.amount ?? 0), currency),
     totalPaid: formatMoney(Number(loan.total_paid ?? 0), currency),
+    paidPercent: toPaidPercent(Number(loan.total_paid ?? 0), Number(loan.amount ?? 0)),
     remainingAmount: formatMoney(
       Number(
         loan.remaining_amount ??
@@ -348,6 +351,11 @@ function toDashboardLoan(
     status: String(loan.status ?? "active"),
     endDate: formatDate(String(loan.end_date ?? "")),
   };
+}
+
+function toPaidPercent(paid: number, amount: number) {
+  if (!(amount > 0) || !(paid > 0)) return 0;
+  return Math.min(100, Math.round((paid / amount) * 100));
 }
 
 async function findLoansByBorrowerSearch(

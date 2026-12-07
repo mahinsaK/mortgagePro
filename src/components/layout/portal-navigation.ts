@@ -11,33 +11,33 @@ import {
 export const navGroups = [
   {
     label: "Overview",
-    items: [{ label: "Dashboard", href: "/dashboard/lender", icon: LayoutDashboard }],
+    items: [{ label: "Dashboard", description: "Monitor loans and daily collections", href: "/dashboard/lender", icon: LayoutDashboard }],
   },
   {
     label: "Lending",
     items: [
-      { label: "Borrowers", href: "/borrowers", icon: Users },
-      { label: "Loans", href: "/loans", icon: Banknote },
+      { label: "Borrowers", description: "Borrower profiles and contacts", href: "/borrowers", icon: Users },
+      { label: "Loans", description: "All loans and their balances", href: "/loans", icon: Banknote },
     ],
   },
   {
     label: "Collections",
     items: [
-      { label: "Payments", href: "/payments", icon: BarChart3 },
-      { label: "Daily collections", href: "/payments/daily", icon: CalendarDays },
-      { label: "Collectors", href: "/collectors", icon: HandCoins },
+      { label: "Payments", description: "Recorded repayments", href: "/payments", icon: BarChart3 },
+      { label: "Daily collections", description: "What was collected on a day", href: "/payments/daily", icon: CalendarDays },
+      { label: "Collectors", description: "Field staff and their access", href: "/collectors", icon: HandCoins },
     ],
   },
   {
     label: "Messaging",
-    items: [{ label: "SMS", href: "/sms", icon: MessageSquareText }],
+    items: [{ label: "SMS", description: "Messages to borrowers", href: "/sms", icon: MessageSquareText }],
   },
 ];
 
 // Pages that are reached from outside the main navigation list.
 const otherSections = [
-  { label: "Settings", href: "/settings" },
-  { label: "Notifications", href: "/notifications" },
+  { label: "Settings", description: "Business and account details", href: "/settings" },
+  { label: "Notifications", description: "Advice and alerts", href: "/notifications" },
 ];
 
 /** The most specific section for a path, so a nested route highlights only itself. */

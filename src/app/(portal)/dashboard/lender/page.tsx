@@ -17,12 +17,7 @@ export default async function LenderDashboardPage({
 
   return (
     <div>
-      <div className="mb-4 sm:mb-8">
-        <p className="hidden text-sm font-medium text-[#657386] sm:block">Dashboard</p>
-        <h1 className="text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">
-          Business overview
-        </h1>
-      </div>
+      <h1 className="sr-only">Business overview</h1>
 
       <Suspense fallback={<DashboardSectionLoading label="Loading business totals…" />}>
         <DashboardStatsSection today={today} />

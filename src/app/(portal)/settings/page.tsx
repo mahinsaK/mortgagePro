@@ -7,6 +7,7 @@ import { getPrimaryLender } from "@/server/services/lender-service";
 import { PhoneInput } from "@/components/forms/phone-input";
 import { LenderPasswordForm } from "@/features/settings/components/lender-password-form";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
+import { ThemeSettings } from "@/features/settings/components/theme-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -87,6 +88,18 @@ export default async function SettingsPage() {
         </div>
 
         <LenderPasswordForm />
+      </section>
+
+      <section className="portal-card mt-5 max-w-3xl p-4 sm:mt-6 sm:p-6">
+        <div className="mb-5">
+          <p className="text-sm font-medium text-[#657386]">Appearance</p>
+          <h2 className="mt-1 text-lg font-semibold">Theme</h2>
+          <p className="mt-2 text-sm text-[#657386]">
+            Saved on this device. System follows your device setting.
+          </p>
+        </div>
+
+        <ThemeSettings />
       </section>
 
       <section className="portal-card mt-5 max-w-3xl p-4 sm:mt-6 sm:p-6">

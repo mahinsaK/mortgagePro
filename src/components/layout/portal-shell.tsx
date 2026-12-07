@@ -1,17 +1,24 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { CalendarDays, Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { findSection } from "@/components/layout/portal-navigation";
 import { HeaderActions } from "@/components/layout/header-actions";
 import { MobileBottomNavigation } from "@/components/layout/mobile-bottom-navigation";
 import { PortalSidebar } from "@/components/layout/portal-sidebar";
+import {
+  getSystemTheme,
+  getThemeServerSnapshot,
+  getThemeSnapshot,
+  preferencesEvent,
+  subscribeToPreferences,
+  subscribeToSystemTheme,
+  type Theme,
+} from "@/components/layout/theme-preference";
 import { NotificationOwnerProvider } from "@/features/notifications/components/notification-owner-context";
 import { SessionKeepAlive } from "@/features/auth/components/session-keep-alive";
 
-type Theme = "light" | "dark";
-type ThemePreference = Theme | "system";
 type SidebarState = "collapsed" | "expanded";
 type ShellLender = {
   companyName: string;
@@ -19,7 +26,6 @@ type ShellLender = {
   contactInfo: string;
   status: string;
 };
-const preferencesEvent = "mortgagepro-preferences-change";
 
 export function PortalShell({
   children,
@@ -44,7 +50,9 @@ export function PortalShell({
   const theme: Theme = themePreference === "system" ? systemTheme : themePreference;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const collapsed = sidebar === "collapsed";
-  const section = findSection(usePathname())?.label ?? "Lender workspace";
+  const current = findSection(usePathname());
+  const section = current?.label ?? "Lender workspace";
+  const companyName = lender?.companyName ?? "MortgagePro";
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
 
@@ -91,12 +99,6 @@ export function PortalShell({
     window.dispatchEvent(new Event(preferencesEvent));
   }
 
-  function changeTheme(next: ThemePreference) {
-    document.documentElement.dataset.theme = next === "system" ? getSystemTheme() : next;
-    window.localStorage.setItem("mortgagepro-theme", next);
-    window.dispatchEvent(new Event(preferencesEvent));
-  }
-
   return (
     <NotificationOwnerProvider
       key={notificationOwnerKey}
@@ -125,7 +127,7 @@ export function PortalShell({
         inert={mobileMenuOpen}
       >
         <header className="portal-topbar sticky top-0 z-20 border-b border-[var(--mp-border)] backdrop-blur">
-          <div className="mx-auto flex min-h-16 max-w-[var(--mp-page-max)] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:gap-4 lg:px-8">
+          <div className="mx-auto flex min-h-16 lg:min-h-20 max-w-[var(--mp-page-max)] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:gap-4 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 aria-label="Open navigation menu"
@@ -136,19 +138,17 @@ export function PortalShell({
                 <Menu aria-hidden="true" size={20} />
               </button>
               <div className="min-w-0">
-                <p className="truncate text-xs font-medium text-[var(--mp-muted)]">
-                  {lender?.companyName ?? "MortgagePro"}
-                </p>
                 <p className="truncate text-base font-semibold text-[var(--foreground)]">{section}</p>
+                <p className="truncate text-xs text-[var(--mp-muted)] lg:hidden">{companyName}</p>
+                <p className="hidden truncate text-sm text-[var(--mp-muted)] lg:block">{current?.description ? `${companyName} · ${current.description}` : companyName}</p>
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <HeaderActions
-                lender={lender}
-                onChangeTheme={changeTheme}
-                theme={theme}
-                themePreference={themePreference}
-              />
+            <div className="flex shrink-0 items-center gap-2 lg:gap-4">
+              <p className="hidden items-center gap-2 text-sm text-[var(--mp-muted)] md:flex">
+                <CalendarDays aria-hidden="true" size={17} />
+                <time suppressHydrationWarning>{formatToday()}</time>
+              </p>
+              <HeaderActions lender={lender} />
             </div>
           </div>
         </header>
@@ -164,33 +164,14 @@ export function PortalShell({
   );
 }
 
-function subscribeToPreferences(callback: () => void) {
-  window.addEventListener("storage", callback);
-  window.addEventListener(preferencesEvent, callback);
-
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener(preferencesEvent, callback);
-  };
-}
-
-function getThemeSnapshot(): ThemePreference {
-  const savedTheme = window.localStorage.getItem("mortgagepro-theme");
-  return savedTheme === "dark" || savedTheme === "light" ? savedTheme : "system";
-}
-
-function getThemeServerSnapshot(): ThemePreference {
-  return "system";
-}
-
-function subscribeToSystemTheme(callback: () => void) {
-  const query = window.matchMedia("(prefers-color-scheme: dark)");
-  query.addEventListener("change", callback);
-  return () => query.removeEventListener("change", callback);
-}
-
-function getSystemTheme(): Theme {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+function formatToday() {
+  return new Intl.DateTimeFormat("en-US", {
+    day: "2-digit",
+    month: "short",
+    timeZone: "Asia/Colombo",
+    weekday: "short",
+    year: "numeric",
+  }).format(new Date());
 }
 
 function getSystemThemeServerSnapshot(): Theme {

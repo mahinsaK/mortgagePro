@@ -66,45 +66,41 @@ export function LenderDashboardLoansPanel({
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   return (
-    <div className="mt-6">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex w-full max-w-lg gap-2">
-          <span className="sr-only">Search loans</span>
-          <div className="flex h-10 min-w-0 flex-1 items-center rounded-md border border-[#cfd8e3] bg-white px-3 transition focus-within:border-[#1d4ed8] focus-within:ring-2 focus-within:ring-[#dbeafe]">
-            <Search
-              aria-hidden="true"
-              className="mr-2 shrink-0 text-[#657386]"
-              size={18}
-            />
-            <input
-              className="h-full min-w-0 flex-1 border-0 bg-transparent text-sm outline-none"
-              maxLength={100}
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Borrower name or contact number"
-              type="search"
-              value={searchInput}
-            />
-          </div>
-          {searchInput ? (
-            <button aria-label="Clear loan search" className="flex size-10 shrink-0 items-center justify-center rounded-md border border-[#cfd8e3]" onClick={() => { setSearchInput(""); setQuery(""); }} type="button"><X aria-hidden="true" size={16} /></button>
-          ) : null}
-        </div>
-        <DateRangeCsvExport
-          exportOptions={[
-            { label: "Export payments", path: "/api/exports/payments" },
-            { label: "Export borrowers", path: "/api/exports/borrowers" },
-          ]}
-          dateKey="date"
-          filenamePrefix="mortgagepro_dashboard"
-        />
-      </div>
-
+    <div className="mt-4 sm:mt-6">
       <section className="portal-card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dfe5ec] px-5 py-4">
-          <h2 className="text-lg font-semibold">Loans list</h2>
-          <p className="text-sm text-[#657386]">
-            {result.isPending ? "Searching…" : `${loans.length} of ${total} shown`}
-          </p>
+        <div className="flex flex-wrap items-center gap-3 border-b border-[#dfe5ec] p-4 lg:flex-nowrap lg:px-5">
+          <div className="mr-auto lg:mr-2">
+            <h2 className="text-xl font-semibold">Loans</h2>
+            <p aria-live="polite" className="whitespace-nowrap text-xs text-[#657386]">
+              {result.isPending ? "Searching…" : `${loans.length} of ${total} shown`}
+            </p>
+          </div>
+          <div className="order-last flex w-full gap-2 lg:order-none lg:flex-1">
+            <label className="flex h-11 min-w-0 flex-1 items-center rounded-xl border border-[#cfd8e3] bg-[var(--mp-surface-muted)] px-3 transition focus-within:border-[#1d4ed8] focus-within:ring-2 focus-within:ring-[#dbeafe]">
+              <span className="sr-only">Search loans</span>
+              <Search aria-hidden="true" className="mr-2 shrink-0 text-[#657386]" size={18} />
+              <input
+                className="h-full min-w-0 flex-1 border-0 !bg-transparent text-sm outline-none"
+                maxLength={100}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder="Search name or phone number"
+                type="search"
+                value={searchInput}
+              />
+            </label>
+            {searchInput ? (
+              <button aria-label="Clear loan search" className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#cfd8e3]" onClick={() => { setSearchInput(""); setQuery(""); }} type="button"><X aria-hidden="true" size={16} /></button>
+            ) : null}
+          </div>
+          <DateRangeCsvExport
+            exportOptions={[
+              { label: "Export payments", path: "/api/exports/payments" },
+              { label: "Export borrowers", path: "/api/exports/borrowers" },
+            ]}
+            dateKey="date"
+            filenamePrefix="mortgagepro_dashboard"
+            labelled
+          />
         </div>
         <div className="divide-y divide-[#eef2f6] lg:hidden">
           {loans.map((loan) => (
@@ -114,23 +110,28 @@ export function LenderDashboardLoansPanel({
               onClick={() => setSelectedLoan(loan)}
               type="button"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="truncate text-base font-semibold">
-                    {loan.borrower}
-                  </p>
-                  <p className="mt-1 truncate text-sm text-[#657386]">
-                    {loan.borrowerContact || "No contact"}
-                  </p>
-                </div>
+              <span className="flex items-center gap-3">
+                <Initial name={loan.borrower} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{loan.borrower}</span>
+                  <span className="block truncate text-xs text-[#657386]">{loan.borrowerContact || "No contact"}</span>
+                </span>
                 <StatusBadge status={loan.status} />
-              </div>
-              <dl className="mt-3 grid grid-cols-2 gap-3 rounded-2xl bg-[#f8fafc] p-3.5">
-                <MobileDetail label="Amount" value={loan.amount} />
-                <MobileDetail label="Remaining" value={loan.remainingAmount} />
-                <MobileDetail label="Daily" value={loan.dailyPayment} />
-                <MobileDetail label="End date" value={loan.endDate} />
-              </dl>
+              </span>
+              <span className="mt-3 grid grid-cols-2 gap-3 text-xs text-[#657386]">
+                <span>
+                  Remaining
+                  <span className="block text-sm font-semibold tabular-nums text-[var(--foreground)]">{loan.remainingAmount}</span>
+                </span>
+                <span className="text-right">
+                  Daily
+                  <span className="block text-sm font-semibold tabular-nums text-[var(--foreground)]">{loan.dailyPayment}</span>
+                </span>
+              </span>
+              <PaidBar percent={loan.paidPercent} />
+              <span className="mt-1.5 block text-xs text-[#657386]">
+                {loan.amount} loan · ends {loan.endDate}
+              </span>
             </button>
           ))}
           {loans.length === 0 ? (
@@ -139,18 +140,16 @@ export function LenderDashboardLoansPanel({
             </p>
           ) : null}
         </div>
-        <div className="overflow-x-auto">
-          <table className="hidden w-full min-w-[980px] border-collapse text-left text-sm lg:table">
-            <thead className="bg-[#f8fafc] text-[#657386]">
+        <div className="hidden overflow-x-auto lg:block">
+          <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+            <thead className="bg-[#f8fafc] text-xs uppercase tracking-wider text-[#657386]">
               <tr>
-                <th className="px-5 py-3 font-semibold">Borrower</th>
-                <th className="px-5 py-3 font-semibold">Contact</th>
-                <th className="px-5 py-3 font-semibold">Amount</th>
-                <th className="px-5 py-3 font-semibold">Total paid</th>
-                <th className="px-5 py-3 font-semibold">Remaining</th>
-                <th className="px-5 py-3 font-semibold">Daily payment</th>
-                <th className="px-5 py-3 font-semibold">Stage</th>
-                <th className="px-5 py-3 font-semibold">End date</th>
+                <th className="px-4 py-3 font-semibold">Borrower</th>
+                <th className="px-2.5 py-3 text-right font-semibold">Loan amount</th>
+                <th className="px-2.5 py-3 text-right font-semibold">Daily payment</th>
+                <th className="px-2.5 py-3 text-right font-semibold">Total paid</th>
+                <th className="px-2.5 py-3 text-right font-semibold">Remaining</th>
+                <th className="px-4 py-3 font-semibold">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -160,25 +159,31 @@ export function LenderDashboardLoansPanel({
                   key={loan.id}
                   onClick={() => setSelectedLoan(loan)}
                 >
-                  <td className="px-5 py-4">
-                    <button className="rounded text-left font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563eb]" onClick={(event) => { event.stopPropagation(); setSelectedLoan(loan); }} type="button">{loan.borrower}</button>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <Initial name={loan.borrower} />
+                      <div className="min-w-32">
+                        <button className="rounded text-left font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563eb]" onClick={(event) => { event.stopPropagation(); setSelectedLoan(loan); }} type="button">{loan.borrower}</button>
+                        <p className="text-xs text-[#657386]">{loan.borrowerContact || "No contact"}</p>
+                      </div>
+                    </div>
                   </td>
-                  <td className="px-5 py-4 text-[#657386]">
-                    {loan.borrowerContact || "No contact"}
+                  <td className="whitespace-nowrap px-2.5 py-3 text-right font-semibold tabular-nums">{loan.amount}</td>
+                  <td className="whitespace-nowrap px-2.5 py-3 text-right tabular-nums text-[#657386]">{loan.dailyPayment}</td>
+                  <td className="whitespace-nowrap px-2.5 py-3 text-right tabular-nums">{loan.totalPaid}</td>
+                  <td className="whitespace-nowrap px-2.5 py-3 text-right font-semibold tabular-nums">
+                    {loan.remainingAmount}
+                    <PaidBar percent={loan.paidPercent} />
                   </td>
-                  <td className="px-5 py-4">{loan.amount}</td>
-                  <td className="px-5 py-4">{loan.totalPaid}</td>
-                  <td className="px-5 py-4">{loan.remainingAmount}</td>
-                  <td className="px-5 py-4">{loan.dailyPayment}</td>
-                  <td className="px-5 py-4">
+                  <td className="whitespace-nowrap px-4 py-3">
                     <StatusBadge status={loan.status} />
+                    <p className="mt-1 text-xs text-[#657386]">Ends {loan.endDate}</p>
                   </td>
-                  <td className="px-5 py-4 text-[#657386]">{loan.endDate}</td>
                 </tr>
               ))}
               {loans.length === 0 ? (
                 <tr className="border-t border-[#eef2f6]">
-                  <td className="px-5 py-6 text-[#657386]" colSpan={8}>
+                  <td className="px-4 py-6 text-[#657386]" colSpan={6}>
                     No loans match that search.
                   </td>
                 </tr>
@@ -213,13 +218,19 @@ async function fetchDashboardLoans(query: string, page: number, signal: AbortSig
   return response.json() as Promise<{ items: DashboardLoan[]; pageInfo: PageInfo }>;
 }
 
-function MobileDetail({ label, value }: { label: string; value: string }) {
+function Initial({ name }: { name: string }) {
   return (
-    <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-[#657386]">
-        {label}
-      </dt>
-      <dd className="mt-1 text-sm font-medium text-[#15191f]">{value}</dd>
-    </div>
+    <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--mp-info-bg)] text-sm font-semibold text-[var(--mp-info-text)]">
+      {name.trim().charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
+/** A visual cue only; the paid and remaining figures are shown as text. */
+function PaidBar({ percent }: { percent: number }) {
+  return (
+    <span aria-hidden="true" className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-[var(--mp-neutral-bg)]">
+      <span className="block h-full rounded-full bg-[var(--mp-nav-solid)]" style={{ width: `${percent}%` }} />
+    </span>
   );
 }

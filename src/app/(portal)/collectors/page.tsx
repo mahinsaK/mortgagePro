@@ -18,11 +18,11 @@ export default async function CollectorsPage() {
         <h1 className="text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">Collector profiles</h1>
       </div>
 
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:mb-6">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:mb-6 lg:grid-cols-4">
         <SummaryCard label="Total collectors" value={String(summary.total)} />
         <SummaryCard label="Active collectors" value={String(summary.active)} />
         <SummaryCard label="Inactive collectors" value={String(summary.inactive)} />
-        {/* Fills the fourth cell on phones; sits on its own row on wider screens. */}
+        {/* The fourth card. */}
         <AddCollectorForm />
       </div>
 

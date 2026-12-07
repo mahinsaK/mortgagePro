@@ -3,16 +3,15 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Pencil, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   deleteBorrowerAction,
   updateBorrowerAction,
 } from "@/features/borrowers/server/borrower-actions";
 import { PhoneInput } from "@/components/forms/phone-input";
 import { announceNavigationStart } from "@/components/ui/navigation-progress";
-import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { SwipeHint, SwipeRow, swipeDeleteClass, swipeEditClass } from "@/components/ui/swipe-row";
+import { SwipeHint, SwipeRow, swipeEditClass } from "@/components/ui/swipe-row";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 
 type BorrowerRow = {
@@ -37,7 +36,7 @@ export function BorrowersTable({ borrowers }: { borrowers: BorrowerRow[] }) {
   return (
     <>
       <div className="divide-y divide-[#eef2f6] lg:hidden">
-        {borrowers.length > 0 ? <SwipeHint>Swipe a row left, or tap ⋯, to edit or delete.</SwipeHint> : null}
+        {borrowers.length > 0 ? <SwipeHint>Swipe a row left, or tap ⋯, to edit.</SwipeHint> : null}
         {borrowers.map((borrower) => (
           <BorrowerCard
             borrower={borrower}
@@ -93,7 +92,7 @@ export function BorrowersTable({ borrowers }: { borrowers: BorrowerRow[] }) {
             </td>
             <td className="px-5 py-4 text-[#657386]">{borrower.createdAt}</td>
             <td className="px-5 py-4" onClick={(event) => event.stopPropagation()}>
-              <BorrowerActions borrower={borrower} />
+              <EditBorrowerDialog borrower={borrower} />
             </td>
           </tr>
         ))}
@@ -111,7 +110,7 @@ export function BorrowersTable({ borrowers }: { borrowers: BorrowerRow[] }) {
   );
 }
 
-/** Phone row: edit stays visible and delete sits behind a left swipe. */
+/** Phone row: edit sits behind a left swipe; delete is inside the edit sheet. */
 function BorrowerCard({
   borrower,
   onOpen,
@@ -119,17 +118,10 @@ function BorrowerCard({
   borrower: BorrowerRow;
   onOpen: () => void;
 }) {
-  const [deleteState, deleteAction] = useDeleteBorrower();
-
   return (
     <article>
       <SwipeRow
-        actions={
-          <>
-            <EditBorrowerDialog borrower={borrower} swipe />
-            <DeleteBorrowerForm action={deleteAction} borrower={borrower} swipe />
-          </>
-        }
+        actions={<EditBorrowerDialog borrower={borrower} swipe />}
         label={`Actions for ${borrower.name}`}
       >
         <div className="flex items-center gap-2 py-3 pl-3 pr-1">
@@ -152,62 +144,32 @@ function BorrowerCard({
           </button>
         </div>
       </SwipeRow>
-      {deleteState.error ? (
-        <p className="status-warning-text px-3 pb-3 text-xs" role="alert">
-          {deleteState.error}
-        </p>
-      ) : null}
     </article>
   );
 }
 
-function BorrowerActions({ borrower }: { borrower: BorrowerRow }) {
-  const [deleteState, deleteAction] = useDeleteBorrower();
+/** Deleting lives inside the edit sheet, so it takes a deliberate extra step. */
+function DeleteBorrowerForm({ borrower }: { borrower: BorrowerRow }) {
+  const [state, action] = useActionState(deleteBorrowerAction, { error: "" });
 
   return (
-    <div className="flex shrink-0 flex-col items-start gap-1.5">
-      <div className="flex items-center gap-2">
-        <EditBorrowerDialog borrower={borrower} />
-        <DeleteBorrowerForm action={deleteAction} borrower={borrower} />
-      </div>
-      {deleteState.error ? (
-        <p className="status-warning-text max-w-56 text-xs" role="alert">
-          {deleteState.error}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-function useDeleteBorrower() {
-  return useActionState(deleteBorrowerAction, { error: "" });
-}
-
-function DeleteBorrowerForm({
-  action,
-  borrower,
-  swipe = false,
-}: {
-  action: (formData: FormData) => void;
-  borrower: BorrowerRow;
-  swipe?: boolean;
-}) {
-  return (
-    <form
-      action={action}
-    >
+    <form action={action} className="border-t border-[#dfe5ec] py-4">
       <input name="borrower_id" type="hidden" value={borrower.id} />
       <ConfirmSubmitButton
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-md border border-[#fecaca] text-sm font-semibold text-[#b91c1c] transition hover:bg-[#fef2f2] disabled:cursor-wait disabled:opacity-70"
         confirmLabel="Delete borrower"
         confirmMessage="This removes the borrower profile and can't be undone."
         confirmTitle={`Delete ${borrower.name}?`}
-        aria-label={`Delete ${borrower.name}`}
-        className={swipe ? swipeDeleteClass : "flex size-11 items-center justify-center rounded-full border border-[#fecaca] text-[#b91c1c] transition hover:bg-[#fef2f2] lg:size-9"}
-        pendingLabel={null}
+        pendingLabel="Deleting borrower…"
       >
         <Trash2 aria-hidden="true" size={16} />
-        {swipe ? "Delete" : null}
+        Delete borrower
       </ConfirmSubmitButton>
+      {state.error ? (
+        <p className="status-warning-text mt-2 text-sm" role="alert">
+          {state.error}
+        </p>
+      ) : null}
     </form>
   );
 }
@@ -219,8 +181,10 @@ function EditBorrowerDialog({
   borrower: BorrowerRow;
   swipe?: boolean;
 }) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog.Root>
+    <Dialog.Root onOpenChange={setOpen} open={open}>
       <Dialog.Trigger asChild>
         <button
           aria-label={`Edit ${borrower.name}`}
@@ -254,7 +218,13 @@ function EditBorrowerDialog({
             </Dialog.Close>
           </div>
 
-          <form action={updateBorrowerAction} className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+          <form
+            action={async (formData) => {
+              await updateBorrowerAction(formData);
+              setOpen(false);
+            }}
+            className="grid gap-3 sm:grid-cols-2 sm:gap-4"
+          >
             <input name="borrower_id" type="hidden" value={borrower.id} />
             <Field
               defaultValue={borrower.name}
@@ -288,14 +258,19 @@ function EditBorrowerDialog({
               </select>
             </label>
             <div className="form-sheet-footer sm:col-span-2">
-              <PendingSubmitButton
+              <ConfirmSubmitButton
                 className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-wait disabled:opacity-70"
+                confirmLabel="Save changes"
+                confirmMessage="The borrower's details will be replaced with what you entered."
+                confirmTitle={`Update ${borrower.name}?`}
+                confirmTone="primary"
                 pendingLabel="Updating borrower…"
               >
                 Update borrower
-              </PendingSubmitButton>
+              </ConfirmSubmitButton>
             </div>
           </form>
+          <DeleteBorrowerForm borrower={borrower} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

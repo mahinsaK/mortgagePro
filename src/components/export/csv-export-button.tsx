@@ -42,7 +42,9 @@ export function DateRangeCsvExport({
   filenamePrefix,
   rows = [],
   dateKey,
+  labelled = false,
 }: {
+  labelled?: boolean;
   exportPath?: string;
   exportOptions?: ExportOption[];
   filenamePrefix: string;
@@ -82,12 +84,14 @@ export function DateRangeCsvExport({
       <Popover.Trigger asChild>
         <button
           aria-label="Export CSV"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#15191f] text-white shadow-sm transition hover:bg-[#2d3745] md:size-9"
+          className={labelled
+            ? "flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#cfd8e3] px-3 text-sm font-semibold text-[#2d3745] transition hover:bg-[#f8fafc]"
+            : "flex size-11 shrink-0 items-center justify-center rounded-full bg-[#15191f] text-white shadow-sm transition hover:bg-[#2d3745] md:size-9"}
           title="Export CSV"
           type="button"
         >
           <Download aria-hidden="true" size={16} />
-          <span className="sr-only">Export CSV</span>
+          <span className={labelled ? "sr-only sm:not-sr-only" : "sr-only"}>Export CSV</span>
         </button>
       </Popover.Trigger>
       <Popover.Portal>

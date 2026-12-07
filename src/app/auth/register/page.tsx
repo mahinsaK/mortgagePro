@@ -22,8 +22,8 @@ export default async function RegisterPage({
   const requestReceived = request === "received" && status === "success";
 
   return (
-    <PublicAuthShell wide>
-      <div className="mx-auto max-w-2xl">
+    <PublicAuthShell constrainToViewport={!requestReceived} wide>
+      <div className={requestReceived ? "mx-auto max-w-2xl" : "mx-auto flex h-full min-h-0 max-w-2xl flex-col"}>
         <AuthPageHeader
           description={requestReceived
             ? "Your account will become available after your request has been reviewed and approved."
@@ -42,7 +42,7 @@ export default async function RegisterPage({
           />
         )}
 
-        <p className="mt-5 text-center text-sm text-[#68758a]">
+        <p className="mt-5 shrink-0 text-center text-sm text-[#68758a]">
           {requestReceived ? "Already approved? " : "Already have an account? "}
           <Link
             className="font-semibold text-[#2563eb] underline-offset-4 hover:underline"

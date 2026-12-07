@@ -25,7 +25,7 @@ export function RegisterLenderForm({
   return (
     <form
       action={action}
-      className="mt-7 space-y-6"
+      className="mt-5 min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain pr-1"
       onSubmit={(event) => {
         const password = passwordRef.current?.value ?? "";
         const confirmPassword = confirmPasswordRef.current?.value ?? "";

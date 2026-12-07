@@ -10,11 +10,13 @@ import {
 export function PublicAuthShell({
   aside,
   children,
+  constrainToViewport = false,
   secondaryAction,
   wide = false,
 }: {
   aside?: React.ReactNode;
   children: React.ReactNode;
+  constrainToViewport?: boolean;
   secondaryAction?: React.ReactNode;
   wide?: boolean;
 }) {
@@ -27,7 +29,9 @@ export function PublicAuthShell({
   const contentMaxWidth = wide && !aside ? "max-w-2xl" : aside ? "max-w-[470px]" : "max-w-[420px]";
 
   return (
-    <main className={`relative flex min-h-[100dvh] flex-col justify-center overflow-hidden text-[var(--foreground)] ${
+    <main className={`relative flex flex-col overflow-hidden text-[var(--foreground)] ${
+      constrainToViewport ? "h-dvh min-h-0 justify-start" : "min-h-[100dvh] justify-center"
+    } ${
       aside
         ? "bg-white"
         : "bg-[var(--background)] px-4 py-[max(1.25rem,env(safe-area-inset-top))] sm:px-6 sm:py-8 lg:px-10"
@@ -39,7 +43,7 @@ export function PublicAuthShell({
         </>
       ) : null}
 
-      <div className={`relative mx-auto w-full ${width}`}>
+      <div className={`relative mx-auto w-full ${width} ${constrainToViewport ? "flex min-h-0 flex-1 flex-col" : ""}`}>
         <header className={`flex min-h-11 flex-wrap items-center justify-between gap-2 sm:gap-3 ${
           aside ? "px-5 py-5 sm:px-8 lg:hidden" : "mb-5 sm:mb-6"
         }`}>
@@ -48,7 +52,7 @@ export function PublicAuthShell({
         </header>
 
         <section
-          className={`overflow-hidden ${
+          className={`overflow-hidden ${constrainToViewport ? "flex min-h-0 flex-1 flex-col" : ""} ${
             aside
               ? "bg-transparent lg:grid lg:min-h-[100dvh] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]"
               : "rounded-2xl border border-[var(--mp-border)] bg-[var(--mp-surface)] shadow-[0_20px_50px_rgba(15,23,42,0.12)]"
@@ -56,11 +60,11 @@ export function PublicAuthShell({
         >
           {aside}
           <div
-            className={`p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-8 ${
+            className={`p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-8 ${constrainToViewport ? "flex min-h-0 flex-1 flex-col" : ""} ${
               aside ? "lg:flex lg:items-center lg:px-10 lg:py-8 xl:px-14" : ""
             }`}
           >
-            <div className={`mx-auto w-full ${contentMaxWidth}`}>{children}</div>
+            <div className={`mx-auto w-full ${contentMaxWidth} ${constrainToViewport ? "min-h-0 flex-1" : ""}`}>{children}</div>
           </div>
         </section>
       </div>

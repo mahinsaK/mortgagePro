@@ -87,11 +87,6 @@
   background-color: rgb(23 29 36 / 95%);
 }
 
-:root[data-theme="dark"] .mobile-bottom-navigation {
-  background-color: rgb(23 29 36 / 95%) !important;
-  border-color: var(--mp-border) !important;
-}
-
 :root[data-theme="dark"] .bg-white,
 :root[data-theme="dark"] .bg-\[\#ffffff\] {
   background-color: var(--mp-surface) !important;
@@ -144,6 +139,18 @@
   background-color: #121820;
   border-color: var(--mp-border);
   color: var(--foreground);
+}
+
+:root[data-theme="dark"] .divide-\[\#eef2f6\] > :not(:last-child) {
+  border-color: var(--mp-border) !important;
+}
+
+:root[data-theme="dark"] .border-\[\#fecaca\] {
+  border-color: #5b2b32 !important;
+}
+
+:root[data-theme="dark"] .text-\[\#b91c1c\] {
+  color: var(--mp-signout-text) !important;
 }
 
 :root[data-theme="dark"] .fill-white {

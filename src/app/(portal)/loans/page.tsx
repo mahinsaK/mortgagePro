@@ -24,9 +24,9 @@ export default async function LoansPage({
 
   return (
     <div>
-      <div className="mb-6 sm:mb-8">
-        <p className="text-sm font-medium text-[#657386]">Loans</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">Loan records</h1>
+      <div className="mb-4 sm:mb-8">
+        <p className="hidden text-sm font-medium text-[#657386] sm:block">Loans</p>
+        <h1 className="text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">Loan records</h1>
       </div>
 
       {attention && normalizedAsOf ? (

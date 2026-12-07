@@ -3,6 +3,7 @@
 import type { PaymentRow } from "@/server/services/lending-service";
 import { DeletePaymentButton } from "@/features/payments/components/delete-payment-button";
 import { LocalTimestamp } from "@/components/ui/local-timestamp";
+import { SwipeHint, SwipeRow } from "@/components/ui/swipe-row";
 
 /** Renders payment records as compact mobile cards and a desktop table. */
 export function PaymentsTable({ payments, onDeleted }: {
@@ -12,22 +13,22 @@ export function PaymentsTable({ payments, onDeleted }: {
   return (
     <>
       <div className="divide-y divide-[#eef2f6] lg:hidden">
+        {payments.length > 0 ? <SwipeHint>Swipe a row left, or tap ⋯, to delete.</SwipeHint> : null}
         {payments.map((payment) => (
-          <article className="p-4" key={payment.id}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-base font-semibold">{payment.borrowerName}</p>
-                <p className="mt-1 truncate text-sm text-[#657386]">Collected by {payment.collectorName}</p>
+          <SwipeRow actions={<DeletePaymentButton onDeleted={onDeleted} paymentId={payment.id} />} key={payment.id} label={`Actions for payment from ${payment.borrowerName}`}>
+            <article className="py-4 pl-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-base font-semibold">{payment.borrowerName}</p>
+                  <p className="mt-1 truncate text-sm text-[#657386]">Collected by {payment.collectorName}</p>
+                </div>
+                <p className="shrink-0 font-semibold text-[#15191f]">{payment.amount}</p>
               </div>
-              <p className="shrink-0 font-semibold text-[#15191f]">{payment.amount}</p>
-            </div>
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <div className="min-w-0 text-sm text-[#657386]">
+              <div className="mt-2 text-sm text-[#657386]">
                 <span>{payment.method}</span><span aria-hidden="true"> · </span><LocalTimestamp value={payment.recordedAt} />
               </div>
-              <DeletePaymentButton onDeleted={onDeleted} paymentId={payment.id} />
-            </div>
-          </article>
+            </article>
+          </SwipeRow>
         ))}
         {payments.length === 0 ? <p className="p-5 text-sm text-[#657386]">No payments found.</p> : null}
       </div>

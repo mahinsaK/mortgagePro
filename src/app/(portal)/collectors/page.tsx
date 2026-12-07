@@ -13,9 +13,9 @@ export default async function CollectorsPage() {
 
   return (
     <div>
-      <div className="mb-6 sm:mb-8">
-        <p className="text-sm font-medium text-[#657386]">Collectors</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">Collector profiles</h1>
+      <div className="mb-4 sm:mb-8">
+        <p className="hidden text-sm font-medium text-[#657386] sm:block">Collectors</p>
+        <h1 className="text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">Collector profiles</h1>
       </div>
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:mb-6">

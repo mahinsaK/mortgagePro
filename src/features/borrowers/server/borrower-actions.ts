@@ -60,41 +60,30 @@ export async function updateBorrowerAction(formData: FormData) {
   revalidatePath("/dashboard/lender");
 }
 
-export async function deleteBorrowerAction(formData: FormData) {
+/** Deletes a borrower only when no loan refers to them, so loan and payment history stays. */
+export async function deleteBorrowerAction(
+  _previousState: { error: string },
+  formData: FormData,
+) {
   const lender = await getRequiredLender();
   const borrowerId = readRequired(formData, "borrower_id");
   await requireTenantDocument("borrowers", lender.id, borrowerId);
   const loans = await listTenantDocuments("loans", lender.id, [
     Query.equal("borrower_id", borrowerId),
-    Query.limit(5000),
+    Query.limit(1),
     Query.select(["$id"]),
   ]);
-  const loanIds = loans.documents.map((loan) => loan.$id);
 
-  if (loanIds.length > 0) {
-    const payments = await listTenantDocuments("payments", lender.id, [
-      Query.equal("loan_id", loanIds),
-      Query.limit(5000),
-      Query.select(["$id"]),
-    ]);
-
-    await Promise.all(
-      payments.documents.map((payment) =>
-        deleteTenantDocument("payments", lender.id, payment.$id),
-      ),
-    );
-    await Promise.all(
-      loanIds.map((loanId) =>
-        deleteTenantDocument("loans", lender.id, loanId),
-      ),
-    );
+  if (loans.documents.length > 0) {
+    return {
+      error:
+        "This borrower has loans and can't be deleted. Edit them and set the status to Inactive instead.",
+    };
   }
 
   await deleteTenantDocument("borrowers", lender.id, borrowerId);
 
   revalidatePath("/borrowers");
-  revalidatePath("/loans");
-  revalidatePath("/payments");
   revalidatePath("/dashboard/lender");
   redirect("/borrowers");
 }

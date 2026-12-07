@@ -1,5 +1,7 @@
 "use client";
 
+import * as Dialog from "@radix-ui/react-dialog";
+import { Modal } from "@/components/ui/modal";
 import Link from "next/link";
 import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
@@ -108,104 +110,93 @@ export function LenderDashboardStats({
       </div>
 
       {showOverdueLoans && !selectedLoan ? (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:px-4"
-          onClick={() => setShowOverdueLoans(false)}
-        >
-          <section
-            aria-labelledby="overdue-loans-title"
-            aria-modal="true"
-            className="max-h-[calc(100dvh-0.75rem)] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-white shadow-xl sm:max-h-[calc(100vh-48px)] sm:rounded-lg"
-            onClick={(event) => event.stopPropagation()}
-            role="dialog"
-          >
-            <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-[#dfe5ec] bg-white px-4 py-4 sm:px-6 sm:py-5">
-              <div>
-                <p className="text-sm font-medium text-[#b45309]">
-                  Needs attention
-                </p>
-                <h2 className="mt-1 text-2xl font-semibold" id="overdue-loans-title">
-                  Overdue loans
-                </h2>
-                <p className="mt-1 text-sm text-[#657386]">
-                  {displayedTotal} {displayedTotal === 1 ? "loan has" : "loans have"} passed the end date.
-                </p>
-              </div>
-              <button
-                className="shrink-0 rounded-md border border-[#cfd8e3] px-3 py-2 text-sm font-medium text-[#2d3745] transition hover:bg-[#f8fafc]"
-                onClick={() => setShowOverdueLoans(false)}
-                type="button"
-              >
-                Close
-              </button>
+                <Modal onClose={() => setShowOverdueLoans(false)}>
+          <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-[#dfe5ec] bg-white px-4 py-4 sm:px-6 sm:py-5">
+            <div>
+              <p className="text-sm font-medium text-[#b45309]">
+                Needs attention
+              </p>
+              <Dialog.Title className="mt-1 text-2xl font-semibold">
+                Overdue loans
+              </Dialog.Title>
+              <p className="mt-1 text-sm text-[#657386]">
+                {displayedTotal} {displayedTotal === 1 ? "loan has" : "loans have"} passed the end date.
+              </p>
             </div>
-            <div className={overdueLoans.length > 0 ? "divide-y divide-[#eef2f6]" : undefined}>
-              {isLoading ? (
-                <p
-                  className="flex items-center gap-2 p-6 text-sm text-[#657386]"
-                  role="status"
-                >
-                  <LoaderCircle
-                    aria-hidden="true"
-                    className="animate-spin text-[#2563eb]"
-                    size={17}
-                  />
-                  Loading overdue loans…
-                </p>
-              ) : null}
-              {!isLoading && loadError ? (
-                <div className="p-6">
-                  <p className="text-sm text-[#b91c1c]">{loadError}</p>
-                  <button
-                    className="mt-3 h-10 rounded-md border border-[#cfd8e3] px-4 text-sm font-semibold text-[#1d4ed8] transition hover:bg-[#f8fafc]"
-                    onClick={loadOverdueLoans}
-                    type="button"
-                  >
-                    Try again
-                  </button>
-                </div>
-              ) : null}
-              {!isLoading && !loadError ? overdueLoans.map((loan) => (
+            <button
+              className="shrink-0 rounded-md border border-[#cfd8e3] px-3 py-2 text-sm font-medium text-[#2d3745] transition hover:bg-[#f8fafc]"
+              onClick={() => setShowOverdueLoans(false)}
+              type="button"
+            >
+              Close
+            </button>
+          </div>
+          <div className={overdueLoans.length > 0 ? "divide-y divide-[#eef2f6]" : undefined}>
+            {isLoading ? (
+              <p
+                className="flex items-center gap-2 p-6 text-sm text-[#657386]"
+                role="status"
+              >
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="animate-spin text-[#2563eb]"
+                  size={17}
+                />
+                Loading overdue loans…
+              </p>
+            ) : null}
+            {!isLoading && loadError ? (
+              <div className="p-6">
+                <p className="text-sm text-[#b91c1c]">{loadError}</p>
                 <button
-                  className="block w-full p-4 text-left transition hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1d4ed8] sm:px-6"
-                  key={loan.id}
-                  onClick={() => setSelectedLoan(loan)}
+                  className="mt-3 h-10 rounded-md border border-[#cfd8e3] px-4 text-sm font-semibold text-[#1d4ed8] transition hover:bg-[#f8fafc]"
+                  onClick={loadOverdueLoans}
                   type="button"
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="truncate text-base font-semibold text-[#15191f]">
-                        {loan.borrower}
-                      </p>
-                      <p className="mt-1 text-sm text-[#657386]">
-                        Ended {loan.endDate}
-                      </p>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-[#657386]">
-                        Remaining
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-[#b91c1c]">
-                        {loan.remainingAmount}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="mt-3 block text-sm font-semibold text-[#1d4ed8]">
-                    View loan details
-                  </span>
+                  Try again
                 </button>
-              )) : null}
-            </div>
-            <div className="sticky bottom-0 border-t border-[#dfe5ec] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
-              <Link
-                className="flex h-10 items-center justify-center rounded-md border border-[#cfd8e3] text-sm font-semibold text-[#1d4ed8] transition hover:bg-[#f8fafc]"
-                href={`/loans?attention=overdue&asOf=${today}`}
+              </div>
+            ) : null}
+            {!isLoading && !loadError ? overdueLoans.map((loan) => (
+              <button
+                className="block w-full p-4 text-left transition hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1d4ed8] sm:px-6"
+                key={loan.id}
+                onClick={() => setSelectedLoan(loan)}
+                type="button"
               >
-                View all overdue loans
-              </Link>
-            </div>
-          </section>
-        </div>
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="truncate text-base font-semibold text-[#15191f]">
+                      {loan.borrower}
+                    </p>
+                    <p className="mt-1 text-sm text-[#657386]">
+                      Ended {loan.endDate}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#657386]">
+                      Remaining
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-[#b91c1c]">
+                      {loan.remainingAmount}
+                    </p>
+                  </div>
+                </div>
+                <span className="mt-3 block text-sm font-semibold text-[#1d4ed8]">
+                  View loan details
+                </span>
+              </button>
+            )) : null}
+          </div>
+          <div className="sticky bottom-0 border-t border-[#dfe5ec] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
+            <Link
+              className="flex h-10 items-center justify-center rounded-md border border-[#cfd8e3] text-sm font-semibold text-[#1d4ed8] transition hover:bg-[#f8fafc]"
+              href={`/loans?attention=overdue&asOf=${today}`}
+            >
+              View all overdue loans
+            </Link>
+          </div>
+        </Modal>
       ) : null}
 
       {selectedLoan ? (

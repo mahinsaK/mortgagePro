@@ -5,47 +5,32 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { usePathname } from "next/navigation";
 import { logoutAction } from "@/features/auth/server/auth-actions";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
-import {
-  Banknote,
-  BarChart3,
-  ChevronLeft,
-  ChevronRight,
-  HandCoins,
-  LayoutDashboard,
-  LogOut,
-  MessageSquareText,
-  Settings2,
-  Users,
-  X,
-} from "lucide-react";
-
-const navItems = [
-  { label: "Dashboard", href: "/dashboard/lender", icon: LayoutDashboard },
-  { label: "Borrowers", href: "/borrowers", icon: Users },
-  { label: "Collectors", href: "/collectors", icon: HandCoins },
-  { label: "Loans", href: "/loans", icon: Banknote },
-  { label: "Payments", href: "/payments", icon: BarChart3 },
-  { label: "SMS", href: "/sms", icon: MessageSquareText },
-];
+import { ChevronLeft, ChevronRight, LogOut, Settings2, X } from "lucide-react";
+import type { Ref } from "react";
+import { findSection, navGroups } from "@/components/layout/portal-navigation";
 
 export function PortalSidebar({
+  closeButtonRef,
   collapsed,
   mobileOpen,
   onMobileClose,
   onToggle,
 }: {
+  closeButtonRef: Ref<HTMLButtonElement>;
   collapsed: boolean;
   mobileOpen: boolean;
   onMobileClose: () => void;
   onToggle: () => void;
 }) {
   const pathname = usePathname();
+  const activeHref = findSection(pathname)?.href;
 
   return (
     <aside
       aria-label="Lender navigation"
       className={`portal-sidebar fixed left-0 top-0 z-40 flex h-[100dvh] w-[min(19rem,calc(100vw-2rem))] flex-col border-r border-[var(--mp-border)] bg-white pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-2xl transition duration-200 motion-reduce:transition-none lg:z-30 lg:h-screen lg:translate-x-0 lg:pb-0 lg:pt-0 lg:shadow-none lg:transition-[width] ${
-        mobileOpen ? "translate-x-0" : "-translate-x-full"
+        // Hidden, not just off screen, so a closed menu cannot be reached by keyboard.
+        mobileOpen ? "visible translate-x-0" : "invisible -translate-x-full lg:visible"
       } ${collapsed ? "lg:w-20" : "lg:w-64"}`}
     >
       <div className="flex min-h-20 items-center justify-between gap-3 border-b border-[#dfe5ec] px-4">
@@ -57,6 +42,7 @@ export function PortalSidebar({
           aria-label="Close navigation menu"
           className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#cfd8e3] text-[#2d3745] lg:hidden"
           onClick={onMobileClose}
+          ref={closeButtonRef}
           type="button"
         >
           <X aria-hidden="true" size={18} />
@@ -75,35 +61,37 @@ export function PortalSidebar({
         </button>
       </div>
 
-      <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-3 py-5">
-        <p className={`mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#657386] ${collapsed ? "lg:sr-only" : ""}`}>Workspace</p>
-        {navItems.map((item) => {
-          const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-          const Icon = item.icon;
+      <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-3 py-4">
+        {navGroups.map((group, index) => (
+          <div className={index > 0 ? `mt-4 ${collapsed ? "lg:mt-2 lg:border-t lg:border-[var(--mp-border)] lg:pt-2" : ""}` : ""} key={group.label}>
+            <p className={`mb-1.5 px-3 text-xs font-semibold text-[var(--mp-muted)] ${collapsed ? "lg:sr-only" : ""}`}>{group.label}</p>
+            {group.items.map((item) => {
+              const isActive = activeHref === item.href;
+              const Icon = item.icon;
 
-          return (
-            <Link
-              aria-label={item.label}
-              aria-current={isActive ? "page" : undefined}
-              className={`mb-1 flex h-12 items-center rounded-xl border-l-[3px] text-[14px] font-medium transition-colors lg:h-11 ${
-                collapsed ? "px-3 lg:justify-center lg:px-0" : "px-3"
-              } ${
-                isActive
-                  ? "border-[#2563eb] bg-[var(--mp-nav-active)] font-semibold text-[#1d4ed8]"
-                  : "border-transparent text-[#425066] hover:bg-[#f1f5f9] hover:text-[#15191f]"
-              }`}
-              href={item.href}
-              key={item.href}
-              onClick={onMobileClose}
-              title={collapsed ? item.label : undefined}
-            >
-              <Icon aria-hidden="true" className="shrink-0" size={19} />
-              <span className={collapsed ? "ml-3 lg:sr-only" : "ml-3"}>
-                {item.label}
-              </span>
-            </Link>
-          );
-        })}
+              return (
+                <Link
+                  aria-label={item.label}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`mb-0.5 flex h-11 items-center rounded-xl text-sm transition-colors lg:h-10 ${
+                    collapsed ? "px-3 lg:justify-center lg:px-0" : "px-3"
+                  } ${
+                    isActive
+                      ? "bg-[var(--mp-nav-active)] font-semibold text-[var(--mp-primary-strong)]"
+                      : "font-medium text-[var(--mp-muted)] hover:bg-[var(--mp-surface-muted)] hover:text-[var(--foreground)]"
+                  }`}
+                  href={item.href}
+                  key={item.href}
+                  onClick={onMobileClose}
+                  title={collapsed ? item.label : undefined}
+                >
+                  <Icon aria-hidden="true" className="shrink-0" size={18} />
+                  <span className={collapsed ? "ml-3 lg:sr-only" : "ml-3"}>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       <div className="mt-auto border-t border-[#dfe5ec] p-3">

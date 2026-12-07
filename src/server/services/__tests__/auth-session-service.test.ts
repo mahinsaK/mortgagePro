@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   cookieGet: vi.fn(),
   cookieSet: vi.fn(),
   createAccountClient: vi.fn(),
+  deleteSession: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
@@ -24,6 +25,7 @@ vi.mock("@/server/appwrite/server-client", () => ({
 import {
   AuthenticationServiceUnavailableError,
   clearAuthSession,
+  endAuthSession,
   getAuthSessionSecret,
   getCurrentAppwriteUser,
   resolveAppwriteSession,
@@ -34,7 +36,35 @@ describe("lender Appwrite session lifecycle", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.cookieGet.mockReturnValue(undefined);
-    mocks.createAccountClient.mockReturnValue({ get: mocks.accountGet });
+    mocks.createAccountClient.mockReturnValue({
+      deleteSession: mocks.deleteSession,
+      get: mocks.accountGet,
+    });
+  });
+
+  it("ends the current lender session and removes its cookie", async () => {
+    mocks.cookieGet.mockReturnValue({ value: "valid-session" });
+
+    await endAuthSession();
+
+    expect(mocks.deleteSession).toHaveBeenCalledWith({ sessionId: "current" });
+    expect(mocks.cookieDelete).toHaveBeenCalledWith("mortgagepro_session");
+  });
+
+  it("removes the cookie even when Appwrite cannot be reached", async () => {
+    mocks.cookieGet.mockReturnValue({ value: "valid-session" });
+    mocks.deleteSession.mockRejectedValueOnce(new Error("network timeout"));
+
+    await endAuthSession();
+
+    expect(mocks.cookieDelete).toHaveBeenCalledWith("mortgagepro_session");
+  });
+
+  it("does nothing when no lender is signed in", async () => {
+    await endAuthSession();
+
+    expect(mocks.createAccountClient).not.toHaveBeenCalled();
+    expect(mocks.cookieDelete).not.toHaveBeenCalled();
   });
 
   it("returns anonymous when the browser has no session cookie", async () => {

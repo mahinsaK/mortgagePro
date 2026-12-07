@@ -1,7 +1,9 @@
 "use client";
 
 import { Menu } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { findSection } from "@/components/layout/portal-navigation";
 import { HeaderActions } from "@/components/layout/header-actions";
 import { MobileBottomNavigation } from "@/components/layout/mobile-bottom-navigation";
 import { PortalSidebar } from "@/components/layout/portal-sidebar";
@@ -42,6 +44,14 @@ export function PortalShell({
   const theme: Theme = themePreference === "system" ? systemTheme : themePreference;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const collapsed = sidebar === "collapsed";
+  const section = findSection(usePathname())?.label ?? "Lender workspace";
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  function openMobileMenu() {
+    openerRef.current = document.activeElement as HTMLElement | null;
+    setMobileMenuOpen(true);
+  }
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -51,10 +61,25 @@ export function PortalShell({
   }, [theme]);
 
   useEffect(() => {
-    document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
+    if (!mobileMenuOpen) return;
+
+    const close = () => setMobileMenuOpen(false);
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) close();
+    };
+    // A wider window shows the sidebar permanently; the page must not stay inert.
+    const desktop = window.matchMedia("(min-width: 1024px)");
+
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+    document.addEventListener("keydown", closeOnEscape);
+    desktop.addEventListener("change", close);
 
     return () => {
       document.body.style.overflow = "";
+      document.removeEventListener("keydown", closeOnEscape);
+      desktop.removeEventListener("change", close);
+      openerRef.current?.focus();
     };
   }, [mobileMenuOpen]);
 
@@ -80,15 +105,14 @@ export function PortalShell({
       <SessionKeepAlive kind="lender" />
       <div className="portal-shell min-h-[100dvh] overflow-x-clip text-[#15191f]">
       {mobileMenuOpen ? (
-        <button
-          aria-label="Close navigation menu"
-        className="fixed inset-0 z-30 bg-black/40 backdrop-blur-[1px] lg:hidden"
-          data-no-press-feedback
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-[1px] lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
-          type="button"
         />
       ) : null}
       <PortalSidebar
+        closeButtonRef={closeButtonRef}
         collapsed={collapsed}
         mobileOpen={mobileMenuOpen}
         onMobileClose={() => setMobileMenuOpen(false)}
@@ -98,31 +122,27 @@ export function PortalShell({
         className={`min-h-screen transition-[padding] duration-200 ${
           collapsed ? "lg:pl-20" : "lg:pl-64"
         }`}
+        inert={mobileMenuOpen}
       >
-        <header className="portal-topbar sticky top-0 z-20 border-b border-[#dfe5ec] backdrop-blur">
-          <div className="mx-auto flex min-h-16 max-w-[var(--mp-page-max)] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:min-h-20 lg:gap-4 lg:px-8">
+        <header className="portal-topbar sticky top-0 z-20 border-b border-[var(--mp-border)] backdrop-blur">
+          <div className="mx-auto flex min-h-16 max-w-[var(--mp-page-max)] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:gap-4 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 aria-label="Open navigation menu"
-                className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#cfd8e3] bg-white text-[#2d3745] shadow-sm transition hover:bg-[#f8fafc] lg:hidden"
-                onClick={() => setMobileMenuOpen(true)}
+                className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[var(--mp-border)] bg-[var(--mp-surface)] text-[var(--foreground)] transition hover:bg-[var(--mp-surface-muted)] lg:hidden"
+                onClick={openMobileMenu}
                 type="button"
               >
                 <Menu aria-hidden="true" size={20} />
               </button>
               <div className="min-w-0">
-                <p className="truncate text-xs font-medium text-[#657386] lg:text-sm">
+                <p className="truncate text-xs font-medium text-[var(--mp-muted)]">
                   {lender?.companyName ?? "MortgagePro"}
                 </p>
-                <p className="mt-0.5 truncate text-base font-semibold lg:mt-1 lg:text-xl">
-                  {lender?.status === "active" ? "Active lender" : "Lender"}
-                </p>
+                <p className="truncate text-base font-semibold text-[var(--foreground)]">{section}</p>
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-2 lg:gap-3">
-              <p className="hidden text-sm text-[#657386] sm:block">
-                {lender?.email}
-              </p>
+            <div className="flex shrink-0 items-center gap-2">
               <HeaderActions
                 lender={lender}
                 onChangeTheme={changeTheme}
@@ -132,11 +152,13 @@ export function PortalShell({
             </div>
           </div>
         </header>
-        <main className="portal-content mx-auto w-full max-w-[var(--mp-page-max)] px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-6 lg:px-8 lg:py-8">
+        <main className="portal-content mx-auto w-full max-w-[var(--mp-page-max)] px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>
-      <MobileBottomNavigation onOpenMenu={() => setMobileMenuOpen(true)} />
+      <div inert={mobileMenuOpen}>
+        <MobileBottomNavigation onOpenMenu={openMobileMenu} />
+      </div>
       </div>
     </NotificationOwnerProvider>
   );

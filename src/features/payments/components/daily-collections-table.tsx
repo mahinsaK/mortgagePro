@@ -10,6 +10,7 @@ import type {
 } from "@/server/services/lending-service";
 import { DailyCollectionsDateFilter } from "@/features/payments/components/daily-collections-date-filter";
 import { DeletePaymentButton } from "@/features/payments/components/delete-payment-button";
+import { SwipeHint, SwipeRow } from "@/components/ui/swipe-row";
 import { InfiniteScrollStatus } from "@/components/ui/infinite-scroll-status";
 import { LocalTimestamp } from "@/components/ui/local-timestamp";
 import { infiniteQueryKeys } from "@/lib/infinite-query-keys";
@@ -151,31 +152,33 @@ function PaymentsRows({
   return (
     <>
       <div className="divide-y divide-[#eef2f6] lg:hidden">
+        {payments.length > 0 ? <SwipeHint>Swipe a row left, or tap ⋯, to delete.</SwipeHint> : null}
         {payments.map((payment) => (
-          <article className="p-4" key={payment.id}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-base font-semibold">
-                  {payment.borrowerName}
-                </p>
-                <p className="mt-1 truncate text-sm text-[#657386]">
-                  {payment.collectorName}
-                </p>
+          <SwipeRow actions={<DeletePaymentButton onDeleted={onDeleted} paymentId={payment.id} />} key={payment.id} label={`Actions for payment from ${payment.borrowerName}`}>
+            <article className="py-4 pl-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-base font-semibold">
+                    {payment.borrowerName}
+                  </p>
+                  <p className="mt-1 truncate text-sm text-[#657386]">
+                    {payment.collectorName}
+                  </p>
+                </div>
+                <p className="shrink-0 font-semibold">{payment.amount}</p>
               </div>
-              <p className="shrink-0 font-semibold">{payment.amount}</p>
-            </div>
-            <div className="mt-4 flex items-center justify-between rounded-lg bg-[#f8fafc] p-3">
-              <div className="flex items-center gap-3">
-                <span className="rounded-full bg-[#e0ecff] px-2.5 py-1 text-xs font-semibold text-[#1d4ed8]">
-                  {payment.method}
-                </span>
-                <span className="text-sm text-[#657386]">
-                  <LocalTimestamp timeOnly value={payment.recordedAt} />
-                </span>
+              <div className="mt-4 flex items-center justify-between rounded-lg bg-[#f8fafc] p-3">
+                <div className="flex items-center gap-3">
+                  <span className="rounded-full bg-[#e0ecff] px-2.5 py-1 text-xs font-semibold text-[#1d4ed8]">
+                    {payment.method}
+                  </span>
+                  <span className="text-sm text-[#657386]">
+                    <LocalTimestamp timeOnly value={payment.recordedAt} />
+                  </span>
+                </div>
               </div>
-              <DeletePaymentButton onDeleted={onDeleted} paymentId={payment.id} />
-            </div>
-          </article>
+            </article>
+          </SwipeRow>
         ))}
         {payments.length === 0 ? (
           <p className="p-5 text-sm text-[#657386]">

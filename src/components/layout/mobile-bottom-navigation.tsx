@@ -24,41 +24,71 @@ export function MobileBottomNavigation({
 }) {
   const pathname = usePathname();
 
+  // "More" stands in for every page that has no tab of its own.
+  const moreActive = !primaryItems.some((item) => isActivePath(pathname, item.href));
+
   return (
     <nav
       aria-label="Primary mobile navigation"
-      className="mobile-bottom-navigation fixed inset-x-0 bottom-0 z-20 border-t border-[#dfe5ec] bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden"
+      className="mobile-bottom-navigation fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto max-w-md rounded-[2rem] border border-[var(--mp-border)] bg-[color-mix(in_srgb,var(--mp-surface)_97%,transparent)] p-1.5 shadow-[0_12px_32px_rgb(15_23_42/0.18)] backdrop-blur-xl lg:hidden"
     >
-      <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-stretch">
+      <div className="grid grid-cols-5">
         {primaryItems.map((item) => {
-          const Icon = item.icon;
           const active = isActivePath(pathname, item.href);
 
           return (
             <Link
               aria-current={active ? "page" : undefined}
-              className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] ${
-                active ? "text-[#1d4ed8]" : "text-[#657386]"
-              }`}
+              className={itemClass}
               href={item.href}
               key={item.href}
             >
-              <Icon aria-hidden="true" size={20} strokeWidth={active ? 2.4 : 2} />
-              <span className="truncate">{item.label}</span>
+              <TabContent active={active} icon={item.icon} label={item.label} />
             </Link>
           );
         })}
         <button
           aria-label="Open all navigation options"
-          className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] font-semibold text-[#657386] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
+          className={itemClass}
           onClick={onOpenMenu}
           type="button"
         >
-          <Menu aria-hidden="true" size={20} />
-          <span>More</span>
+          <TabContent active={moreActive} icon={Menu} label="More" />
         </button>
       </div>
     </nav>
+  );
+}
+
+const itemClass =
+  "flex min-h-13 min-w-0 flex-col items-center justify-center gap-0.5 rounded-3xl focus-visible:outline-2 focus-visible:outline-[#2563eb]";
+
+function TabContent({
+  active,
+  icon: Icon,
+  label,
+}: {
+  active: boolean;
+  icon: typeof Menu;
+  label: string;
+}) {
+  return (
+    <>
+      <span
+        className={`flex h-8 w-12 max-w-full items-center justify-center rounded-full transition-colors duration-200 motion-reduce:transition-none ${
+          active ? "bg-[#2563eb] text-white shadow-[0_4px_12px_rgb(37_99_235/0.35)]" : "text-[var(--mp-muted)]"
+        }`}
+      >
+        <Icon aria-hidden="true" size={19} strokeWidth={active ? 2.3 : 2} />
+      </span>
+      <span
+        className={`max-w-full truncate text-[11px] ${
+          active ? "font-semibold text-[var(--foreground)]" : "font-medium text-[var(--mp-muted)]"
+        }`}
+      >
+        {label}
+      </span>
+    </>
   );
 }
 

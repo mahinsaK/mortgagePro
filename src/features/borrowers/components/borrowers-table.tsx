@@ -3,6 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Pencil, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useActionState } from "react";
 import {
   deleteBorrowerAction,
   updateBorrowerAction,
@@ -11,6 +12,7 @@ import { PhoneInput } from "@/components/forms/phone-input";
 import { announceNavigationStart } from "@/components/ui/navigation-progress";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { SwipeHint, SwipeRow, swipeDeleteClass, swipeEditClass } from "@/components/ui/swipe-row";
 
 type BorrowerRow = {
   id: string;
@@ -34,23 +36,13 @@ export function BorrowersTable({ borrowers }: { borrowers: BorrowerRow[] }) {
   return (
     <>
       <div className="divide-y divide-[#eef2f6] lg:hidden">
+        {borrowers.length > 0 ? <SwipeHint>Swipe a row left, or tap ⋯, to edit or delete.</SwipeHint> : null}
         {borrowers.map((borrower) => (
-          <article className="px-3 py-3" key={borrower.id}>
-            <div className="flex items-center justify-between gap-2">
-              <button
-                className="min-w-0 flex-1 rounded-md px-1 py-1 text-left active:bg-[#f8fafc]"
-                onClick={() => openBorrowerProfile(borrower.id)}
-                type="button"
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  <p className="truncate text-[15px] font-semibold text-[#15191f]">{borrower.name}</p>
-                  <StatusBadge status={borrower.status} />
-                </div>
-                {borrower.businessName ? <p className="mt-0.5 truncate text-sm text-[#657386]">{borrower.businessName}</p> : null}
-              </button>
-              <BorrowerActions borrower={borrower} />
-            </div>
-          </article>
+          <BorrowerCard
+            borrower={borrower}
+            key={borrower.id}
+            onOpen={() => openBorrowerProfile(borrower.id)}
+          />
         ))}
         {borrowers.length === 0 ? (
           <p className="p-5 text-sm text-[#657386]">No borrowers found.</p>
@@ -76,6 +68,8 @@ export function BorrowersTable({ borrowers }: { borrowers: BorrowerRow[] }) {
             key={borrower.id}
             onClick={() => openBorrowerProfile(borrower.id)}
             onKeyDown={(event) => {
+              // Keys pressed on the row's own buttons must not open the profile.
+              if (event.target !== event.currentTarget) return;
               if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
                 openBorrowerProfile(borrower.id);
@@ -116,41 +110,126 @@ export function BorrowersTable({ borrowers }: { borrowers: BorrowerRow[] }) {
   );
 }
 
-function BorrowerActions({ borrower }: { borrower: BorrowerRow }) {
+/** Phone row: edit stays visible and delete sits behind a left swipe. */
+function BorrowerCard({
+  borrower,
+  onOpen,
+}: {
+  borrower: BorrowerRow;
+  onOpen: () => void;
+}) {
+  const [deleteState, deleteAction] = useDeleteBorrower();
+
   return (
-    <div className="flex shrink-0 items-center gap-2">
-      <EditBorrowerDialog borrower={borrower} />
-      <form
-        action={deleteBorrowerAction}
-        onSubmit={(event) => {
-          if (!confirm("Delete this borrower and their loans?")) {
-            event.preventDefault();
-          }
-        }}
+    <article>
+      <SwipeRow
+        actions={
+          <>
+            <EditBorrowerDialog borrower={borrower} swipe />
+            <DeleteBorrowerForm action={deleteAction} borrower={borrower} swipe />
+          </>
+        }
+        label={`Actions for ${borrower.name}`}
       >
-        <input name="borrower_id" type="hidden" value={borrower.id} />
-        <PendingSubmitButton
-          aria-label={`Delete ${borrower.name}`}
-          className="flex size-11 items-center justify-center rounded-lg border border-[#fecaca] text-[#b91c1c] transition hover:bg-[#fef2f2] lg:size-9"
-          pendingLabel={null}
-        >
-          <Trash2 aria-hidden="true" size={16} />
-        </PendingSubmitButton>
-      </form>
+        <div className="flex items-center gap-2 py-3 pl-3 pr-1">
+          <span
+            aria-hidden="true"
+            className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-[var(--mp-info-bg)] text-sm font-semibold uppercase text-[var(--mp-info-text)] min-[360px]:flex"
+          >
+            {borrower.name.trim().charAt(0)}
+          </span>
+          <button
+            className="min-w-0 flex-1 rounded-md px-1 py-1 text-left active:bg-[#f8fafc]"
+            onClick={onOpen}
+            type="button"
+          >
+            <p className="truncate text-[15px] font-semibold text-[#15191f]">{borrower.name}</p>
+            <div className="mt-1 flex min-w-0 items-center gap-2">
+              <StatusBadge status={borrower.status} />
+              {borrower.businessName ? <p className="truncate text-sm text-[#657386]">{borrower.businessName}</p> : null}
+            </div>
+          </button>
+        </div>
+      </SwipeRow>
+      {deleteState.error ? (
+        <p className="status-warning-text px-3 pb-3 text-xs" role="alert">
+          {deleteState.error}
+        </p>
+      ) : null}
+    </article>
+  );
+}
+
+function BorrowerActions({ borrower }: { borrower: BorrowerRow }) {
+  const [deleteState, deleteAction] = useDeleteBorrower();
+
+  return (
+    <div className="flex shrink-0 flex-col items-start gap-1.5">
+      <div className="flex items-center gap-2">
+        <EditBorrowerDialog borrower={borrower} />
+        <DeleteBorrowerForm action={deleteAction} borrower={borrower} />
+      </div>
+      {deleteState.error ? (
+        <p className="status-warning-text max-w-56 text-xs" role="alert">
+          {deleteState.error}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-function EditBorrowerDialog({ borrower }: { borrower: BorrowerRow }) {
+function useDeleteBorrower() {
+  return useActionState(deleteBorrowerAction, { error: "" });
+}
+
+function DeleteBorrowerForm({
+  action,
+  borrower,
+  swipe = false,
+}: {
+  action: (formData: FormData) => void;
+  borrower: BorrowerRow;
+  swipe?: boolean;
+}) {
+  return (
+    <form
+      action={action}
+      onSubmit={(event) => {
+        if (!confirm(`Delete ${borrower.name}? This can't be undone.`)) {
+          event.preventDefault();
+        }
+      }}
+    >
+      <input name="borrower_id" type="hidden" value={borrower.id} />
+      <PendingSubmitButton
+        aria-label={`Delete ${borrower.name}`}
+        className={swipe ? swipeDeleteClass : "flex size-11 items-center justify-center rounded-full border border-[#fecaca] text-[#b91c1c] transition hover:bg-[#fef2f2] lg:size-9"}
+        pendingLabel={null}
+      >
+        <Trash2 aria-hidden="true" size={16} />
+        {swipe ? "Delete" : null}
+      </PendingSubmitButton>
+    </form>
+  );
+}
+
+function EditBorrowerDialog({
+  borrower,
+  swipe = false,
+}: {
+  borrower: BorrowerRow;
+  swipe?: boolean;
+}) {
   return (
     <Dialog.Root>
       <Dialog.Trigger asChild>
         <button
           aria-label={`Edit ${borrower.name}`}
-          className="flex size-11 items-center justify-center rounded-lg border border-[#cfd8e3] text-[#2d3745] transition hover:bg-[#f8fafc] lg:size-9"
+          className={swipe ? swipeEditClass : "flex size-11 items-center justify-center rounded-full border border-[#cfd8e3] text-[#2d3745] transition hover:bg-[#f8fafc] lg:size-9"}
           type="button"
         >
           <Pencil aria-hidden="true" size={16} />
+          {swipe ? "Edit" : null}
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>

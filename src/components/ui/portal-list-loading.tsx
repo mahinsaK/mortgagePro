@@ -1,9 +1,9 @@
 export function PortalListLoading({ title }: { title: string }) {
   return (
     <div aria-live="polite" role="status">
-      <div className="mb-6 sm:mb-8">
-        <p className="text-sm font-medium text-[#657386]">Loading {title.toLowerCase()}…</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">{title}</h1>
+      <div className="mb-4 sm:mb-8">
+        <p className="hidden text-sm font-medium text-[#657386] sm:block">Loading {title.toLowerCase()}…</p>
+        <h1 className="text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">{title}</h1>
       </div>
       <div className="portal-card overflow-hidden">
         <div className="border-b border-[#dfe5ec] px-5 py-4 text-lg font-semibold">{title}</div>

@@ -125,7 +125,7 @@ export function LenderDashboardLoansPanel({
                 </div>
                 <StatusBadge status={loan.status} />
               </div>
-              <dl className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-[#f8fafc] p-3">
+              <dl className="mt-3 grid grid-cols-2 gap-3 rounded-2xl bg-[#f8fafc] p-3.5">
                 <MobileDetail label="Amount" value={loan.amount} />
                 <MobileDetail label="Remaining" value={loan.remainingAmount} />
                 <MobileDetail label="Daily" value={loan.dailyPayment} />

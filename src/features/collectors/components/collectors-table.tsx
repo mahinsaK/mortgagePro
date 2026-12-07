@@ -12,6 +12,7 @@ import type { CollectorRow } from "@/server/services/lending-service";
 import { PhoneInput } from "@/components/forms/phone-input";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { SwipeHint, SwipeRow, swipeDeleteClass, swipeEditClass } from "@/components/ui/swipe-row";
 
 const INITIAL_UPDATE_STATE: UpdateCollectorActionState = {
   status: "idle",
@@ -43,45 +44,54 @@ export function CollectorsTable({ collectors }: { collectors: CollectorRow[] }) 
       </span>
       {copyError ? <p className="m-3 rounded-md border border-[#fecaca] bg-[#fef2f2] p-3 text-sm text-[#b91c1c]" role="alert">{copyError}</p> : null}
       <div className="divide-y divide-[#eef2f6] @min-[600px]:grid @min-[600px]:grid-cols-2 @min-[600px]:gap-3 @min-[600px]:divide-y-0 @min-[600px]:bg-[#f8fafc] @min-[600px]:p-3 @min-[1040px]:hidden">
+        {collectors.length > 0 ? <div className="@min-[600px]:col-span-2"><SwipeHint>Swipe a row left, or tap ⋯, to edit or delete.</SwipeHint></div> : null}
         {collectors.map((collector) => (
-          <article className="min-w-0 p-4 @min-[600px]:rounded-lg @min-[600px]:border @min-[600px]:border-[#dfe5ec] @min-[600px]:bg-white" key={collector.id}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-base font-semibold">
-                  {collector.name}
+          <article className="min-w-0 overflow-hidden @min-[600px]:rounded-lg @min-[600px]:border @min-[600px]:border-[#dfe5ec] @min-[600px]:bg-white" key={collector.id}>
+            <SwipeRow
+              actions={
+                <>
+                  <EditCollectorDialog collector={collector} swipe />
+                  <DeleteCollectorForm collector={collector} swipe />
+                </>
+              }
+              align="start"
+              label={`Actions for ${collector.name}`}
+            >
+              <div className="p-4">
+                <p className="flex min-h-9 items-center pr-10 text-base font-semibold">
+                  <span className="truncate">{collector.name}</span>
                 </p>
+                <div className="mt-3 flex min-w-0 items-center gap-2">
+                  <code className="min-w-0 flex-1 truncate text-sm text-[#657386]" title={collector.username}>
+                    {collector.username}
+                  </code>
+                  <CopyUsernameButton
+                    copied={copiedUsername === collector.username}
+                    name={collector.name}
+                    onCopy={() => copyUsername(collector.username)}
+                  />
+                </div>
+                <dl className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-[#f8fafc] p-3">
+                  <MobileDetail
+                    label="Contact"
+                    value={collector.contactInfo || "Not set"}
+                  />
+                  <MobileDetail
+                    label="Area"
+                    value={collector.areaInfo || "Not set"}
+                  />
+                  <MobileDetail label="Created" value={collector.createdAt} />
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-[#657386]">
+                      Status
+                    </dt>
+                    <dd className="mt-1">
+                      <StatusBadge status={collector.status} />
+                    </dd>
+                  </div>
+                </dl>
               </div>
-              <CollectorActions collector={collector} />
-            </div>
-            <div className="mt-3 flex min-w-0 items-center gap-2">
-              <code className="min-w-0 flex-1 truncate text-sm text-[#657386]" title={collector.username}>
-                {collector.username}
-              </code>
-              <CopyUsernameButton
-                copied={copiedUsername === collector.username}
-                name={collector.name}
-                onCopy={() => copyUsername(collector.username)}
-              />
-            </div>
-            <dl className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-[#f8fafc] p-3">
-              <MobileDetail
-                label="Contact"
-                value={collector.contactInfo || "Not set"}
-              />
-              <MobileDetail
-                label="Area"
-                value={collector.areaInfo || "Not set"}
-              />
-              <MobileDetail label="Created" value={collector.createdAt} />
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-[#657386]">
-                  Status
-                </dt>
-                <dd className="mt-1">
-                  <StatusBadge status={collector.status} />
-                </dd>
-              </div>
-            </dl>
+            </SwipeRow>
           </article>
         ))}
         {collectors.length === 0 ? (
@@ -186,24 +196,37 @@ function CollectorActions({ collector }: { collector: CollectorRow }) {
   return (
     <div className="flex shrink-0 items-center gap-2">
       <EditCollectorDialog collector={collector} />
-      <form
-        action={deleteCollectorAction}
-        onSubmit={(event) => {
-          if (!confirm("Delete this collector?")) {
-            event.preventDefault();
-          }
-        }}
-      >
-        <input name="collector_id" type="hidden" value={collector.id} />
-        <PendingSubmitButton
-          aria-label={`Delete ${collector.name}`}
-          className="flex size-11 items-center justify-center rounded-lg border border-[#fecaca] text-[#b91c1c] transition hover:bg-[#fef2f2] lg:size-9"
-          pendingLabel={null}
-        >
-          <Trash2 aria-hidden="true" size={16} />
-        </PendingSubmitButton>
-      </form>
+      <DeleteCollectorForm collector={collector} />
     </div>
+  );
+}
+
+function DeleteCollectorForm({
+  collector,
+  swipe = false,
+}: {
+  collector: CollectorRow;
+  swipe?: boolean;
+}) {
+  return (
+    <form
+      action={deleteCollectorAction}
+      onSubmit={(event) => {
+        if (!confirm(`Delete ${collector.name}?`)) {
+          event.preventDefault();
+        }
+      }}
+    >
+      <input name="collector_id" type="hidden" value={collector.id} />
+      <PendingSubmitButton
+        aria-label={`Delete ${collector.name}`}
+        className={swipe ? swipeDeleteClass : "flex size-11 items-center justify-center rounded-lg border border-[#fecaca] text-[#b91c1c] transition hover:bg-[#fef2f2] lg:size-9"}
+        pendingLabel={null}
+      >
+        <Trash2 aria-hidden="true" size={16} />
+        {swipe ? "Delete" : null}
+      </PendingSubmitButton>
+    </form>
   );
 }
 
@@ -220,7 +243,13 @@ function MobileDetail({ label, value }: { label: string; value: string }) {
   );
 }
 
-function EditCollectorDialog({ collector }: { collector: CollectorRow }) {
+function EditCollectorDialog({
+  collector,
+  swipe = false,
+}: {
+  collector: CollectorRow;
+  swipe?: boolean;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [actionState, formAction, isPending] = useActionState(
     async (
@@ -243,10 +272,11 @@ function EditCollectorDialog({ collector }: { collector: CollectorRow }) {
       <Dialog.Trigger asChild>
         <button
           aria-label={`Edit ${collector.name}`}
-          className="flex size-11 items-center justify-center rounded-lg border border-[#cfd8e3] text-[#2d3745] transition hover:bg-[#f8fafc] lg:size-9"
+          className={swipe ? swipeEditClass : "flex size-11 items-center justify-center rounded-lg border border-[#cfd8e3] text-[#2d3745] transition hover:bg-[#f8fafc] lg:size-9"}
           type="button"
         >
           <Pencil aria-hidden="true" size={16} />
+          {swipe ? "Edit" : null}
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>

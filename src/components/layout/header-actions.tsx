@@ -3,7 +3,7 @@
 import Link from "next/link";
 import * as Popover from "@radix-ui/react-popover";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { Check, Monitor, Moon, Settings, Sun } from "lucide-react";
+import { Check, CircleUserRound, Monitor, Moon, Sun } from "lucide-react";
 import { NotificationPopover } from "@/features/notifications/components/local-notifications";
 
 type HeaderLender = {
@@ -31,7 +31,7 @@ export function HeaderActions({
       <div className="flex items-center gap-2 lg:gap-3">
         <Popover.Root>
           <Popover.Trigger asChild>
-            <button aria-label={`Appearance: ${themePreference === "system" ? `system (${theme})` : theme}`} className="flex size-11 items-center justify-center gap-2 rounded-xl border border-[#cfd8e3] bg-white text-[#2d3745] transition-colors hover:bg-[#f8fafc] sm:w-auto sm:px-3" type="button">
+            <button aria-label={`Appearance: ${themePreference === "system" ? `system (${theme})` : theme}`} className="flex size-11 items-center justify-center gap-2 rounded-full border border-[var(--mp-border)] bg-[var(--mp-surface)] text-[var(--foreground)] transition-colors hover:bg-[var(--mp-surface-muted)] sm:w-auto sm:px-3 lg:h-10" type="button">
               {theme === "dark" ? <Moon aria-hidden="true" size={18} /> : <Sun aria-hidden="true" size={18} />}
               <span className="hidden text-sm font-medium sm:inline">{themePreference === "system" ? "System" : theme === "dark" ? "Dark" : "Light"}</span>
             </button>
@@ -55,25 +55,22 @@ export function HeaderActions({
         <NotificationPopover />
 
         <Popover.Root>
-          <PopoverIconButton label="Settings and lender profile">
-            <Settings aria-hidden="true" size={18} strokeWidth={2} />
+          <PopoverIconButton label="Account">
+            <CircleUserRound aria-hidden="true" size={19} strokeWidth={2} />
           </PopoverIconButton>
           <Popover.Portal>
             <Popover.Content
               align="end"
-              className="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-[#dfe5ec] bg-white p-4 text-[#15191f] shadow-xl"
+              className="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-[var(--mp-border)] bg-[var(--mp-surface)] p-4 text-[var(--foreground)] shadow-xl"
               sideOffset={10}
             >
-              <div className="mb-4">
-                <p className="text-sm font-medium text-[#657386]">
-                  Lender profile
-                </p>
-                <h2 className="mt-1 text-lg font-semibold">
-                  {lender?.companyName ?? "MortgagePro"}
-                </h2>
-              </div>
-              <dl className="space-y-3 text-sm">
-                <ProfileDetail label="Email" value={lender?.email || "Not set"} />
+              <h2 className="break-words text-base font-semibold">
+                {lender?.companyName ?? "MortgagePro"}
+              </h2>
+              <p className="mt-0.5 break-words text-sm text-[var(--mp-muted)]">
+                {lender?.email || "No email set"}
+              </p>
+              <dl className="mt-4 space-y-3 border-t border-[var(--mp-border)] pt-4 text-sm">
                 <ProfileDetail
                   label="Contact number"
                   value={contactInfo.phone || "Not set"}
@@ -82,18 +79,14 @@ export function HeaderActions({
                   label="Address"
                   value={contactInfo.address || "Not set"}
                 />
-                <ProfileDetail
-                  label="Status"
-                  value={lender?.status || "Unknown"}
-                />
               </dl>
               <Link
-                className="mt-5 flex h-10 items-center justify-center rounded-md bg-[#15191f] text-sm font-semibold text-white transition hover:bg-[#2d3745]"
+                className="mt-4 flex h-10 items-center justify-center rounded-lg bg-[#2563eb] text-sm font-semibold text-white transition hover:bg-[#1d4ed8]"
                 href="/settings"
               >
-                Update profile
+                Account settings
               </Link>
-              <Popover.Arrow className="fill-white" />
+              <Popover.Arrow className="fill-[var(--mp-surface)]" />
             </Popover.Content>
           </Popover.Portal>
         </Popover.Root>
@@ -131,7 +124,7 @@ function PopoverIconButton({
         <Popover.Trigger asChild>
           <button
             aria-label={label}
-            className="flex size-11 items-center justify-center rounded-xl border border-[#cfd8e3] bg-white text-[#2d3745] transition hover:border-[#94a3b8] hover:bg-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#dbeafe] lg:size-10"
+            className="flex size-11 items-center justify-center rounded-full border border-[var(--mp-border)] bg-[var(--mp-surface)] text-[var(--foreground)] transition hover:bg-[var(--mp-surface-muted)] lg:size-10"
             type="button"
           >
             {children}
@@ -159,11 +152,9 @@ function TooltipContent({ children }: { children: React.ReactNode }) {
 
 function ProfileDetail({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-[#eef2f6] bg-[#f8fafc] p-3">
-      <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-[#657386]">
-        {label}
-      </dt>
-      <dd className="mt-1 break-words font-medium text-[#15191f]">{value}</dd>
+    <div>
+      <dt className="text-xs text-[var(--mp-muted)]">{label}</dt>
+      <dd className="mt-0.5 break-words font-medium">{value}</dd>
     </div>
   );
 }

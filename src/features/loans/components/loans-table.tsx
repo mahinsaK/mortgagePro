@@ -38,17 +38,21 @@ export function LoansTable({ loans }: { loans: LoanRow[] }) {
                 </div>
                 <StatusBadge status={loan.status} />
               </div>
-              <dl className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-[#f8fafc] p-3">
+              <dl className="mt-3 grid grid-cols-2 gap-3 rounded-2xl bg-[#f8fafc] p-3.5">
                 <MobileDetail label="Amount" value={loan.amount} />
                 <MobileDetail label="Remaining" value={loan.remainingAmount} />
                 <MobileDetail label="Paid" value={loan.totalPaid} />
                 <MobileDetail label="Daily" value={loan.dailyPayment} />
               </dl>
-              <span className="mt-3 block text-sm font-semibold text-[#1d4ed8]">
-                View loan details
-              </span>
             </button>
-            <div className="mt-3 flex justify-end">
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <button
+                className="text-left text-sm font-semibold text-[#1d4ed8]"
+                onClick={() => setSelectedLoan(loan)}
+                type="button"
+              >
+                View loan details
+              </button>
               <LoanQrTableActions loanId={loan.id} />
             </div>
           </article>

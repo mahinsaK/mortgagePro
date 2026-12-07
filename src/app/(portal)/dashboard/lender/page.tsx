@@ -18,10 +18,10 @@ export default async function LenderDashboardPage({
 
   return (
     <div>
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:mb-8">
+      <div className="mb-4 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-medium text-[#657386]">Dashboard</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">
+          <p className="hidden text-sm font-medium text-[#657386] sm:block">Dashboard</p>
+          <h1 className="text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">
             Business overview
           </h1>
         </div>

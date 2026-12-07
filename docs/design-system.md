@@ -6,3 +6,7 @@ Only what exists in the code today. Planned work is in `redesign-roadmap.md`.
 - **Status:** use `StatusBadge` (`src/components/ui/status-badge.tsx`). Tones are info, success, warning and neutral; the status word is always shown.
 - **Public pages:** the landing and sign-in pages use light type weights, pill buttons and navy product bands. Reference: `.agents/skills/fintech-design-references`.
 - **Dark mode:** older portal screens still rely on class overrides in `theme.css`. New styles should use tokens instead.
+- **Dialogs:** use `Modal` (`src/components/ui/modal.tsx`) for dialogs opened from code, and put a `Dialog.Title` inside. It traps focus, closes on Escape and returns focus.
+- **Phone controls:** round icon buttons of at least 44 px, full-width blue pill for a page's main action, floating bottom navigation.
+- **Row actions on card lists:** wrap the row in `SwipeRow` (`src/components/ui/swipe-row.tsx`) and show `SwipeHint`. Actions open by swiping left or with the ⋯ button, so no action depends on a gesture. Label them with text and keep a confirmation on delete.
+- **Portal navigation:** add pages to `src/components/layout/portal-navigation.ts`. The sidebar and the top bar title both read from it.

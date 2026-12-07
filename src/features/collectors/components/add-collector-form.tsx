@@ -172,7 +172,7 @@ export function AddCollectorForm() {
       >
         <Dialog.Trigger asChild>
           <button
-            className="flex h-10 items-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745]"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#2563eb] px-5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] sm:h-10 sm:w-auto"
             type="button"
           >
             <Plus aria-hidden="true" size={17} />

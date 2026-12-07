@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { appwriteServerConfig } from "@/server/appwrite/config";
 import { databases, Query } from "@/server/appwrite/server-client";
+import { endAuthSession } from "@/server/services/auth-session-service";
 import {
   clearCollectorSession,
   normalizeSessionVersion,
@@ -159,6 +160,8 @@ export async function collectorLoginAction(formData: FormData) {
     });
     redirect("/auth/unavailable");
   }
+  // A collector's device must not stay signed in to a lender account.
+  await endAuthSession();
   await clearAuthenticationIdentityLimit("collector_login", collectorId);
   await recordSecurityEvent({
     eventType: "collector_login_success",

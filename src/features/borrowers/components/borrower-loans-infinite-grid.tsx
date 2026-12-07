@@ -6,6 +6,7 @@ import type { LoanRow, PageInfo } from "@/server/services/lending-service";
 import { InfiniteScrollStatus } from "@/components/ui/infinite-scroll-status";
 import { infiniteQueryKeys } from "@/lib/infinite-query-keys";
 import { BorrowerLoansGrid } from "./borrower-loans-grid";
+import { useServerPage } from "@/lib/use-server-page";
 
 type LoansPage = { items: LoanRow[]; pageInfo: PageInfo };
 
@@ -15,13 +16,15 @@ export function BorrowerLoansInfiniteGrid({ borrowerId, initialPage, status }: {
   initialPage: LoansPage;
   status?: string;
 }) {
+  const queryKey = infiniteQueryKeys.borrowerLoans(borrowerId, status ?? "");
   const result = useInfiniteQuery({
-    queryKey: infiniteQueryKeys.borrowerLoans(borrowerId, status ?? ""),
+    queryKey,
     queryFn: ({ pageParam, signal }) => fetchBorrowerLoans({ borrowerId, page: pageParam, signal, status }),
     initialData: { pages: [initialPage], pageParams: [1] },
     initialPageParam: 1,
     getNextPageParam: (lastPage) => lastPage.pageInfo.page < lastPage.pageInfo.totalPages ? lastPage.pageInfo.page + 1 : undefined,
   });
+  useServerPage(queryKey, initialPage);
   const loans = useMemo(() => Array.from(new Map((result.data?.pages.flatMap((page) => page.items) ?? []).map((loan) => [loan.id, loan])).values()), [result.data]);
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = result;
   const loadMore = useCallback(() => { if (hasNextPage && !isFetchingNextPage) void fetchNextPage(); }, [fetchNextPage, hasNextPage, isFetchingNextPage]);

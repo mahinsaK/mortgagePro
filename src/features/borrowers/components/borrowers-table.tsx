@@ -10,6 +10,7 @@ import {
 import { PhoneInput } from "@/components/forms/phone-input";
 import { announceNavigationStart } from "@/components/ui/navigation-progress";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 type BorrowerRow = {
   id: string;
@@ -43,7 +44,7 @@ export function BorrowersTable({ borrowers }: { borrowers: BorrowerRow[] }) {
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <p className="truncate text-[15px] font-semibold text-[#15191f]">{borrower.name}</p>
-                  <span className="shrink-0 rounded-full bg-[#e0ecff] px-2 py-0.5 text-[11px] font-semibold text-[#1d4ed8]">{borrower.status}</span>
+                  <StatusBadge status={borrower.status} />
                 </div>
                 {borrower.businessName ? <p className="mt-0.5 truncate text-sm text-[#657386]">{borrower.businessName}</p> : null}
               </button>
@@ -93,9 +94,7 @@ export function BorrowersTable({ borrowers }: { borrowers: BorrowerRow[] }) {
               {borrower.contactInfo}
             </td>
             <td className="px-5 py-4">
-              <span className="rounded-full bg-[#e0ecff] px-3 py-1 text-[13px] font-semibold text-[#1d4ed8]">
-                {borrower.status}
-              </span>
+              <StatusBadge status={borrower.status} />
             </td>
             <td className="px-5 py-4 text-[#657386]">{borrower.createdAt}</td>
             <td className="px-5 py-4" onClick={(event) => event.stopPropagation()}>

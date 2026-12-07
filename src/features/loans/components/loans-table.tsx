@@ -4,6 +4,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import type { LoanRow } from "@/server/services/lending-service";
 import { LoanQrTableActions } from "@/features/loans/components/loan-qr-table-actions";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 const LoanDetailsDialog = dynamic(
   () => import("@/features/loans/components/loan-details-dialog").then((module) => module.LoanDetailsDialog),
@@ -35,9 +36,7 @@ export function LoansTable({ loans }: { loans: LoanRow[] }) {
                     Ends {loan.endDate}
                   </p>
                 </div>
-                <span className="rounded-full bg-[#e0ecff] px-2.5 py-1 text-xs font-semibold text-[#1d4ed8]">
-                  {loan.status}
-                </span>
+                <StatusBadge status={loan.status} />
               </div>
               <dl className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-[#f8fafc] p-3">
                 <MobileDetail label="Amount" value={loan.amount} />
@@ -87,16 +86,16 @@ export function LoansTable({ loans }: { loans: LoanRow[] }) {
                 >
                   <LoanQrTableActions loanId={loan.id} />
                 </td>
-                <td className="px-5 py-4">{loan.borrowerName}</td>
+                <td className="px-5 py-4">
+                  <button className="rounded text-left font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563eb]" onClick={(event) => { event.stopPropagation(); setSelectedLoan(loan); }} type="button">{loan.borrowerName}</button>
+                </td>
                 <td className="px-5 py-4">{loan.amount}</td>
                 <td className="px-5 py-4">{loan.totalPaid}</td>
                 <td className="px-5 py-4">{loan.remainingAmount}</td>
                 <td className="px-5 py-4">{loan.dailyPayment}</td>
                 <td className="px-5 py-4">{loan.interestRate}</td>
                 <td className="px-5 py-4">
-                  <span className="rounded-full bg-[#e0ecff] px-3 py-1 text-[13px] font-semibold text-[#1d4ed8]">
-                    {loan.status}
-                  </span>
+                  <StatusBadge status={loan.status} />
                 </td>
                 <td className="px-5 py-4 text-[#657386]">{loan.endDate}</td>
               </tr>

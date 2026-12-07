@@ -96,7 +96,7 @@ export function LenderDashboardStats({
                 <span className="mt-2 block text-2xl font-semibold tracking-tight sm:mt-3 sm:text-3xl">
                   {stat.value}
                 </span>
-                <span className="mt-2 hidden text-sm text-[#166534] sm:block">
+                <span className={`mt-2 hidden text-sm sm:block ${overdueTotal > 0 ? "status-warning-text" : "status-muted-text"}`}>
                   {stat.change}
                 </span>
               </button>
@@ -225,7 +225,7 @@ function StatCard({ stat }: { stat: DashboardStat }) {
       <p className="mt-2 text-2xl font-semibold tracking-tight sm:mt-3 sm:text-3xl">
         {stat.value}
       </p>
-      <p className="mt-2 hidden text-sm text-[#166534] sm:block">
+      <p className="status-muted-text mt-2 hidden text-sm sm:block">
         {stat.change}
       </p>
     </article>

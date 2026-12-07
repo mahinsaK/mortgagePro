@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { LoanRow } from "@/server/services/lending-service";
 import { LoanDetailsDialog } from "@/features/loans/components/loan-details-dialog";
 import { LoanQrTableActions } from "@/features/loans/components/loan-qr-table-actions";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export function BorrowerLoansGrid({ loans }: { loans: LoanRow[] }) {
   const [selectedLoan, setSelectedLoan] = useState<LoanRow | null>(null);
@@ -34,9 +35,7 @@ export function BorrowerLoansGrid({ loans }: { loans: LoanRow[] }) {
                     </p>
                     <h3 className="mt-1 text-xl font-semibold">{loan.amount}</h3>
                   </div>
-                  <span className="rounded-full bg-[#e0ecff] px-3 py-1 text-xs font-semibold text-[#1d4ed8]">
-                    {loan.status}
-                  </span>
+                  <StatusBadge status={loan.status} />
                 </div>
 
                 <dl className="mt-5 grid gap-4 sm:grid-cols-2">

@@ -11,6 +11,7 @@ import {
 import type { CollectorRow } from "@/server/services/lending-service";
 import { PhoneInput } from "@/components/forms/phone-input";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 const INITIAL_UPDATE_STATE: UpdateCollectorActionState = {
   status: "idle",
@@ -203,20 +204,6 @@ function CollectorActions({ collector }: { collector: CollectorRow }) {
         </PendingSubmitButton>
       </form>
     </div>
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  return (
-    <span
-      className={
-        status === "active"
-          ? "rounded-full bg-[#dcfce7] px-2.5 py-1 text-xs font-semibold text-[#166534]"
-          : "rounded-full bg-[#f1f5f9] px-2.5 py-1 text-xs font-semibold text-[#64748b]"
-      }
-    >
-      {status}
-    </span>
   );
 }
 

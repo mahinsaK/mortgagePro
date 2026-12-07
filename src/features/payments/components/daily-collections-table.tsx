@@ -13,6 +13,7 @@ import { DeletePaymentButton } from "@/features/payments/components/delete-payme
 import { InfiniteScrollStatus } from "@/components/ui/infinite-scroll-status";
 import { LocalTimestamp } from "@/components/ui/local-timestamp";
 import { infiniteQueryKeys } from "@/lib/infinite-query-keys";
+import { useServerPage } from "@/lib/use-server-page";
 
 type DailyPaymentsPage = {
   items: PaymentRow[];
@@ -50,6 +51,7 @@ export function DailyCollectionsTable({
         ? lastPage.pageInfo.page + 1
         : undefined,
   });
+  useServerPage(queryKey, initialPage, !collectorId);
   const payments = useMemo(
     () => uniquePayments(result.data?.pages.flatMap((page) => page.items) ?? []),
     [result.data],

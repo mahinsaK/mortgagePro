@@ -8,6 +8,8 @@ import { DashboardLoanDetailsDialog } from "@/features/dashboard/components/dash
 import { DateRangeCsvExport } from "@/components/export/csv-export-button";
 import { InfiniteScrollStatus } from "@/components/ui/infinite-scroll-status";
 import { infiniteQueryKeys } from "@/lib/infinite-query-keys";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { useServerPage } from "@/lib/use-server-page";
 type PageInfo = {
   page: number;
   pageSize: number;
@@ -35,8 +37,11 @@ export function LenderDashboardLoansPanel({
     return () => window.clearTimeout(timeout);
   }, [searchInput]);
 
+  const queryKey = infiniteQueryKeys.dashboardLoans(query);
+
   const result = useInfiniteQuery({
-    queryKey: infiniteQueryKeys.dashboardLoans(query),
+
+    queryKey,
     queryFn: ({ pageParam, signal }) => fetchDashboardLoans(query, pageParam, signal),
     initialData: query === initialQuery
       ? { pages: [initialPage], pageParams: [1] }
@@ -47,6 +52,7 @@ export function LenderDashboardLoansPanel({
         ? lastPage.pageInfo.page + 1
         : undefined,
   });
+  useServerPage(queryKey, initialPage, query === initialQuery);
   const loans = useMemo(
     () => Array.from(new Map(
       (result.data?.pages.flatMap((page) => page.items) ?? []).map((loan) => [loan.id, loan]),
@@ -117,9 +123,7 @@ export function LenderDashboardLoansPanel({
                     {loan.borrowerContact || "No contact"}
                   </p>
                 </div>
-                <span className="rounded-full bg-[#e0ecff] px-2.5 py-1 text-xs font-semibold text-[#1d4ed8]">
-                  {loan.status}
-                </span>
+                <StatusBadge status={loan.status} />
               </div>
               <dl className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-[#f8fafc] p-3">
                 <MobileDetail label="Amount" value={loan.amount} />
@@ -156,7 +160,9 @@ export function LenderDashboardLoansPanel({
                   key={loan.id}
                   onClick={() => setSelectedLoan(loan)}
                 >
-                  <td className="px-5 py-4 font-medium">{loan.borrower}</td>
+                  <td className="px-5 py-4">
+                    <button className="rounded text-left font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563eb]" onClick={(event) => { event.stopPropagation(); setSelectedLoan(loan); }} type="button">{loan.borrower}</button>
+                  </td>
                   <td className="px-5 py-4 text-[#657386]">
                     {loan.borrowerContact || "No contact"}
                   </td>
@@ -165,9 +171,7 @@ export function LenderDashboardLoansPanel({
                   <td className="px-5 py-4">{loan.remainingAmount}</td>
                   <td className="px-5 py-4">{loan.dailyPayment}</td>
                   <td className="px-5 py-4">
-                    <span className="rounded-full bg-[#e0ecff] px-3 py-1 text-[13px] font-semibold text-[#1d4ed8]">
-                      {loan.status}
-                    </span>
+                    <StatusBadge status={loan.status} />
                   </td>
                   <td className="px-5 py-4 text-[#657386]">{loan.endDate}</td>
                 </tr>

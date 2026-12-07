@@ -149,3 +149,44 @@
 :root[data-theme="dark"] .fill-white {
   fill: var(--mp-surface) !important;
 }
+
+/* Status tones. Colour supports the status word; it never replaces it. */
+:root {
+  --mp-info-bg: #e0ecff;
+  --mp-info-text: #1d4ed8;
+  --mp-success-bg: #dcfce7;
+  --mp-success-text: #166534;
+  --mp-warning-bg: #fef3c7;
+  --mp-warning-text: #92400e;
+  --mp-neutral-bg: #eef2f6;
+  --mp-neutral-text: #475569;
+}
+
+:root[data-theme="dark"] {
+  --mp-info-bg: #203754;
+  --mp-info-text: #a9c4ff;
+  --mp-success-bg: #173a2a;
+  --mp-success-text: #86efac;
+  --mp-warning-bg: #3d2f14;
+  --mp-warning-text: #fcd34d;
+  --mp-neutral-bg: #29323d;
+  --mp-neutral-text: #c3ccd6;
+}
+
+.status-badge {
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  text-transform: capitalize;
+}
+
+.status-badge--info { background: var(--mp-info-bg); color: var(--mp-info-text); }
+.status-badge--success { background: var(--mp-success-bg); color: var(--mp-success-text); }
+.status-badge--warning { background: var(--mp-warning-bg); color: var(--mp-warning-text); }
+.status-badge--neutral { background: var(--mp-neutral-bg); color: var(--mp-neutral-text); }
+.status-warning-text { color: var(--mp-warning-text); }
+.status-muted-text { color: var(--mp-muted); }

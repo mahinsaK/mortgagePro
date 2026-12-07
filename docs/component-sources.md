@@ -57,5 +57,4 @@ This document records the investigation, evaluation, architectural decisions, an
 
 ## 3. Existing Bundled Third-Party Notices Preserved
 
-- **React Bits (`LightRays` on Public Landing Page)**: MIT License notice preserved at `src/components/marketing/REACT_BITS_LICENSE.md` (Copyright © 2025 David Haz).
 - **Fintech Design References (`.agents/skills/fintech-design-references`)**: MIT License analyses from `VoltAgent/awesome-design-md` (`7bbe41f`) used purely as structural and typographic inspiration alongside public SaaS benchmarks (Stripe Dashboard, Linear, Mercury, Ramp, Wise Business). No proprietary assets, logos, or copy were reused.

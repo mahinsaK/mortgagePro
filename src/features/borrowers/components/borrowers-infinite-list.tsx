@@ -11,6 +11,7 @@ import type {
 import { InfiniteScrollStatus } from "@/components/ui/infinite-scroll-status";
 import { infiniteQueryKeys } from "@/lib/infinite-query-keys";
 import { BorrowersTable } from "./borrowers-table";
+import { useServerPage } from "@/lib/use-server-page";
 
 type BorrowersPage = {
   items: BorrowerRow[];
@@ -39,8 +40,9 @@ export function BorrowersInfiniteList({
     return () => window.clearTimeout(timeout);
   }, [searchInput]);
 
+  const queryKey = infiniteQueryKeys.borrowers(query, attentionKey);
   const result = useInfiniteQuery({
-    queryKey: infiniteQueryKeys.borrowers(query, attentionKey),
+    queryKey,
     queryFn: ({ pageParam, signal }) =>
       fetchBorrowersPage({
         attention,
@@ -57,6 +59,7 @@ export function BorrowersInfiniteList({
         ? lastPage.pageInfo.page + 1
         : undefined,
   });
+  useServerPage(queryKey, initialPage, query === initialQuery);
   const borrowers = useMemo(
     () => uniqueBorrowers(result.data?.pages.flatMap((page) => page.items) ?? []),
     [result.data],

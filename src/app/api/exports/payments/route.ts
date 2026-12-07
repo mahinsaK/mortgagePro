@@ -30,6 +30,13 @@ export async function GET(request: Request) {
     startDate,
     endDate,
   });
+  if (!lender) {
+    return new Response("Sign in to export payments.", {
+      headers: { "Cache-Control": "private, no-store" },
+      status: 401,
+    });
+  }
+
   const rows = payments.map((payment) => ({
     payment_id: payment.id,
     date: payment.rawDate,
@@ -55,7 +62,7 @@ export async function GET(request: Request) {
             borrower: `${payments.length} payments`,
             loan_id: "",
             collector: "",
-            amount: formatMoney(totalAmount, lender?.currency),
+            amount: formatMoney(totalAmount, lender.currency),
             method: "",
           },
         ]
@@ -92,6 +99,7 @@ function toCsv(rows: CsvRow[]) {
   const headers = [
     "payment_id",
     "date",
+    "collected_at",
     "borrower",
     "loan_id",
     "collector",

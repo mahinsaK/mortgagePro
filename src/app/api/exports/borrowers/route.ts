@@ -17,7 +17,14 @@ export async function GET(request: Request) {
     });
   }
 
-  const { borrowers } = await getBorrowersExportData({ startDate, endDate });
+  const { borrowers, lender } = await getBorrowersExportData({ startDate, endDate });
+  if (!lender) {
+    return new Response("Sign in to export borrowers.", {
+      headers: { "Cache-Control": "private, no-store" },
+      status: 401,
+    });
+  }
+
   const rows = borrowers.map((borrower) => ({
     borrower_id: borrower.id,
     created_at: borrower.createdAt,

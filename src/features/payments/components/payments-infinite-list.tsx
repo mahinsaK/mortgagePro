@@ -6,6 +6,7 @@ import type { PageInfo, PaymentRow } from "@/server/services/lending-service";
 import { InfiniteScrollStatus } from "@/components/ui/infinite-scroll-status";
 import { infiniteQueryKeys } from "@/lib/infinite-query-keys";
 import { PaymentsTable } from "./payments-table";
+import { useServerPage } from "@/lib/use-server-page";
 
 type PaymentsPage = { items: PaymentRow[]; pageInfo: PageInfo };
 
@@ -23,6 +24,7 @@ export function PaymentsInfiniteList({ initialPage }: { initialPage: PaymentsPag
         ? lastPage.pageInfo.page + 1
         : undefined,
   });
+  useServerPage(queryKey, initialPage);
   const payments = useMemo(
     () => Array.from(new Map(
       (result.data?.pages.flatMap((page) => page.items) ?? []).map((payment) => [payment.id, payment]),

@@ -11,3 +11,4 @@ Only what exists in the code today. Planned work is in `redesign-roadmap.md`.
 - **Row actions on card lists:** wrap the row in `SwipeRow` (`src/components/ui/swipe-row.tsx`) and show `SwipeHint`. Actions open by swiping left or with the ⋯ button, so no action depends on a gesture. Label them with text and keep a confirmation on delete.
 - **Portal navigation:** add pages to `src/components/layout/portal-navigation.ts`. The sidebar and the top bar title both read from it.
 - **Form dialogs:** add `form-sheet` to the dialog, `form-sheet-header` to its title row and `form-sheet-footer` to the submit row, so both stay visible on phones.
+- **Confirmations:** do not use `window.confirm`. For a form submit use `ConfirmSubmitButton` (`src/components/ui/confirm-submit-button.tsx`); otherwise use `ConfirmDialog` (`src/components/ui/confirm-dialog.tsx`). Both focus Cancel first.

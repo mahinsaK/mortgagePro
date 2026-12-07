@@ -1,7 +1,7 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { Calculator, Check, LoaderCircle, Plus, X } from "lucide-react";
+import { Calculator, Check, ChevronDown, LoaderCircle, Plus, X } from "lucide-react";
 import { useActionState, useMemo, useRef, useState } from "react";
 import {
   createLoanForBorrowerFormAction,
@@ -44,13 +44,13 @@ export function CreateLoanForm({
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45" />
-        <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[100dvh] overflow-y-auto rounded-t-2xl border border-[#dfe5ec] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-[#15191f] shadow-xl sm:left-1/2 sm:top-1/2 sm:bottom-auto sm:w-[min(1040px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-6">
-          <div className="mb-5 flex items-start justify-between gap-4">
+        <Dialog.Content className="app-modal form-sheet fixed inset-x-0 bottom-0 z-50 max-h-[calc(100dvh-0.5rem)] overflow-y-auto rounded-t-2xl border border-[#dfe5ec] bg-white text-[#15191f] shadow-xl sm:left-1/2 sm:top-1/2 sm:bottom-auto sm:max-h-[calc(100dvh-2rem)] sm:w-[min(1040px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:pb-6">
+          <div className="form-sheet-header flex items-center justify-between gap-4 sm:items-start">
             <div>
               <Dialog.Title className="text-lg font-semibold">
                 Create loan
               </Dialog.Title>
-              <Dialog.Description className="mt-1 text-sm text-[#657386]">
+              <Dialog.Description className="sr-only mt-1 text-sm text-[#657386] sm:not-sr-only">
                 Calculate a repayment plan, review it, and create the loan.
               </Dialog.Description>
             </div>
@@ -95,6 +95,9 @@ function CreateLoanActionForm({
   const [startDate, setStartDate] = useState(defaultStartDate);
   const [endDate, setEndDate] = useState("");
   const [clientError, setClientError] = useState("");
+  // Phones keep the calculator closed so the loan fields come first.
+  const [showCalculator, setShowCalculator] = useState(false);
+  const calculatorToggle = useRef<HTMLButtonElement>(null);
 
   function resetForm() {
     setAmount("");
@@ -142,16 +145,38 @@ function CreateLoanActionForm({
     clientError || (actionState.status === "error" ? actionState.message : "");
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[360px_minmax(0,1fr)]">
-      <LoanCalculator
-        currency={currency}
-        onApply={applyPlan}
-        startDate={startDate}
-      />
+    <div className="grid gap-3 sm:gap-5 lg:grid-cols-[360px_minmax(0,1fr)]">
+      <button
+        aria-controls="loan-calculator"
+        aria-expanded={showCalculator}
+        className="flex h-11 items-center gap-2 rounded-xl border border-[#cfd8e3] px-3 text-sm font-semibold text-[#2d3745] sm:hidden"
+        onClick={() => setShowCalculator((open) => !open)}
+        ref={calculatorToggle}
+        type="button"
+      >
+        <Calculator aria-hidden="true" size={17} />
+        Repayment calculator
+        <ChevronDown
+          aria-hidden="true"
+          className={`ml-auto transition-transform ${showCalculator ? "rotate-180" : ""}`}
+          size={17}
+        />
+      </button>
+      <div className={showCalculator ? "grid" : "grid max-sm:hidden"} id="loan-calculator">
+        <LoanCalculator
+          currency={currency}
+          onApply={(plan, rate) => {
+            applyPlan(plan, rate);
+            setShowCalculator(false);
+            calculatorToggle.current?.focus();
+          }}
+          startDate={startDate}
+        />
+      </div>
 
       <form
         action={formAction}
-        className="grid content-start gap-4 rounded-xl border border-[#dfe5ec] bg-[#fbfcfe] p-4 sm:grid-cols-2 sm:p-5"
+        className="grid grid-cols-2 content-start gap-3 sm:gap-4 sm:rounded-xl sm:border sm:border-[#dfe5ec] sm:bg-[#fbfcfe] sm:p-5"
         onSubmit={(event) => {
           if (!endDate) {
             event.preventDefault();
@@ -165,7 +190,7 @@ function CreateLoanActionForm({
         }}
         ref={formRef}
       >
-        <div className="sm:col-span-2">
+        <div className="col-span-2 max-sm:hidden">
           <p className="text-sm font-semibold text-[#15191f]">Loan details</p>
           <p className="mt-1 text-xs leading-5 text-[#657386]">
             You can enter values manually or apply the calculator estimate.
@@ -173,6 +198,7 @@ function CreateLoanActionForm({
         </div>
         <input name="borrower_id" type="hidden" value={borrowerId} />
         <NumberField
+          className="col-span-2 sm:col-span-1"
           label="Total repayable amount"
           min="1"
           name="amount"
@@ -216,13 +242,13 @@ function CreateLoanActionForm({
         {errorMessage ? (
           <p
             aria-live="polite"
-            className="rounded-md border border-[#fecaca] bg-[#fef2f2] px-3 py-2 text-sm text-[#b91c1c] sm:col-span-2"
+            className="rounded-md border border-[#fecaca] bg-[#fef2f2] px-3 py-2 text-sm text-[#b91c1c] col-span-2"
             role="alert"
           >
             {errorMessage}
           </p>
         ) : null}
-        <div className="flex items-end sm:col-span-2">
+        <div className="form-sheet-footer col-span-2 flex items-end sm:static! sm:bg-transparent! sm:p-0!">
           <button
             className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-not-allowed disabled:opacity-60"
             disabled={isPending}
@@ -269,7 +295,7 @@ function LoanCalculator({
 
   return (
     <section className="rounded-xl bg-[#172033] p-4 text-white shadow-sm sm:p-5">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 max-sm:hidden">
         <span className="flex size-10 items-center justify-center rounded-lg bg-white/10 text-[#93c5fd]">
           <Calculator aria-hidden="true" size={20} />
         </span>
@@ -279,7 +305,7 @@ function LoanCalculator({
         </div>
       </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+      <div className="grid grid-cols-2 gap-3 sm:mt-5 lg:grid-cols-1">
         <CalculatorField
           label="Capital"
           min="1"
@@ -294,7 +320,7 @@ function LoanCalculator({
           placeholder="10"
           value={interestRate}
         />
-        <label className="text-xs font-semibold text-[#d7e0ee]">
+        <label className="col-span-2 text-xs font-semibold text-[#d7e0ee] sm:col-span-1">
           Interest method
           <select
             className="mt-2 h-10 w-full rounded-md border border-white/15 bg-white/10 px-3 text-sm text-white outline-none focus:border-[#93c5fd] focus:ring-2 focus:ring-[#1d4ed8]"
@@ -322,7 +348,7 @@ function LoanCalculator({
         />
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Common repayment terms">
+      <div className="mt-3 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap" aria-label="Common repayment terms">
         {[7, 14, 30, 60, 90].map((days) => (
           <button
             className={`rounded-full px-2.5 py-1 text-xs font-semibold transition ${
@@ -384,6 +410,7 @@ function LoanCalculator({
 }
 
 function NumberField({
+  className = "",
   label,
   min,
   name,
@@ -391,6 +418,7 @@ function NumberField({
   placeholder,
   value,
 }: {
+  className?: string;
   label: string;
   min: string;
   name: string;
@@ -399,7 +427,7 @@ function NumberField({
   value: string;
 }) {
   return (
-    <label className="text-sm font-medium text-[#2d3745]">
+    <label className={`text-sm font-medium text-[#2d3745] ${className}`}>
       {label}
       <input
         className="mt-2 h-11 w-full rounded-md border border-[#cfd8e3] bg-white px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"

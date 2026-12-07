@@ -11,7 +11,7 @@ Updated 2026-12-07. Covers what has actually been checked and changed. The audit
 | AUD-07 borrower deletion erases loans and payments | Confirmed | Borrower deletion is now refused when any loan exists, with tests; not yet exercised in a signed-in browser. Loan deletion still erases that loan's payments |
 | AUD-08 green overdue text, identical status pills | Confirmed | Fixed for list and table statuses. Deriving "overdue" from the end date was not done |
 | AUD-09 keyboard access | Confirmed for the dashboard and loans tables. Borrower rows already handle Enter and Space | Table rows fixed. The three hand-built dialogs now use `Modal`, and the closed phone menu is out of the tab order |
-| AUD-14 tall SMS templates panel | Confirmed in the code | Panel height fixed; form reset and bulk-send confirmation open |
+| AUD-14 tall SMS templates panel | Confirmed in the code | Panel height fixed; form reset open |
 | AUD-11 top bar | Confirmed | Email and "Active lender" heading removed. Dashboard clock removed. Command search and quick actions are open |
 | AUD-13 Daily collections not in navigation | Confirmed | Sidebar link added. Search and filters are open |
 | All other items | Not yet checked | Open |
@@ -23,6 +23,12 @@ Floating bottom navigation, round top bar buttons, no repeated section label abo
 Row actions on phone lists (edit and delete for borrowers and collectors; delete for payments and daily collections) open with a left swipe or a ⋯ button, one row at a time. Gestures were tested in Chromium's phone emulation for the first three; daily collections uses the same component but was not run. Not tested on a real phone by me.
 
 The dashboard clock was removed. On phones both loan popups show the main figures first, keep the QR code collapsed with Share only, and leave Print, QR download and payment CSV download to wider screens. Checked in Chromium at 320, 390 and 1280 px with sample data.
+
+The browser confirmation pop-ups (delete borrower, collector, loan, payment, SMS template and sender ID, and bulk SMS send) were replaced with in-app dialogs. Checked on phone and desktop sizes with requests blocked: Cancel and Escape send nothing, confirm sends once.
+
+On phones the payment history opens as a bottom sheet with both totals side by side, and delete sits behind the row swipe or ⋯ button. Checked at 320, 390 and 1280 px with sample data, including delete then Undo.
+
+On phones the Create loan sheet keeps the calculator closed until asked for and pins the submit button; borrower profile loan cards show amount, status, remaining, daily payment and dates, with the rest in the loan popup. Checked at 320, 390 and 1280 px with sample data; no loan was submitted.
 
 ## Held for approval
 

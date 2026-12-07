@@ -236,6 +236,7 @@ describe("lender session actions", () => {
         data: expect.objectContaining({
           appwrite_user_id: "user_new",
           status: "inactive",
+          currency: "LKR",
         }),
       }),
     );
@@ -244,6 +245,16 @@ describe("lender session actions", () => {
     expect(mocks.redirect).toHaveBeenCalledWith(
       expect.stringContaining("account%20is%20awaiting%20approval"),
     );
+  });
+
+  it("rejects an invalid contact phone before creating an account", async () => {
+    const formData = registrationForm();
+    formData.set("phone", "123");
+
+    await expect(registerLenderAction(formData)).rejects.toThrow(
+      "redirect:/auth/register?status=error",
+    );
+    expect(mocks.userCreate).not.toHaveBeenCalled();
   });
 
   it("removes the Appwrite user when lender profile creation fails", async () => {

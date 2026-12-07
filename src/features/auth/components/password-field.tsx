@@ -41,6 +41,7 @@ export const PasswordField = forwardRef<
           className={`h-12 w-full rounded-xl border border-[var(--mp-border)] bg-[var(--mp-surface)] pr-12 text-base text-[var(--foreground)] outline-none transition placeholder:text-[var(--mp-muted)] focus:border-[var(--mp-primary)] focus:ring-4 focus:ring-[#2563eb]/10 ${leadingIcon ? "pl-12" : "pl-4"}`}
           id={inputId}
           minLength={minLength}
+          maxLength={autoComplete === "new-password" ? 128 : undefined}
           name={name}
           placeholder={placeholder}
           required

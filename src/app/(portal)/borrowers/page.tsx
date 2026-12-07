@@ -25,12 +25,13 @@ export default async function BorrowersPage({
 
   return (
     <div>
-      <div className="mb-4 sm:mb-8">
-        <p className="hidden text-sm font-medium text-[#657386] sm:block">Borrowers</p>
-        <h1 className="text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">Borrower profiles</h1>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4 sm:mb-6">
+        <div>
+          <p className="hidden text-sm font-medium text-[#657386] sm:block">Borrowers</p>
+          <h1 className="text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">Borrower profiles</h1>
+        </div>
+        <AddBorrowerForm />
       </div>
-
-      <AddBorrowerForm />
 
       {attention ? (
         <div className="mb-5 flex flex-col gap-3 rounded-lg border border-[#fed7aa] bg-[#fff7ed] p-4 sm:flex-row sm:items-center sm:justify-between">

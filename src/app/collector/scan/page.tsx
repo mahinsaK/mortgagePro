@@ -8,6 +8,7 @@ import { requireActiveCollectorPrincipal } from "@/server/services/collector-aut
 import { CollectorScanner } from "@/features/collectors/components/collector-scanner";
 import { SessionKeepAlive } from "@/features/auth/components/session-keep-alive";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
+import { MortgageProMark } from "@/components/brand/mortgagepro-mark";
 
 export const dynamic = "force-dynamic";
 
@@ -28,9 +29,12 @@ export default async function CollectorScanPage({
       <SessionKeepAlive kind="collector" />
       <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
         <header className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-sm font-medium text-[#657386]">Collector</p>
-            <h1 className="text-2xl font-semibold">{session.name}</h1>
+          <div className="flex items-center gap-2.5">
+            <MortgageProMark className="size-8 shrink-0 text-[#2563eb]" />
+            <div>
+              <p className="text-sm font-medium text-[#657386]">Collector</p>
+              <h1 className="text-2xl font-semibold">{session.name}</h1>
+            </div>
           </div>
           <div className="grid shrink-0 gap-1.5 sm:flex sm:flex-row">
             <form action={collectorLogoutAction}>

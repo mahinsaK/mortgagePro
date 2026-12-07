@@ -372,13 +372,7 @@ table tbody {
 
 @media (max-width: 639px) {
   .form-sheet input:not([type="hidden"]),
-  .form-sheet select,
   .form-sheet button {
     min-height: 44px;
-  }
-
-  /* Safari ignores min-height on select. */
-  .form-sheet select {
-    height: 44px;
   }
 }

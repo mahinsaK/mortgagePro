@@ -16,6 +16,7 @@ import {
 import type { SmsManagementData } from "@/features/sms/server/sms-management-service";
 import { SmsTemplatePlaceholderHelp } from "@/features/sms/components/sms-template-placeholder-help";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
+import { Select } from "@/components/ui/select";
 
 const INITIAL_STATE: SmsManagementActionState = {
   status: "idle",
@@ -230,31 +231,24 @@ function AutomaticPaymentSettings({
       </div>
 
       <div className="grid gap-2">
-        <label className="text-sm font-medium text-[#2d3745]">
-          Payment template
-          <select
-            className="mt-1.5 h-10 w-full rounded-md border border-[#cfd8e3] bg-white px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe] disabled:bg-[#f1f5f9]"
-            disabled={!management.account || !hasTemplates || isPending}
-            name="template_id"
-            onChange={(event) => {
-              setTemplateId(event.currentTarget.value);
-              submitSettings(event.currentTarget.form);
-            }}
-            required={enabled}
-            value={templateId}
-          >
-            <option disabled={enabled} value="">
-              {hasTemplates
-                ? "Choose a saved template"
-                : "No saved templates available"}
-            </option>
-            {management.templates.map((template) => (
-              <option key={template.id} value={template.id}>
-                {template.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          disabled={!management.account || !hasTemplates || isPending}
+          label="Payment template"
+          name="template_id"
+          onValueChange={(next, form) => {
+            setTemplateId(next);
+            submitSettings(form);
+          }}
+          options={[
+            {
+              value: "",
+              label: hasTemplates ? "Choose a saved template" : "No saved templates available",
+              disabled: enabled,
+            },
+            ...management.templates.map((template) => ({ value: template.id, label: template.name })),
+          ]}
+          value={templateId}
+        />
         <p className="text-xs leading-5 text-[#657386]">
           {management.templates.length} saved template
           {management.templates.length === 1 ? "" : "s"} available. Template

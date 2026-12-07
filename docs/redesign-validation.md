@@ -20,7 +20,7 @@ Updated 2026-12-07. Covers what has actually been checked and changed. The audit
 
 Floating bottom navigation, round top bar buttons, no repeated section label above page titles, shorter loan cards and borrower rows with initials. Checked in Chromium at 320 and 390 px with sample data, light and dark. Not checked in iOS Safari by me.
 
-Row actions on phone lists (edit for borrowers; edit and delete for collectors; delete for payments and daily collections) open with a left swipe or a ⋯ button, one row at a time. Gestures were tested in Chromium's phone emulation for the first three; daily collections uses the same component but was not run. Not tested on a real phone by me.
+Row actions on phone lists (edit for borrowers and collectors; delete for payments and daily collections) open with a left swipe or a ⋯ button, one row at a time. Gestures were tested in Chromium's phone emulation for the first three; daily collections uses the same component but was not run. Not tested on a real phone by me.
 
 The dashboard clock was removed. On phones both loan popups show the main figures first, keep the QR code collapsed with Share only, and leave Print, QR download and payment CSV download to wider screens. Checked in Chromium at 320, 390 and 1280 px with sample data.
 
@@ -32,7 +32,7 @@ On phones the Create loan sheet keeps the calculator closed until asked for and 
 
 The top bar and dashboard follow a lender-supplied layout reference: page title, description and date in the top bar, icon total cards, and one loans panel holding search, CSV export and the table (no add button on the dashboard, at the owner's request). The sidebar was left as it was, at the owner's request, and the theme choice moved to Settings. The paid-share bar is display only (total paid over loan amount). The reference's Analytics page and status filter do not exist here and were not added. Checked at 320, 390, 1024, 1280 and 1440 px with sample data, not on signed-in pages.
 
-Borrower delete now sits inside the Edit borrower sheet, and both update and delete ask for confirmation. Checked with requests blocked on desktop and phone sizes: Cancel and Escape send nothing, confirm sends once. The collectors page has Add collector as a fourth summary card.
+Borrower and collector delete now sit inside their Edit sheets and ask for confirmation; borrower update asks too. Checked with requests blocked on desktop and phone sizes: Cancel and Escape send nothing, confirm sends once. The collectors page has Add collector as a fourth summary card, and the borrowers page uses the same card for Add borrower (`AddCardButton`).
 
 ## Held for approval
 

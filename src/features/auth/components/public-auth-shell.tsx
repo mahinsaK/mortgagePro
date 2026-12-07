@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MortgageProMark } from "@/components/brand/mortgagepro-mark";
 import {
   BarChart3,
   Building2,
@@ -74,8 +75,8 @@ export function AuthBrand({ inverted = false }: { inverted?: boolean }) {
       className={`inline-flex min-h-11 items-center gap-2.5 ${inverted ? "text-white" : "text-[var(--foreground)]"}`}
       href="/"
     >
-      <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#1672ff] to-[#0648c9] text-white shadow-[0_8px_20px_rgba(37,99,235,0.22)] sm:size-11">
-        <Building2 aria-hidden="true" size={20} />
+      <span className={`flex size-10 items-center justify-center rounded-xl sm:size-11 ${inverted ? "bg-white" : "bg-[#eef4ff]"}`}>
+        <MortgageProMark className="size-8 text-[#2563eb] sm:size-9" />
       </span>
       <span className="text-lg font-bold tracking-[-0.03em] sm:text-xl">
         MortgagePro

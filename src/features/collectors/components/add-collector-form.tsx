@@ -1,7 +1,7 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { LoaderCircle, Plus, RefreshCw, X } from "lucide-react";
+import { LoaderCircle, RefreshCw, X } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import {
   createCollectorAction,
@@ -13,6 +13,8 @@ import {
   validateNewCollectorUsername,
 } from "@/features/collectors/domain/username";
 import { PhoneInput } from "@/components/forms/phone-input";
+import { AddCardButton } from "@/components/ui/add-card-button";
+import { Select } from "@/components/ui/select";
 
 type Availability = "idle" | "checking" | "available" | "taken" | "invalid";
 
@@ -171,15 +173,7 @@ export function AddCollectorForm() {
         open={isOpen}
       >
         <Dialog.Trigger asChild>
-          <button
-            className="flex w-full flex-col items-center justify-center gap-2 rounded-[2rem] bg-[#2563eb] p-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgb(37_99_235/0.28)] transition hover:bg-[#1d4ed8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb] lg:p-5"
-            type="button"
-          >
-            <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-white/20 lg:size-11">
-              <Plus size={18} />
-            </span>
-            Add collector
-          </button>
+          <AddCardButton>Add collector</AddCardButton>
         </Dialog.Trigger>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45" />
@@ -238,13 +232,15 @@ export function AddCollectorForm() {
                 <input
                   className="mt-2 h-10 w-full rounded-md border border-[#cfd8e3] px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"
                   name="name"
+                  maxLength={100}
+                  minLength={2}
                   onBlur={() => {
                     if (!username && name.trim()) {
                       void generateAvailableUsername();
                     }
                   }}
                   onChange={(event) => setName(event.target.value)}
-                  placeholder="Jordan Lee"
+                  placeholder="Kamal Fernando"
                   required
                   value={name}
                 />
@@ -254,8 +250,9 @@ export function AddCollectorForm() {
                 <PhoneInput
                   className="mt-2 h-10 w-full rounded-md border border-[#cfd8e3] px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"
                   name="phone"
-                  placeholder="+15550102"
+                  placeholder="0712345678"
                 />
+                <span className="mt-1 block text-xs font-normal text-[var(--mp-muted)]">Use 0712345678 or +94712345678.</span>
               </label>
               <label className="col-span-2 text-sm font-medium text-[#2d3745]">
                 Username
@@ -278,7 +275,7 @@ export function AddCollectorForm() {
                       setAvailabilityMessage("");
                     }}
                     pattern="[a-z][a-z0-9]{4,35}"
-                    placeholder="jordanlee4821"
+                    placeholder="kamalfernando"
                     required
                     value={username}
                   />
@@ -312,17 +309,15 @@ export function AddCollectorForm() {
                   {usernameMessage}
                 </span>
               </label>
-              <Field label="Area" name="area" placeholder="Austin North" />
-              <label className="min-w-0 text-sm font-medium text-[#2d3745]">
-                Status
-                <select
-                  className="mt-2 h-10 w-full rounded-md border border-[#cfd8e3] bg-white px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"
-                  name="status"
-                >
-                  <option value="active">Active</option>
-                  <option value="inactive">Inactive</option>
-                </select>
-              </label>
+              <Field label="Area" name="area" placeholder="Colombo North" />
+              <Select
+                label="Status"
+                name="status"
+                options={[
+                  { value: "active", label: "Active" },
+                  { value: "inactive", label: "Inactive" },
+                ]}
+              />
               <div className="col-span-2">
               <Field
                 label="Collector password"
@@ -393,6 +388,7 @@ function Field({
       <input
         className="mt-2 h-10 w-full rounded-md border border-[#cfd8e3] px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"
         minLength={minLength}
+        maxLength={type === "password" ? 128 : 100}
         name={name}
         placeholder={placeholder}
         required={required}

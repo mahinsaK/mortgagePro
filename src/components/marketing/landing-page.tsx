@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MortgageProMark } from "@/components/brand/mortgagepro-mark";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -46,7 +47,7 @@ function Navbar() {
     <header className="landing-nav">
       <div className="landing-container landing-nav-inner">
         <Link aria-label="MortgagePro home" className="landing-brand" href="/">
-          <span className="landing-brand-mark" aria-hidden="true"><Banknote size={20} /></span>
+          <span className="landing-brand-mark"><MortgageProMark /></span>
           <span>MortgagePro</span>
         </Link>
         <nav aria-label="Main navigation" className="landing-nav-links">
@@ -261,5 +262,5 @@ function CallToAction() {
 }
 
 function Footer() {
-  return <footer className="landing-footer"><div className="landing-container landing-footer-inner"><Link className="landing-brand" href="/"><span className="landing-brand-mark" aria-hidden="true"><Banknote size={18} /></span><span>MortgagePro</span></Link><nav aria-label="Footer navigation"><Link href="/auth/login">Sign in</Link><Link href="/auth/register">Request access</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav><span>Built for lending operations.</span></div></footer>;
+  return <footer className="landing-footer"><div className="landing-container landing-footer-inner"><Link className="landing-brand" href="/"><span className="landing-brand-mark"><MortgageProMark /></span><span>MortgagePro</span></Link><nav aria-label="Footer navigation"><Link href="/auth/login">Sign in</Link><Link href="/auth/register">Request access</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav><span>Built for lending operations.</span></div></footer>;
 }

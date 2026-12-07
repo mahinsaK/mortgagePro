@@ -13,6 +13,7 @@ import { LoanPaymentsPanel } from "@/features/loans/components/loan-payments-pan
 import { LoanQrPanel } from "@/features/loans/components/loan-qr-panel";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
+import { Select } from "@/components/ui/select";
 
 export function LoanDetailsDialog({
   loan,
@@ -126,25 +127,23 @@ export function LoanDetailsDialog({
             <Field
               defaultValue={loan.dailyPaymentValue}
               label="Daily payment"
-              min="0"
+              min="0.01"
               name="daily_payment"
               required
               step="0.01"
               type="number"
             />
-            <label className="text-sm font-medium text-[#2d3745]">
-              Status
-              <select
-                className="mt-2 h-10 w-full rounded-md border border-[#cfd8e3] bg-white px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"
-                defaultValue={loan.status}
-                name="status"
-              >
-                <option value="active">Active</option>
-                <option value="completed">Completed</option>
-                <option value="overdue">Overdue</option>
-                <option value="cancelled">Cancelled</option>
-              </select>
-            </label>
+            <Select
+              defaultValue={loan.status}
+              label="Status"
+              name="status"
+              options={[
+                { value: "active", label: "Active" },
+                { value: "completed", label: "Completed" },
+                { value: "overdue", label: "Overdue" },
+                { value: "cancelled", label: "Cancelled" },
+              ]}
+            />
             <Field
               defaultValue={loan.startDateInput}
               label="Start date"

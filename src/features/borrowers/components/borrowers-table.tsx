@@ -13,6 +13,8 @@ import { announceNavigationStart } from "@/components/ui/navigation-progress";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SwipeHint, SwipeRow, swipeEditClass } from "@/components/ui/swipe-row";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
+import { Select } from "@/components/ui/select";
+import { RecordAvatar } from "@/components/ui/record-list";
 
 type BorrowerRow = {
   id: string;
@@ -50,21 +52,20 @@ export function BorrowersTable({ borrowers }: { borrowers: BorrowerRow[] }) {
       </div>
 
       <div className="hidden overflow-x-auto lg:block">
-      <table className="w-full min-w-[860px] border-collapse text-left text-sm">
-      <thead className="bg-[#f8fafc] text-[#657386]">
+      <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+      <thead className="record-list-head">
         <tr>
           <th className="px-5 py-3 font-semibold">Name</th>
           <th className="px-5 py-3 font-semibold">Business</th>
-          <th className="px-5 py-3 font-semibold">Contact</th>
           <th className="px-5 py-3 font-semibold">Status</th>
           <th className="px-5 py-3 font-semibold">Created</th>
-          <th className="px-5 py-3 font-semibold">Actions</th>
+          <th className="px-5 py-3 text-right font-semibold">Actions</th>
         </tr>
       </thead>
       <tbody>
         {borrowers.map((borrower) => (
           <tr
-            className="cursor-pointer border-t border-[#eef2f6] transition hover:bg-[#f8fafc] focus:bg-[#f8fafc] focus:outline-none"
+            className="record-list-row cursor-pointer focus:outline-none"
             key={borrower.id}
             onClick={() => openBorrowerProfile(borrower.id)}
             onKeyDown={(event) => {
@@ -78,27 +79,30 @@ export function BorrowersTable({ borrowers }: { borrowers: BorrowerRow[] }) {
             role="link"
             tabIndex={0}
           >
-            <td className="px-5 py-4 font-semibold text-[#15191f]">
-              {borrower.name}
+            <td className="px-5 py-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <RecordAvatar name={borrower.name} />
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-[var(--foreground)]">{borrower.name}</p>
+                  <p className="truncate text-xs text-[var(--mp-muted)]">{borrower.contactInfo || "No contact"}</p>
+                </div>
+              </div>
             </td>
             <td className="px-5 py-4 text-[#657386]">
               {borrower.businessName}
-            </td>
-            <td className="px-5 py-4 text-[#657386]">
-              {borrower.contactInfo}
             </td>
             <td className="px-5 py-4">
               <StatusBadge status={borrower.status} />
             </td>
             <td className="px-5 py-4 text-[#657386]">{borrower.createdAt}</td>
             <td className="px-5 py-4" onClick={(event) => event.stopPropagation()}>
-              <EditBorrowerDialog borrower={borrower} />
+              <div className="flex justify-end"><EditBorrowerDialog borrower={borrower} /></div>
             </td>
           </tr>
         ))}
         {borrowers.length === 0 ? (
           <tr className="border-t border-[#eef2f6]">
-            <td className="px-5 py-6 text-[#657386]" colSpan={6}>
+            <td className="px-5 py-6 text-[#657386]" colSpan={5}>
               No borrowers found.
             </td>
           </tr>
@@ -119,24 +123,20 @@ function BorrowerCard({
   onOpen: () => void;
 }) {
   return (
-    <article>
+    <article className="record-list-mobile">
       <SwipeRow
         actions={<EditBorrowerDialog borrower={borrower} swipe />}
         label={`Actions for ${borrower.name}`}
       >
         <div className="flex items-center gap-2 py-3 pl-3 pr-1">
-          <span
-            aria-hidden="true"
-            className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-[var(--mp-info-bg)] text-sm font-semibold uppercase text-[var(--mp-info-text)] min-[360px]:flex"
-          >
-            {borrower.name.trim().charAt(0)}
-          </span>
+          <RecordAvatar name={borrower.name} />
           <button
             className="min-w-0 flex-1 rounded-md px-1 py-1 text-left active:bg-[#f8fafc]"
             onClick={onOpen}
             type="button"
           >
             <p className="truncate text-[15px] font-semibold text-[#15191f]">{borrower.name}</p>
+            <p className="truncate text-xs text-[var(--mp-muted)]">{borrower.contactInfo || "No contact"}</p>
             <div className="mt-1 flex min-w-0 items-center gap-2">
               <StatusBadge status={borrower.status} />
               {borrower.businessName ? <p className="truncate text-sm text-[#657386]">{borrower.businessName}</p> : null}
@@ -246,17 +246,15 @@ function EditBorrowerDialog({
               label="Address"
               name="address"
             />
-            <label className="text-sm font-medium text-[#2d3745]">
-              Status
-              <select
-                className="mt-2 h-10 w-full rounded-md border border-[#cfd8e3] bg-white px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"
-                defaultValue={borrower.status}
-                name="status"
-              >
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-              </select>
-            </label>
+            <Select
+              defaultValue={borrower.status}
+              label="Status"
+              name="status"
+              options={[
+                { value: "active", label: "Active" },
+                { value: "inactive", label: "Inactive" },
+              ]}
+            />
             <div className="form-sheet-footer sm:col-span-2">
               <ConfirmSubmitButton
                 className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-wait disabled:opacity-70"
@@ -291,7 +289,9 @@ function PhoneField({
         className="mt-2 h-10 w-full rounded-md border border-[#cfd8e3] px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"
         defaultValue={defaultValue}
         name={name}
+        placeholder="0771234567"
       />
+      <span className="mt-1 block text-xs font-normal text-[var(--mp-muted)]">Use 0771234567 or +94771234567.</span>
     </label>
   );
 }
@@ -313,7 +313,10 @@ function Field({
       <input
         className="mt-2 h-10 w-full rounded-md border border-[#cfd8e3] px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"
         defaultValue={defaultValue}
+        maxLength={name === "address" ? 200 : 100}
+        minLength={required ? 2 : undefined}
         name={name}
+        placeholder={name === "address" ? "No. 12, Peradeniya Road, Kandy" : name === "business_name" ? "Perera Hardware, Kandy" : "Nimal Perera"}
         required={required}
       />
     </label>

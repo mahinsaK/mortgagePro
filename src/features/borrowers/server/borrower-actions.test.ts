@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { deleteBorrowerAction } from "./borrower-actions";
+import { createBorrowerAction, deleteBorrowerAction } from "./borrower-actions";
 
 const mocks = vi.hoisted(() => ({
   deleteTenantDocument: vi.fn(),
+  createTenantDocument: vi.fn(),
   listTenantDocuments: vi.fn(),
   redirect: vi.fn(),
   requireTenantDocument: vi.fn(),
@@ -19,7 +20,7 @@ vi.mock("@/server/services/search-text-service", () => ({
   createLoanSearchText: vi.fn(),
 }));
 vi.mock("@/server/services/tenant-data-service", () => ({
-  createTenantDocument: vi.fn(),
+  createTenantDocument: mocks.createTenantDocument,
   deleteTenantDocument: mocks.deleteTenantDocument,
   listTenantDocuments: mocks.listTenantDocuments,
   requireTenantDocument: mocks.requireTenantDocument,
@@ -28,8 +29,8 @@ vi.mock("@/server/services/tenant-data-service", () => ({
 vi.mock("@/server/actions/lending-action-helpers", () => ({
   createDocumentId: vi.fn(),
   getRequiredLender: vi.fn(async () => ({ id: "lender_1" })),
-  readOptional: vi.fn(),
-  readPhone: vi.fn(),
+  readOptional: (formData: FormData, key: string) => String(formData.get(key) ?? "").trim(),
+  readPhone: vi.fn(() => "0771234567"),
   readRequired: (formData: FormData, key: string) => String(formData.get(key)),
   readStatus: vi.fn(),
 }));
@@ -69,5 +70,19 @@ describe("deleteBorrowerAction", () => {
 
     await expect(submit()).rejects.toThrow("Not found");
     expect(mocks.deleteTenantDocument).not.toHaveBeenCalled();
+  });
+});
+
+describe("createBorrowerAction", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("returns a field error without saving an invalid borrower", async () => {
+    const formData = new FormData();
+    formData.set("name", "N");
+
+    await expect(createBorrowerAction({ error: "" }, formData)).resolves.toEqual({
+      error: "Borrower name must be 2 to 100 characters.",
+    });
+    expect(mocks.createTenantDocument).not.toHaveBeenCalled();
   });
 });

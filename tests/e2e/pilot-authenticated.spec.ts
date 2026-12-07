@@ -191,10 +191,8 @@ test.describe("dedicated pilot lender journey", () => {
         page.getByRole("button", { name: `Edit ${templateName}` }),
       ).toBeVisible();
       const paymentTemplate = page.getByLabel("Payment template");
-      await expect(
-        paymentTemplate.getByRole("option", { name: templateName }),
-      ).toHaveCount(1);
-      await paymentTemplate.selectOption({ label: templateName });
+      await paymentTemplate.click();
+      await page.getByRole("option", { name: templateName }).click();
       await expect(
         page.getByText("Automatic payment settings saved."),
       ).toBeVisible();

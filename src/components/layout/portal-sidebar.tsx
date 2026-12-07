@@ -4,6 +4,7 @@ import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import { usePathname } from "next/navigation";
 import { logoutAction } from "@/features/auth/server/auth-actions";
+import { MortgageProMark } from "@/components/brand/mortgagepro-mark";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { ChevronLeft, ChevronRight, LogOut, Settings2, X } from "lucide-react";
 import type { Ref } from "react";
@@ -33,10 +34,13 @@ export function PortalSidebar({
         mobileOpen ? "visible translate-x-0" : "invisible -translate-x-full lg:visible"
       } ${collapsed ? "lg:w-20" : "lg:w-64"}`}
     >
-      <div className="flex min-h-20 items-center justify-between gap-3 border-b border-[#dfe5ec] px-4">
-        <div className={collapsed ? "lg:sr-only" : ""}>
-          <p className="text-[17px] font-bold tracking-tight text-[#1d4ed8]">MortgagePro</p>
-          <p className="mt-0.5 text-xs font-medium text-[#657386]">Lender workspace</p>
+      <div className={`flex min-h-20 items-center justify-between gap-3 border-b border-[#dfe5ec] px-4 ${collapsed ? "lg:gap-1 lg:px-1" : ""}`}>
+        <div className="flex min-w-0 items-center gap-2">
+          <MortgageProMark className={`size-8 shrink-0 text-[#2563eb] ${collapsed ? "lg:size-7" : ""}`} />
+          <div className={collapsed ? "lg:sr-only" : ""}>
+            <p className="text-[17px] font-bold tracking-tight text-[var(--foreground)]">MortgagePro</p>
+            <p className="mt-0.5 text-xs font-medium text-[#657386]">Lender workspace</p>
+          </div>
         </div>
         <button
           aria-label="Close navigation menu"
@@ -49,7 +53,7 @@ export function PortalSidebar({
         </button>
         <button
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#cfd8e3] text-[#2d3745] transition hover:bg-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#dbeafe] lg:flex"
+          className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#cfd8e3] text-[#2d3745] transition hover:bg-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#dbeafe] lg:flex ${collapsed ? "lg:h-9 lg:w-9" : ""}`}
           onClick={onToggle}
           type="button"
         >

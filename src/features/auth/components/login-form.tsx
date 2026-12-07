@@ -52,7 +52,7 @@ export function LoginForm({ action, message, status }: LoginFormProps) {
               className="h-12 w-full rounded-xl border border-[var(--mp-border)] bg-white pl-12 pr-4 text-base text-[var(--foreground)] outline-none transition placeholder:text-[var(--mp-muted)] focus:border-[var(--mp-primary)] focus:ring-4 focus:ring-[#2563eb]/10"
               name="email"
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@company.com"
+              placeholder="owner@colombolending.lk"
               required
               type="email"
               value={email}

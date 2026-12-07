@@ -14,6 +14,7 @@ import {
   type LoanPlan,
 } from "@/features/loans/lib/loan-calculator";
 import { LoanDatePicker } from "./loan-date-picker";
+import { Select } from "@/components/ui/select";
 
 const INITIAL_ACTION_STATE: CreateLoanActionState = {
   status: "idle",
@@ -203,7 +204,7 @@ function CreateLoanActionForm({
           min="1"
           name="amount"
           onChange={setAmount}
-          placeholder="2500"
+          placeholder="50000"
           value={amount}
         />
         <NumberField
@@ -211,7 +212,7 @@ function CreateLoanActionForm({
           min="0"
           name="interest_rate"
           onChange={setInterestRate}
-          placeholder="8"
+          placeholder="12"
           value={interestRate}
         />
         <NumberField
@@ -219,7 +220,7 @@ function CreateLoanActionForm({
           min="0.01"
           name="daily_payment"
           onChange={setDailyPayment}
-          placeholder="50"
+          placeholder="500"
           value={dailyPayment}
         />
         <div className="hidden sm:block" />
@@ -310,33 +311,27 @@ function LoanCalculator({
           label="Capital"
           min="1"
           onChange={setCapital}
-          placeholder="100,000"
+          placeholder="100000"
           value={capital}
         />
         <CalculatorField
           label="Interest rate (%)"
           min="0"
           onChange={setInterestRate}
-          placeholder="10"
+          placeholder="12"
           value={interestRate}
         />
-        <label className="col-span-2 text-xs font-semibold text-[#d7e0ee] sm:col-span-1">
-          Interest method
-          <select
-            className="mt-2 h-10 w-full rounded-md border border-white/15 bg-white/10 px-3 text-sm text-white outline-none focus:border-[#93c5fd] focus:ring-2 focus:ring-[#1d4ed8]"
-            onChange={(event) =>
-              setMethod(event.target.value as LoanInterestMethod)
-            }
-            value={method}
-          >
-            <option className="text-[#15191f]" value="flat">
-              Flat rate for the term
-            </option>
-            <option className="text-[#15191f]" value="annual">
-              Annual simple interest
-            </option>
-          </select>
-        </label>
+        <Select
+          className="col-span-2 sm:col-span-1"
+          label="Interest method"
+          onValueChange={(next) => setMethod(next as LoanInterestMethod)}
+          options={[
+            { value: "flat", label: "Flat rate for the term" },
+            { value: "annual", label: "Annual simple interest" },
+          ]}
+          tone="inverse"
+          value={method}
+        />
         <CalculatorField
           label="Repayment term (days)"
           max="3650"

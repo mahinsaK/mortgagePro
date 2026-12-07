@@ -14,6 +14,7 @@
   --mp-nav-solid: #2563eb;
   --mp-signout-hover: #fef2f2;
   --mp-signout-text: #b91c1c;
+  --mp-row-hover: #f3f7ff;
 }
 
 :root[data-theme="dark"] {
@@ -33,6 +34,7 @@
   --mp-nav-active: #203754;
   --mp-signout-hover: #3a242b;
   --mp-signout-text: #fda4af;
+  --mp-row-hover: #202a35;
 }
 
 .portal-shell {
@@ -55,6 +57,89 @@
 
 .portal-card--interactive {
   transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+/* Record lists share the dashboard's quiet hierarchy across light and dark themes. */
+.record-list-head {
+  background: var(--mp-surface-muted);
+  color: var(--mp-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.record-list-head th {
+  font-weight: 600;
+}
+
+.record-list-row {
+  border-top: 1px solid var(--mp-border);
+  transition: background-color 160ms ease;
+}
+
+@media (hover: hover) {
+  .record-list-row:hover,
+  .record-list-mobile:hover {
+    background: var(--mp-row-hover);
+  }
+}
+
+.record-list-row:focus-within,
+.record-list-mobile:focus-within {
+  background: var(--mp-row-hover);
+}
+
+.record-list-mobile {
+  transition: background-color 160ms ease;
+}
+
+.record-avatar {
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--mp-info-bg);
+  color: var(--mp-info-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.record-progress {
+  display: block;
+  height: 0.375rem;
+  margin-top: 0.375rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--mp-neutral-bg);
+}
+
+.record-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mp-nav-solid);
+}
+
+.record-method {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--mp-info-bg);
+  color: var(--mp-info-text);
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record-list-row,
+  .record-list-mobile {
+    transition: none;
+  }
 }
 
 @media (hover: hover) {

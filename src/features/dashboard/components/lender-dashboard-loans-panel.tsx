@@ -9,6 +9,7 @@ import { DateRangeCsvExport } from "@/components/export/csv-export-button";
 import { InfiniteScrollStatus } from "@/components/ui/infinite-scroll-status";
 import { infiniteQueryKeys } from "@/lib/infinite-query-keys";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { RecordAvatar, RecordProgress } from "@/components/ui/record-list";
 import { useServerPage } from "@/lib/use-server-page";
 type PageInfo = {
   page: number;
@@ -111,7 +112,7 @@ export function LenderDashboardLoansPanel({
               type="button"
             >
               <span className="flex items-center gap-3">
-                <Initial name={loan.borrower} />
+                <RecordAvatar name={loan.borrower} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">{loan.borrower}</span>
                   <span className="block truncate text-xs text-[#657386]">{loan.borrowerContact || "No contact"}</span>
@@ -128,7 +129,7 @@ export function LenderDashboardLoansPanel({
                   <span className="block text-sm font-semibold tabular-nums text-[var(--foreground)]">{loan.dailyPayment}</span>
                 </span>
               </span>
-              <PaidBar percent={loan.paidPercent} />
+              <RecordProgress percent={loan.paidPercent} />
               <span className="mt-1.5 block text-xs text-[#657386]">
                 {loan.amount} loan · ends {loan.endDate}
               </span>
@@ -140,42 +141,53 @@ export function LenderDashboardLoansPanel({
             </p>
           ) : null}
         </div>
-        <div className="hidden overflow-x-auto lg:block">
+        <div className="@container hidden overflow-x-auto lg:block">
           <table className="w-full min-w-[820px] border-collapse text-left text-sm">
-            <thead className="bg-[#f8fafc] text-xs uppercase tracking-wider text-[#657386]">
+            {/* Set shares keep the gaps even; otherwise the name column takes the spare width. */}
+            <colgroup>
+              <col className="w-[21%]" />
+              <col className="w-[15%]" />
+              <col className="w-[15%]" />
+              <col className="w-[15%]" />
+              <col className="w-[18%]" />
+              <col className="w-[16%]" />
+            </colgroup>
+            <thead className="record-list-head">
               <tr>
                 <th className="px-4 py-3 font-semibold">Borrower</th>
-                <th className="px-2.5 py-3 text-right font-semibold">Loan amount</th>
-                <th className="px-2.5 py-3 text-right font-semibold">Daily payment</th>
-                <th className="px-2.5 py-3 text-right font-semibold">Total paid</th>
-                <th className="px-2.5 py-3 text-right font-semibold">Remaining</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
+                <th className="px-3 py-3 text-right font-semibold">Loan amount</th>
+                <th className="px-3 py-3 text-right font-semibold">Daily payment</th>
+                <th className="px-3 py-3 text-right font-semibold">Total paid</th>
+                <th className="px-3 py-3 text-right font-semibold">Remaining</th>
+                <th className="py-3 pl-8 pr-4 @min-[1100px]:pl-16 font-semibold">Status</th>
               </tr>
             </thead>
             <tbody>
               {loans.map((loan) => (
                 <tr
-                  className="cursor-pointer border-t border-[#eef2f6] transition hover:bg-[#f8fafc]"
+                  className="record-list-row cursor-pointer"
                   key={loan.id}
                   onClick={() => setSelectedLoan(loan)}
                 >
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <Initial name={loan.borrower} />
+                      <RecordAvatar name={loan.borrower} />
                       <div className="min-w-32">
-                        <button className="rounded text-left font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563eb]" onClick={(event) => { event.stopPropagation(); setSelectedLoan(loan); }} type="button">{loan.borrower}</button>
+                        <button className="block max-w-36 truncate @min-[960px]:max-w-44 @min-[1200px]:max-w-60 rounded text-left font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563eb]" onClick={(event) => { event.stopPropagation(); setSelectedLoan(loan); }} title={loan.borrower} type="button">{loan.borrower}</button>
                         <p className="text-xs text-[#657386]">{loan.borrowerContact || "No contact"}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-2.5 py-3 text-right font-semibold tabular-nums">{loan.amount}</td>
-                  <td className="whitespace-nowrap px-2.5 py-3 text-right tabular-nums text-[#657386]">{loan.dailyPayment}</td>
-                  <td className="whitespace-nowrap px-2.5 py-3 text-right tabular-nums">{loan.totalPaid}</td>
-                  <td className="whitespace-nowrap px-2.5 py-3 text-right font-semibold tabular-nums">
+                  <td className="whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums">{loan.amount}</td>
+                  <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-[#657386]">{loan.dailyPayment}</td>
+                  <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{loan.totalPaid}</td>
+                  <td className="whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums">
                     {loan.remainingAmount}
-                    <PaidBar percent={loan.paidPercent} />
+                    <span className="ml-auto block w-full max-w-28">
+                      <RecordProgress percent={loan.paidPercent} />
+                    </span>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3">
+                  <td className="whitespace-nowrap py-3 pl-8 pr-4 @min-[1100px]:pl-16">
                     <StatusBadge status={loan.status} />
                     <p className="mt-1 text-xs text-[#657386]">Ends {loan.endDate}</p>
                   </td>
@@ -216,21 +228,4 @@ async function fetchDashboardLoans(query: string, page: number, signal: AbortSig
   const response = await fetch(`/api/dashboard/loans?${params}`, { signal });
   if (!response.ok) throw new Error("Dashboard loans request failed.");
   return response.json() as Promise<{ items: DashboardLoan[]; pageInfo: PageInfo }>;
-}
-
-function Initial({ name }: { name: string }) {
-  return (
-    <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--mp-info-bg)] text-sm font-semibold text-[var(--mp-info-text)]">
-      {name.trim().charAt(0).toUpperCase()}
-    </span>
-  );
-}
-
-/** A visual cue only; the paid and remaining figures are shown as text. */
-function PaidBar({ percent }: { percent: number }) {
-  return (
-    <span aria-hidden="true" className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-[var(--mp-neutral-bg)]">
-      <span className="block h-full rounded-full bg-[var(--mp-nav-solid)]" style={{ width: `${percent}%` }} />
-    </span>
-  );
 }

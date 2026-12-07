@@ -27,8 +27,13 @@ export async function createLoanForBorrowerAction(
   const loanId = createDocumentId("loan");
   const now = new Date().toISOString();
   const amount = readNumber(formData, "amount");
+  const dailyPayment = readNumber(formData, "daily_payment");
   const startDate = readDate(formData, "start_date");
   const endDate = readDate(formData, "end_date");
+
+  if (amount <= 0 || dailyPayment <= 0) {
+    throw new Error("Loan amount and daily payment must be greater than zero.");
+  }
 
   if (new Date(endDate).getTime() <= new Date(startDate).getTime()) {
     throw new Error("end_date must be after start_date.");
@@ -38,7 +43,7 @@ export async function createLoanForBorrowerAction(
     borrower_id: borrowerId,
     amount,
     interest_rate: readNumber(formData, "interest_rate"),
-    daily_payment: readNumber(formData, "daily_payment"),
+    daily_payment: dailyPayment,
     total_paid: 0,
     remaining_amount: amount,
     start_date: startDate,
@@ -87,6 +92,12 @@ export async function updateLoanAction(formData: FormData) {
   ]);
   const borrowerId = String(loan.borrower_id ?? "");
   const amount = readNumber(formData, "amount");
+  const dailyPayment = readNumber(formData, "daily_payment");
+  const startDate = readDate(formData, "start_date");
+  const endDate = readDate(formData, "end_date");
+  if (amount <= 0 || dailyPayment <= 0 || endDate <= startDate) {
+    throw new Error("Enter a positive amount and daily payment, with an end date after the start date.");
+  }
   const totalPaid = Number(loan.total_paid ?? 0);
   const requestedStatus = readLoanStatus(formData);
   const totals = new PaymentService().calculateLoanTotals({
@@ -99,10 +110,10 @@ export async function updateLoanAction(formData: FormData) {
   await updateTenantDocument("loans", lender.id, loanId, {
     amount,
     interest_rate: readNumber(formData, "interest_rate"),
-    daily_payment: readNumber(formData, "daily_payment"),
+    daily_payment: dailyPayment,
     remaining_amount: totals.remainingAmount,
-    start_date: readDate(formData, "start_date"),
-    end_date: readDate(formData, "end_date"),
+    start_date: startDate,
+    end_date: endDate,
     status: totals.status,
   });
 

@@ -14,20 +14,6 @@
       "sourceType": "github",
       "skillPath": "landing-page-craft/SKILL.md",
       "computedHash": "4b039e87fa7729444cb451503afe647c2a0ebd1d0b85c5c8025800085f527eb0"
-    },
-    "landing-page-design": {
-      "source": "elayadesign/ai-design-skills",
-      "commit": "456d9e0d3e2d84c748bb143c6ca3d90c45e16213",
-      "sourceType": "github",
-      "skillPath": "skills/landing-page-design/SKILL.md",
-      "computedHash": "98fa8463d5fc56f969d52f24512366d66655271080cb67b43ca0790d8e951bc6"
-    },
-    "landing-page-guru-skill": {
-      "source": "Pageree/landing-page-guru-skill",
-      "commit": "32ddf8bdf2e86f432a79c092987154204b236145",
-      "sourceType": "github",
-      "skillPath": "skills/landing-page-guru-skill/SKILL.md",
-      "computedHash": "ba205728b9e8df07ecda3dede30edacc1893438cc1ba377aa1ff19b015a1d382"
     }
   }
 }

@@ -96,5 +96,4 @@ public repository.
 ## More docs
 
 - `database-schema.md`: collections, attributes, and indexes.
-- `database-queries.md`: every Appwrite query/write currently used by the app.
 - `modules/*.md`: module-by-module explanation.

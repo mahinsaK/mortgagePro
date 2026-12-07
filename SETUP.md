@@ -294,7 +294,7 @@ npm run appwrite:seed
 
 The seed script creates two demo lenders, collectors, borrowers, loans,
 payments, zero-quota SMS accounts, and starter templates. It does not approve
-sender IDs. The demo login credentials are listed in `scripts/README.md` and at
+sender IDs. The demo login credentials are listed in `README.md` and at
 the top of `scripts/seed-appwrite-demo-data.mjs`.
 
 Do not seed a production database containing real customer data.

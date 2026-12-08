@@ -52,7 +52,7 @@ The stand-in is not Appwrite. Its indexes, permissions, limits and network speed
 | L2 | Updating a borrower asks for confirmation; updating a collector does not |
 | L3 | Borrower names are shortened on some phone cards and in the dashboard table |
 | L4 | Between 1024 and 1279 px, lists show large cards, so fewer records fit on screen |
-| L5 | Small targets: landing page links (20 px high), SMS template edit and delete (31 px wide) |
+| L5 | Small targets: landing page links (20 px high) |
 | L6 | Empty lists do not distinguish "nothing yet" from "no search match" |
 | L7 | The 404 page keeps the generic tab title |
 
@@ -73,6 +73,19 @@ The stand-in is not Appwrite. Its indexes, permissions, limits and network speed
 | Low | Unnamed account and export pop-ups; "loans are past the end date still have" wording |
 
 No financial calculation, payment rule, deletion behaviour or permission was changed.
+
+## SMS page, follow-up the same day
+
+| Severity | Fixed |
+|---|---|
+| High | A template with `{{borrowerName}}` and similar words could be sent by hand, and the customer received the braces. Both send buttons are now disabled with an explanation. This is a screen check only; the server still accepts such text |
+| Medium | "Send selected" sent immediately. It now asks first and shows the number of recipients and units |
+| Medium | "Send all borrowers" did not say that inactive borrowers are included. The question now says so, with the cost per borrower |
+| Low | Unclear why sending was disabled; template choice was below the send buttons on phones; small touch targets; dark-mode faults |
+
+Checked on the local stand-in at both sizes and themes: cancel sends nothing, confirm sends once, no axe violations, no sideways scrolling.
+
+Still open: whether inactive borrowers should be left out of "Send all" (messaging rule, needs approval).
 
 ## Scores
 

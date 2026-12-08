@@ -3,6 +3,7 @@ import type {
   SmsUsageSummary,
 } from "@/features/sms/server/sms-sending-service";
 import { LocalTimestamp } from "@/components/ui/local-timestamp";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export type SmsReportingData = {
   current: SmsUsageSummary;
@@ -12,7 +13,7 @@ export type SmsReportingData = {
 
 export function SmsUsageDashboard({ data }: { data: SmsReportingData }) {
   return (
-    <section className="portal-card w-full max-w-5xl p-4">
+    <section className="w-full border-t border-[var(--mp-border)] pt-4">
       <h2 className="mb-3 text-base font-semibold text-[#15191f]">Current month</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
           <Metric label="Monthly quota" value={data.current.quota} />
@@ -80,7 +81,7 @@ export function SmsUsageDashboard({ data }: { data: SmsReportingData }) {
 
 export function SmsRecentBatches({ batches }: { batches: SmsBatchSummary[] }) {
   return (
-    <details className="portal-card group overflow-hidden">
+    <details className="group overflow-hidden rounded-md border border-[var(--mp-border)]">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 marker:hidden">
         <div>
           <h2 className="text-base font-semibold text-[#15191f]">
@@ -115,9 +116,7 @@ export function SmsRecentBatches({ batches }: { batches: SmsBatchSummary[] }) {
                   · {batch.usedUnits} units · {batch.failedRecipients} failed
                 </p>
               </div>
-              <span className={batchStatusClass(batch.status)}>
-                {batchStatusLabel(batch.status)}
-              </span>
+              <StatusBadge status={batchStatusLabel(batch.status)} />
             </div>
           </article>
         ))}
@@ -160,14 +159,4 @@ function batchPurposeLabel(purpose: string) {
   if (purpose === "loan_welcome") return "Loan welcome";
   if (purpose === "loan_completed") return "Loan completed";
   return "Manual message";
-}
-
-function batchStatusClass(status: SmsBatchSummary["status"]) {
-  const base = "rounded-full px-2.5 py-1 text-xs font-semibold capitalize";
-  if (status === "sent") return `${base} bg-[#dcfce7] text-[#166534]`;
-  if (status === "failed" || status === "review_required") {
-    return `${base} bg-[#fee2e2] text-[#991b1b]`;
-  }
-  if (status === "partial") return `${base} bg-[#ffedd5] text-[#9a3412]`;
-  return `${base} bg-[#e0ecff] text-[#1d4ed8]`;
 }

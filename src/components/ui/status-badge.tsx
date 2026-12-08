@@ -4,6 +4,12 @@ const toneByStatus: Record<string, string> = {
   overdue: "warning",
   cancelled: "neutral",
   inactive: "neutral",
+  // SMS batches
+  sent: "success",
+  partial: "warning",
+  failed: "warning",
+  "review required": "warning",
+  processing: "info",
 };
 
 /** Shows a record status as text, with a tone as a secondary cue. */

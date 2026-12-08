@@ -201,7 +201,8 @@
 
 :root[data-theme="dark"] .border-\[\#dfe5ec\],
 :root[data-theme="dark"] .border-\[\#cfd8e3\],
-:root[data-theme="dark"] .border-\[\#eef2f6\] {
+:root[data-theme="dark"] .border-\[\#eef2f6\],
+:root[data-theme="dark"] .border-\[\#e7ebf0\] {
   border-color: var(--mp-border) !important;
 }
 
@@ -234,7 +235,8 @@
   background-color: transparent;
 }
 
-:root[data-theme="dark"] .divide-\[\#eef2f6\] > :not(:last-child) {
+:root[data-theme="dark"] .divide-\[\#eef2f6\] > :not(:last-child),
+:root[data-theme="dark"] .divide-\[\#e7ebf0\] > :not(:last-child) {
   border-color: var(--mp-border) !important;
 }
 

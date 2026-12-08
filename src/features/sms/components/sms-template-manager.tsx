@@ -195,7 +195,7 @@ function TemplateCard({
         <div className="flex shrink-0 gap-1">
           <button
             aria-label={"Edit " + template.name}
-            className="rounded-md p-2 text-[#657386] hover:bg-[#f1f5f9]"
+            className="flex size-11 items-center justify-center rounded-md text-[#657386] hover:bg-[#f1f5f9] xl:size-9"
             onClick={() => setEditing(true)}
             type="button"
           >
@@ -208,7 +208,7 @@ function TemplateCard({
               confirmMessage="This can't be undone."
               confirmTitle={"Delete the “" + template.name + "” template?"}
               aria-label={"Delete " + template.name}
-              className="rounded-md p-2 text-[#b91c1c] hover:bg-[#fef2f2]"
+              className="flex size-11 items-center justify-center rounded-md text-[#b91c1c] hover:bg-[#fef2f2] xl:size-9"
               pendingLabel={null}
             >
               <Trash2 aria-hidden="true" size={15} />

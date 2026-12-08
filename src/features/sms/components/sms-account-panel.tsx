@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Clock3, LoaderCircle, ShieldAlert } from "lucide-react";
+import { CheckCircle2, Clock3, LoaderCircle, Lock, ShieldAlert } from "lucide-react";
 import {
   type FormEvent,
   useActionState,
@@ -88,6 +88,11 @@ export function SmsAccountPanel({
                 Delete sender ID
               </ConfirmSubmitButton>
             </form>
+          ) : management.pendingRequest ? (
+            <p className="mt-2 text-sm leading-6 text-[var(--mp-muted)]">
+              An administrator needs to approve it. Sending and automatic messages unlock after that.
+              {state.message ? <span className="mt-2 block font-medium" role="status">{state.message}</span> : null}
+            </p>
           ) : (
             <form action={action} className="mt-3 grid gap-2">
               <label className="text-sm font-medium text-[#2d3745]">
@@ -95,7 +100,7 @@ export function SmsAccountPanel({
                 <input
                   autoCapitalize="none"
                   className="mt-1.5 h-10 w-full rounded-md border border-[#cfd8e3] bg-white px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe] disabled:bg-[#f1f5f9]"
-                  disabled={Boolean(management.pendingRequest) || isPending}
+                  disabled={isPending}
                   maxLength={11}
                   minLength={3}
                   name="sender_id"
@@ -123,7 +128,7 @@ export function SmsAccountPanel({
               <button
                 aria-busy={isPending || undefined}
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-4 text-sm font-semibold text-white transition hover:bg-[var(--mp-action-hover)] disabled:cursor-not-allowed disabled:bg-[#9aa6b2] sm:justify-self-start"
-                disabled={Boolean(management.pendingRequest) || isPending}
+                disabled={isPending}
                 type="submit"
               >
                 {isPending ? (
@@ -165,7 +170,23 @@ function AutomaticPaymentSettings({
   const savedEnabled = management.account?.paymentSmsEnabled ?? false;
   const savedTemplateId = management.account?.paymentSmsTemplateId ?? "";
   const hasTemplates = management.templates.length > 0;
-  const canConfigure = Boolean(management.account && management.templates.length);
+  const blockedReason = automaticSmsBlockedReason(management, templateId);
+  // The switch never shows "On" while no message could actually be sent.
+  const checked = !blockedReason && enabled;
+  const [triedWhileBlocked, setTriedWhileBlocked] = useState(false);
+
+  function turnOffSavedSetting() {
+    const formData = new FormData();
+    formData.set("template_id", savedTemplateId);
+    startTransition(async () => {
+      const nextState = await updateAutomaticPaymentSmsAction(
+        INITIAL_STATE,
+        formData,
+      );
+      setState(nextState);
+      if (nextState.status === "success") setEnabled(false);
+    });
+  }
 
   function submitSettings(form: HTMLFormElement | null) {
     if (!form) return;
@@ -206,25 +227,52 @@ function AutomaticPaymentSettings({
         </div>
         <label className="inline-flex cursor-pointer items-center gap-3">
           <input
-            checked={enabled}
+            aria-describedby={blockedReason ? "automatic-sms-blocked" : undefined}
+            aria-disabled={blockedReason ? true : undefined}
+            aria-label="Automatic payment message"
+            checked={checked}
             className="peer sr-only"
-            disabled={
-              !canConfigure || isPending || (!enabled && !templateId)
-            }
+            disabled={isPending}
             name="enabled"
             onChange={(event) => {
+              // Stays focusable when blocked, so a try is answered with the reason.
+              if (blockedReason) {
+                setTriedWhileBlocked(true);
+                return;
+              }
               setEnabled(event.currentTarget.checked);
               submitSettings(event.currentTarget.form);
             }}
             role="switch"
             type="checkbox"
           />
-          <span className="relative h-6 w-11 rounded-full bg-[#cfd8e3] transition after:absolute after:left-1 after:top-1 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-[#2563eb] peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#2563eb] peer-disabled:cursor-not-allowed peer-disabled:opacity-60" />
+          <span className="relative h-6 w-11 rounded-full bg-[#cfd8e3] transition after:absolute after:left-1 after:top-1 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-[#2563eb] peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#2563eb] peer-disabled:cursor-not-allowed peer-disabled:opacity-60 peer-aria-disabled:cursor-not-allowed peer-aria-disabled:opacity-50" />
           <span className="text-sm font-semibold text-[#2d3745]">
-            {enabled ? "On" : "Off"}
+            {checked ? "On" : "Off"}
           </span>
         </label>
       </div>
+
+      {blockedReason ? (
+        <div
+          className={`flex items-start gap-2 rounded-md border border-[#fed7aa] bg-[#fff7ed] px-3 py-2 text-sm font-medium text-[#9a3412] ${triedWhileBlocked ? "ring-2 ring-[var(--mp-warning-text)]" : ""}`}
+          id="automatic-sms-blocked"
+          role={triedWhileBlocked ? "alert" : undefined}
+        >
+          <Lock aria-hidden="true" className="mt-0.5 shrink-0" size={16} />
+          <div>
+            <p>{blockedReason}</p>
+            {savedEnabled ? (
+              <p className="mt-1 font-normal">
+                It was switched on earlier. Nothing is being sent now, but it would start by itself once this is resolved.{" "}
+                <button className="font-semibold underline underline-offset-2 disabled:opacity-60" disabled={isPending} onClick={turnOffSavedSetting} type="button">
+                  Keep it off
+                </button>
+              </p>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
 
       <div className="grid gap-2">
         <Select
@@ -239,7 +287,7 @@ function AutomaticPaymentSettings({
             {
               value: "",
               label: hasTemplates ? "Choose a saved template" : "No saved templates available",
-              disabled: enabled,
+              disabled: checked,
             },
             ...management.templates.map((template) => ({ value: template.id, label: template.name })),
           ]}
@@ -250,12 +298,6 @@ function AutomaticPaymentSettings({
         </p>
       </div>
 
-      {!canConfigure ? (
-        <p className="text-sm font-medium text-[#9a6700]">
-          Request a sender ID and create at least one template before enabling
-          automatic messages.
-        </p>
-      ) : null}
       {state.message ? (
         <p
           aria-live="polite"
@@ -280,6 +322,28 @@ function AutomaticPaymentSettings({
       ) : null}
     </form>
   );
+}
+
+/** Why automatic messages cannot be on, with the next step. Empty when they can. */
+function automaticSmsBlockedReason(
+  management: SmsManagementData,
+  templateId: string,
+) {
+  if (management.account?.status === "suspended") {
+    return "SMS is suspended for this account, so this can't be turned on.";
+  }
+  if (!management.activeSender) {
+    if (management.pendingRequest) {
+      return `You can turn this on after ${management.pendingRequest.senderId} is approved.`;
+    }
+    if (management.latestRejectedRequest) {
+      return `${management.latestRejectedRequest.senderId} was not approved. Request another sender ID, then turn this on once it is approved.`;
+    }
+    return "Request a sender ID first. You can turn this on once it is approved.";
+  }
+  if (!management.templates.length) return "Create a message template first.";
+  if (!templateId) return "Choose a payment template to turn this on.";
+  return "";
 }
 
 function SenderStatus({

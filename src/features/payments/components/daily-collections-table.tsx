@@ -148,7 +148,7 @@ function PaymentsRows({
 }) {
   return (
     <>
-      <div className="divide-y divide-[#eef2f6] lg:hidden">
+      <div className="divide-y divide-[#eef2f6] xl:hidden">
         {payments.length > 0 ? <SwipeHint>Swipe a row left, or tap ⋯, to delete.</SwipeHint> : null}
         {payments.map((payment) => (
           <SwipeRow actions={<DeletePaymentButton onDeleted={onDeleted} paymentId={payment.id} />} key={payment.id} label={`Actions for payment from ${payment.borrowerName}`}>
@@ -177,7 +177,7 @@ function PaymentsRows({
         ) : null}
       </div>
       <div className="overflow-x-auto">
-        <table className="hidden w-full min-w-[680px] border-collapse text-left text-sm lg:table">
+        <table className="hidden w-full min-w-[680px] border-collapse text-left text-sm xl:table">
           <thead className="record-list-head">
             <tr>
               <th className="px-5 py-3 font-semibold">Borrower</th>
@@ -190,12 +190,12 @@ function PaymentsRows({
           <tbody>
             {payments.map((payment) => (
               <tr className="record-list-row" key={payment.id}>
-                <td className="px-5 py-4">
-                  <div className="flex min-w-0 items-center gap-3">
+                <td className="w-full max-w-0 px-5 py-4">
+                  <div className="flex min-w-40 items-center gap-3">
                     <RecordAvatar name={payment.borrowerName} />
                     <div className="min-w-0">
-                      <p className="truncate font-semibold">{payment.borrowerName}</p>
-                      <p className="truncate text-xs text-[var(--mp-muted)]">Collected by {payment.collectorName}</p>
+                      <p className="break-words font-semibold">{payment.borrowerName}</p>
+                      <p className="break-words text-xs text-[var(--mp-muted)]">Collected by {payment.collectorName}</p>
                     </div>
                   </div>
                 </td>
@@ -205,7 +205,7 @@ function PaymentsRows({
                     {payment.method}
                   </span>
                 </td>
-                <td className="px-5 py-4 text-[var(--mp-muted)]">
+                <td className="whitespace-nowrap px-5 py-4 text-[var(--mp-muted)]">
                   <LocalTimestamp timeOnly value={payment.recordedAt} />
                 </td>
                 <td className="px-5 py-4">
@@ -246,7 +246,7 @@ function DailyCollectionsExportLink({
   const label = collectorName
     ? `Export ${collectorName}'s daily collections`
     : "Export daily collections";
-  const className = "flex size-11 shrink-0 items-center justify-center rounded-full bg-[#15191f] text-white transition hover:bg-[#2d3745]";
+  const className = "flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--mp-action)] text-white transition hover:bg-[var(--mp-action-hover)]";
 
   if (disabled) {
     return (

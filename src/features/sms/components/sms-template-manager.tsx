@@ -105,7 +105,7 @@ function CreateTemplateForm({ onSaved }: { onSaved: () => void }) {
       <ActionMessage state={state} />
       <button
         aria-busy={isPending || undefined}
-        className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white disabled:bg-[#9aa6b2] sm:justify-self-start"
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-4 text-sm font-semibold text-white disabled:bg-[#9aa6b2] sm:justify-self-start"
         disabled={isPending}
         type="submit"
       >
@@ -151,7 +151,7 @@ function TemplateCard({
         <div className="flex gap-2">
           <button
             aria-busy={isPending || undefined}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#15191f] px-3 text-xs font-semibold text-white disabled:bg-[#9aa6b2]"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-3 text-xs font-semibold text-white disabled:bg-[#9aa6b2]"
             disabled={isPending}
             type="submit"
           >

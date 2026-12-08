@@ -37,7 +37,7 @@ export function BorrowersTable({ borrowers }: { borrowers: BorrowerRow[] }) {
 
   return (
     <>
-      <div className="divide-y divide-[#eef2f6] lg:hidden">
+      <div className="divide-y divide-[#eef2f6] xl:hidden">
         {borrowers.length > 0 ? <SwipeHint>Swipe a row left, or tap ⋯, to edit.</SwipeHint> : null}
         {borrowers.map((borrower) => (
           <BorrowerCard
@@ -51,7 +51,7 @@ export function BorrowersTable({ borrowers }: { borrowers: BorrowerRow[] }) {
         ) : null}
       </div>
 
-      <div className="hidden overflow-x-auto lg:block">
+      <div className="hidden overflow-x-auto xl:block">
       <table className="w-full min-w-[760px] border-collapse text-left text-sm">
       <thead className="record-list-head">
         <tr>
@@ -174,7 +174,7 @@ function DeleteBorrowerForm({ borrower }: { borrower: BorrowerRow }) {
   );
 }
 
-function EditBorrowerDialog({
+export function EditBorrowerDialog({
   borrower,
   swipe = false,
 }: {
@@ -203,8 +203,8 @@ function EditBorrowerDialog({
               <Dialog.Title className="text-lg font-semibold">
                 Edit borrower
               </Dialog.Title>
-              <Dialog.Description className="mt-1 text-sm text-[#657386]">
-                Updating name or contact also refreshes loan search.
+              <Dialog.Description className="sr-only">
+                Change this borrower&apos;s details.
               </Dialog.Description>
             </div>
             <Dialog.Close asChild>
@@ -257,7 +257,7 @@ function EditBorrowerDialog({
             />
             <div className="form-sheet-footer sm:col-span-2">
               <ConfirmSubmitButton
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-wait disabled:opacity-70"
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-4 text-sm font-semibold text-white transition hover:bg-[var(--mp-action-hover)] disabled:cursor-wait disabled:opacity-70"
                 confirmLabel="Save changes"
                 confirmMessage="The borrower's details will be replaced with what you entered."
                 confirmTitle={`Update ${borrower.name}?`}

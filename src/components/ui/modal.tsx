@@ -11,10 +11,12 @@ export function Modal({
   children,
   className = "max-w-xl",
   onClose,
+  onEscapeKeyDown,
 }: {
   children: React.ReactNode;
   className?: string;
   onClose: () => void;
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
 }) {
   // There is no Dialog.Trigger, so remember what to give focus back to.
   const [opener] = useState(() =>
@@ -34,6 +36,7 @@ export function Modal({
               opener.focus();
             }
           }}
+          onEscapeKeyDown={onEscapeKeyDown}
         >
           {children}
         </Dialog.Content>

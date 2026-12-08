@@ -45,7 +45,7 @@ export function DashboardLoanDetailsDialog({
             </a>
           ) : null}
           <Link
-            className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-[#cfd8e3] px-4 text-sm font-semibold text-[#2d3745] transition hover:bg-[#f8fafc] sm:min-h-10 sm:flex-none sm:rounded-md sm:border-transparent sm:bg-[#15191f] sm:text-white sm:hover:bg-[#2d3745]"
+            className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-[#cfd8e3] px-4 text-sm font-semibold text-[#2d3745] transition hover:bg-[#f8fafc] sm:min-h-10 sm:flex-none sm:rounded-md sm:border-transparent sm:bg-[var(--mp-action)] sm:text-white sm:hover:bg-[var(--mp-action-hover)]"
             href={`/borrowers/${encodeURIComponent(loan.borrowerId)}`}
           >
             <UserRound aria-hidden="true" className="sm:hidden" size={16} />
@@ -60,9 +60,8 @@ export function DashboardLoanDetailsDialog({
           <StatusBadge status={loan.status} />
         </div>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:gap-4">
-          <Detail desktopOnly label="Borrower" value={loan.borrower} />
           <Detail desktopOnly label="Contact" value={loan.borrowerContact || "No contact"} />
-          <Detail desktopOnly label="Status" value={loan.status} />
+          <Detail desktopOnly label="Status" value={<StatusBadge status={loan.status} />} />
           <Detail label="Amount" value={loan.amount} />
           <Detail label="Total paid" value={loan.totalPaid} />
           <Detail desktopOnly label="Remaining" value={loan.remainingAmount} />
@@ -76,7 +75,7 @@ export function DashboardLoanDetailsDialog({
   );
 }
 
-function Detail({ desktopOnly, label, value }: { desktopOnly?: boolean; label: string; value: string }) {
+function Detail({ desktopOnly, label, value }: { desktopOnly?: boolean; label: string; value: React.ReactNode }) {
   return (
     <div className={desktopOnly ? "hidden sm:block" : "min-w-0"}>
       <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-[#657386]">

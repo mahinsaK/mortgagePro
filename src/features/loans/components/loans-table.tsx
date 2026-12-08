@@ -17,7 +17,7 @@ export function LoansTable({ loans }: { loans: LoanRow[] }) {
 
   return (
     <>
-      <div className="divide-y divide-[#eef2f6] lg:hidden">
+      <div className="divide-y divide-[#eef2f6] xl:hidden">
         {loans.map((loan) => (
           <article
             className="record-list-mobile p-4 active:bg-[var(--mp-row-hover)]"
@@ -34,6 +34,7 @@ export function LoansTable({ loans }: { loans: LoanRow[] }) {
                   <div className="min-w-0">
                     <p className="truncate text-base font-semibold">{loan.borrowerName}</p>
                     <p className="mt-0.5 text-xs text-[var(--mp-muted)]">Ends {loan.endDate}</p>
+                    {loan.pastEndDate ? <span className="status-warning-text block text-xs font-semibold">Past end date</span> : null}
                   </div>
                 </div>
                 <StatusBadge status={loan.status} />
@@ -44,7 +45,7 @@ export function LoansTable({ loans }: { loans: LoanRow[] }) {
                 <MobileDetail label="Paid" value={loan.totalPaid} />
                 <MobileDetail label="Daily" value={loan.dailyPayment} />
               </dl>
-              <RecordProgress percent={paidPercent(loan)} />
+              <RecordProgress percent={loan.paidPercent} />
             </button>
             <div className="mt-2 flex items-center justify-between gap-3">
               <button
@@ -64,17 +65,16 @@ export function LoansTable({ loans }: { loans: LoanRow[] }) {
       </div>
 
       <div className="overflow-x-auto">
-        <table className="hidden w-full min-w-[1100px] border-collapse text-left text-sm lg:table">
+        <table className="hidden w-full border-collapse text-left text-sm xl:table">
           <thead className="record-list-head">
             <tr>
-              <th className="px-5 py-3 font-semibold">QR</th>
-              <th className="px-5 py-3 font-semibold">Borrower</th>
-              <th className="px-5 py-3 text-right font-semibold">Amount</th>
-              <th className="px-5 py-3 text-right font-semibold">Total paid</th>
-              <th className="px-5 py-3 text-right font-semibold">Remaining</th>
-              <th className="px-5 py-3 text-right font-semibold">Daily payment</th>
-              <th className="px-5 py-3 text-right font-semibold">Interest</th>
-              <th className="px-5 py-3 font-semibold">Status</th>
+              <th className="py-3 pl-5 pr-3 font-semibold">Borrower</th>
+              <th className="px-3 py-3 text-right font-semibold">Amount</th>
+              <th className="px-3 py-3 text-right font-semibold">Total paid</th>
+              <th className="px-3 py-3 text-right font-semibold">Remaining</th>
+              <th className="px-3 py-3 text-right font-semibold">Daily payment</th>
+              <th className="px-3 py-3 font-semibold">Status</th>
+              <th className="py-3 pl-3 pr-5 font-semibold">QR</th>
             </tr>
           </thead>
           <tbody>
@@ -84,35 +84,38 @@ export function LoansTable({ loans }: { loans: LoanRow[] }) {
                 key={loan.id}
                 onClick={() => setSelectedLoan(loan)}
               >
+                <td className="w-full max-w-0 py-4 pl-5 pr-3">
+                  <div className="flex min-w-40 items-center gap-3">
+                    <RecordAvatar name={loan.borrowerName} />
+                    <button className="min-w-0 break-words rounded text-left font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563eb]" onClick={(event) => { event.stopPropagation(); setSelectedLoan(loan); }} type="button">{loan.borrowerName}</button>
+                  </div>
+                </td>
+                <td className="whitespace-nowrap px-3 py-4 text-right font-semibold tabular-nums">
+                  {loan.amount}
+                  <span className="block text-xs font-normal text-[var(--mp-muted)]">{loan.interestRate} interest</span>
+                </td>
+                <td className="whitespace-nowrap px-3 py-4 text-right tabular-nums">{loan.totalPaid}</td>
+                <td className="whitespace-nowrap px-3 py-4 text-right font-semibold tabular-nums">
+                  {loan.remainingAmount}
+                  <span className="ml-auto block w-full max-w-28"><RecordProgress percent={loan.paidPercent} /></span>
+                </td>
+                <td className="whitespace-nowrap px-3 py-4 text-right tabular-nums text-[var(--mp-muted)]">{loan.dailyPayment}</td>
+                <td className="whitespace-nowrap px-3 py-4">
+                  <StatusBadge status={loan.status} />
+                  <p className="mt-1 text-xs text-[var(--mp-muted)]">Ends {loan.endDate}</p>
+                  {loan.pastEndDate ? <span className="status-warning-text block text-xs font-semibold">Past end date</span> : null}
+                </td>
                 <td
-                  className="px-5 py-4"
+                  className="py-4 pl-3 pr-5"
                   onClick={(event) => event.stopPropagation()}
                 >
                   <LoanQrTableActions loanId={loan.id} />
-                </td>
-                <td className="px-5 py-4">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <RecordAvatar name={loan.borrowerName} />
-                    <button className="min-w-0 truncate rounded text-left font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563eb]" onClick={(event) => { event.stopPropagation(); setSelectedLoan(loan); }} title={loan.borrowerName} type="button">{loan.borrowerName}</button>
-                  </div>
-                </td>
-                <td className="whitespace-nowrap px-5 py-4 text-right font-semibold tabular-nums">{loan.amount}</td>
-                <td className="whitespace-nowrap px-5 py-4 text-right tabular-nums">{loan.totalPaid}</td>
-                <td className="whitespace-nowrap px-5 py-4 text-right font-semibold tabular-nums">
-                  {loan.remainingAmount}
-                  <span className="ml-auto block w-full max-w-28"><RecordProgress percent={paidPercent(loan)} /></span>
-                </td>
-                <td className="whitespace-nowrap px-5 py-4 text-right tabular-nums text-[var(--mp-muted)]">{loan.dailyPayment}</td>
-                <td className="px-5 py-4 text-right tabular-nums">{loan.interestRate}</td>
-                <td className="px-5 py-4">
-                  <StatusBadge status={loan.status} />
-                  <p className="mt-1 text-xs text-[var(--mp-muted)]">Ends {loan.endDate}</p>
                 </td>
               </tr>
             ))}
             {loans.length === 0 ? (
               <tr className="border-t border-[#eef2f6]">
-                <td className="px-5 py-6 text-[#657386]" colSpan={8}>
+                <td className="px-5 py-6 text-[#657386]" colSpan={7}>
                   No loans found.
                 </td>
               </tr>
@@ -140,12 +143,4 @@ function MobileDetail({ label, value }: { label: string; value: string }) {
       <dd className="mt-1 text-sm font-medium text-[#15191f]">{value}</dd>
     </div>
   );
-}
-
-/** The bar is a visual cue; the exact paid and remaining values stay visible. */
-function paidPercent(loan: LoanRow) {
-  const amount = Number(loan.amountValue);
-  const paid = Number(loan.totalPaid.replace(/[^0-9.-]/g, ""));
-  if (!(amount > 0) || !(paid > 0)) return 0;
-  return Math.min(100, Math.round((paid / amount) * 100));
 }

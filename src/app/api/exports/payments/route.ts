@@ -7,6 +7,9 @@ type CsvRow = Record<string, CsvValue>;
 
 export const dynamic = "force-dynamic";
 
+// The same ceiling the export query uses.
+const EXPORT_LIMIT = 5000;
+
 /** Exports the authenticated lender's filtered payments as a CSV download. */
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -56,10 +59,13 @@ export async function GET(request: Request) {
       ? [
           ...rows,
           {
-            payment_id: "TOTAL",
+            payment_id: payments.length >= EXPORT_LIMIT ? "PARTIAL TOTAL" : "TOTAL",
             date: "",
             collected_at: "",
-            borrower: `${payments.length} payments`,
+            borrower:
+              payments.length >= EXPORT_LIMIT
+                ? `Only the newest ${EXPORT_LIMIT} payments are included. Choose a shorter date range.`
+                : `${payments.length} payments`,
             loan_id: "",
             collector: "",
             amount: formatMoney(totalAmount, lender.currency),
@@ -72,6 +78,7 @@ export async function GET(request: Request) {
   return new Response(toCsv(rowsWithTotal), {
     headers: {
       "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "private, no-store",
       "Content-Type": "text/csv; charset=utf-8",
     },
   });

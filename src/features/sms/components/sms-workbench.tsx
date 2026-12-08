@@ -161,6 +161,9 @@ export function SmsWorkbench({
       <StatusBanner count={count} message={message} phone={phone} status={status} />
       {reporting ? (
         <div>
+          <p className="mb-2 text-sm font-semibold">
+            {reporting.current.remainingUnits.toLocaleString("en-US")} SMS units left this month
+          </p>
           <button
             aria-controls="sms-usage-history"
             aria-expanded={usageVisible}
@@ -194,8 +197,7 @@ export function SmsWorkbench({
       >
         <section className="portal-card p-4">
           <div className="mb-4">
-            <p className="text-sm font-medium text-[#657386]">Selected SMS</p>
-            <h2 className="mt-1 text-lg font-semibold">Message recipients</h2>
+            <h2 className="text-lg font-semibold">Message recipients</h2>
           </div>
 
           <div className="grid gap-4">
@@ -344,7 +346,7 @@ export function SmsWorkbench({
                   Send all borrowers
                 </ConfirmSubmitButton>
                 <PendingSubmitButton
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#15191f] px-5 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-not-allowed disabled:bg-[#9aa6b2]"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-5 text-sm font-semibold text-white transition hover:bg-[var(--mp-action-hover)] disabled:cursor-not-allowed disabled:bg-[#9aa6b2]"
                   disabled={
                     selectedRecipients.length === 0 || !messageText.trim()
                     || !sendingEnabled

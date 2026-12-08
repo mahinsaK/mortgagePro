@@ -42,7 +42,7 @@ export function FeatureMaintenanceCover({
               {description}
             </p>
             <Link
-              className="mt-6 inline-flex h-11 items-center justify-center rounded-md bg-[#15191f] px-5 text-sm font-semibold text-white transition hover:bg-[#2d3745]"
+              className="mt-6 inline-flex h-11 items-center justify-center rounded-md bg-[var(--mp-action)] px-5 text-sm font-semibold text-white transition hover:bg-[var(--mp-action-hover)]"
               href="/dashboard/lender"
             >
               Return to dashboard

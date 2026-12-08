@@ -98,12 +98,10 @@ export function LenderDashboardLoansPanel({
               { label: "Export payments", path: "/api/exports/payments" },
               { label: "Export borrowers", path: "/api/exports/borrowers" },
             ]}
-            dateKey="date"
-            filenamePrefix="mortgagepro_dashboard"
             labelled
           />
         </div>
-        <div className="divide-y divide-[#eef2f6] lg:hidden">
+        <div className="divide-y divide-[#eef2f6] xl:hidden">
           {loans.map((loan) => (
             <button
               className="block w-full p-4 text-left transition active:bg-[#f8fafc]"
@@ -133,6 +131,7 @@ export function LenderDashboardLoansPanel({
               <span className="mt-1.5 block text-xs text-[#657386]">
                 {loan.amount} loan · ends {loan.endDate}
               </span>
+              {loan.pastEndDate ? <span className="status-warning-text block text-xs font-semibold">Past end date</span> : null}
             </button>
           ))}
           {loans.length === 0 ? (
@@ -141,7 +140,7 @@ export function LenderDashboardLoansPanel({
             </p>
           ) : null}
         </div>
-        <div className="@container hidden overflow-x-auto lg:block">
+        <div className="@container hidden overflow-x-auto xl:block">
           <table className="w-full min-w-[820px] border-collapse text-left text-sm">
             {/* Set shares keep the gaps even; otherwise the name column takes the spare width. */}
             <colgroup>
@@ -190,6 +189,7 @@ export function LenderDashboardLoansPanel({
                   <td className="whitespace-nowrap py-3 pl-8 pr-4 @min-[1100px]:pl-16">
                     <StatusBadge status={loan.status} />
                     <p className="mt-1 text-xs text-[#657386]">Ends {loan.endDate}</p>
+                    {loan.pastEndDate ? <span className="status-warning-text block text-xs font-semibold">Past end date</span> : null}
                   </td>
                 </tr>
               ))}

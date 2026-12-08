@@ -106,6 +106,13 @@ export function PortalShell({
     >
       <SessionKeepAlive kind="lender" />
       <div className="portal-shell min-h-[100dvh] overflow-x-clip text-[#15191f]">
+      <a
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[var(--mp-action)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        href="#main-content"
+        inert={mobileMenuOpen}
+      >
+        Skip to content
+      </a>
       {mobileMenuOpen ? (
         <div
           aria-hidden="true"
@@ -152,7 +159,7 @@ export function PortalShell({
             </div>
           </div>
         </header>
-        <main className="portal-content mx-auto w-full max-w-[var(--mp-page-max)] px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-6 lg:px-8 lg:py-8">
+        <main id="main-content" tabIndex={-1} className="portal-content outline-none mx-auto w-full max-w-[var(--mp-page-max)] px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>

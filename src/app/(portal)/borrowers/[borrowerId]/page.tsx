@@ -1,11 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { colomboToday } from "@/shared/loan-dates";
 import { cache } from "react";
 import { PageSection } from "@/components/ui/page-section";
 import { LinesSkeleton, ListSkeleton } from "@/components/ui/section-skeletons";
 import { getBorrowerHeaderData, getBorrowerProfileData } from "@/server/services/lending-service";
 import { BorrowerLoansInfiniteGrid } from "@/features/borrowers/components/borrower-loans-infinite-grid";
+import { EditBorrowerDialog } from "@/features/borrowers/components/borrowers-table";
 import { CreateLoanForm } from "@/features/loans/components/create-loan-form";
+
+export const metadata: Metadata = { title: "Borrower profile | MortgagePro" };
 
 export const dynamic = "force-dynamic";
 
@@ -70,11 +75,17 @@ async function BorrowerDetails({ borrowerId }: { borrowerId: string }) {
 
   return (
     <>
-      <p className="text-sm font-medium text-[#657386]">Borrower profile</p>
-      <h1 className="mt-1 truncate text-2xl font-semibold md:mt-2 md:text-3xl">{borrower.name}</h1>
+      <h1 className="break-words text-2xl font-semibold md:text-3xl">{borrower.name}</h1>
       <div className="mt-2 space-y-1 text-sm text-[#657386]">
         <p>{borrower.businessName || "No business name"}</p>
-        <p>Contact: {borrower.contactInfo || "No contact number"}</p>
+        <p>
+          Contact:{" "}
+          {borrower.contactInfo ? (
+            <a className="font-semibold text-[var(--mp-primary)] underline-offset-4 hover:underline" href={`tel:${borrower.contactInfo}`}>
+              {borrower.contactInfo}
+            </a>
+          ) : "No contact number"}
+        </p>
         <p>Address: {borrower.addressInfo || "No address"}</p>
       </div>
     </>
@@ -85,11 +96,14 @@ async function CreateLoanAction({ borrowerId }: { borrowerId: string }) {
   const { borrower, currency } = await loadBorrower(borrowerId);
 
   return borrower ? (
-    <CreateLoanForm
-      borrowerId={borrower.id}
-      currency={currency}
-      defaultStartDate={toColomboDateInputValue(new Date())}
-    />
+    <>
+      <CreateLoanForm
+        borrowerId={borrower.id}
+        currency={currency}
+        defaultStartDate={colomboToday()}
+      />
+      <EditBorrowerDialog borrower={{ ...borrower, createdAt: "" }} />
+    </>
   ) : null;
 }
 
@@ -138,18 +152,6 @@ async function BorrowerLoans({ borrowerId, loanStatus }: { borrowerId: string; l
       </section>
     </>
   );
-}
-
-function toColomboDateInputValue(date: Date) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone: "Asia/Colombo",
-    year: "numeric",
-  }).formatToParts(date);
-  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-
-  return `${value.year}-${value.month}-${value.day}`;
 }
 
 function SummaryCard({ label, value }: { label: string; value: string }) {

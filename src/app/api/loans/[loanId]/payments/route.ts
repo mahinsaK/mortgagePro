@@ -19,13 +19,14 @@ export async function GET(
 
     return new Response(toCsv(details.payments), {
       headers: {
+        "Cache-Control": "private, no-store",
         "Content-Disposition": contentDisposition(filename),
         "Content-Type": "text/csv; charset=utf-8",
       },
     });
   }
 
-  return Response.json(details);
+  return Response.json(details, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 function toCsv(

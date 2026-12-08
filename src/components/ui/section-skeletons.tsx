@@ -1,11 +1,11 @@
 const bar = "rounded bg-[var(--mp-neutral-bg)]";
 
 /** Placeholder for a record list card. */
-export function ListSkeleton({ label, title }: { label: string; title: string }) {
+export function ListSkeleton({ label, title }: { label: string; title?: string }) {
   return (
     <div aria-live="polite" className="portal-card overflow-hidden" role="status">
       <span className="sr-only">{label}</span>
-      <div className="border-b border-[var(--mp-border)] px-5 py-4 text-lg font-semibold">{title}</div>
+      {title ? <div className="border-b border-[var(--mp-border)] px-5 py-4 text-lg font-semibold">{title}</div> : null}
       <div aria-hidden="true" className="motion-safe:animate-pulse">
         {Array.from({ length: 5 }, (_, index) => (
           <div className="flex h-16 items-center gap-4 px-5" key={index}>

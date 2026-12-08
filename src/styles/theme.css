@@ -2,8 +2,10 @@
   --mp-surface: #ffffff;
   --mp-surface-muted: #f8fafc;
   --mp-border: #dfe5ec;
-  --mp-muted: #657386;
+  --mp-muted: #5b6879;
   --mp-primary: #2563eb;
+  --mp-action: #2563eb;
+  --mp-action-hover: #1d4ed8;
   --mp-primary-strong: #1d4ed8;
   --mp-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05), 0 8px 24px rgb(15 23 42 / 0.04);
   --mp-card-surface: #ffffff;
@@ -227,6 +229,11 @@
   color: var(--foreground);
 }
 
+/* An input inside a bordered box keeps the box's background. */
+:root[data-theme="dark"] input.bg-transparent {
+  background-color: transparent;
+}
+
 :root[data-theme="dark"] .divide-\[\#eef2f6\] > :not(:last-child) {
   border-color: var(--mp-border) !important;
 }
@@ -241,6 +248,47 @@
 
 :root[data-theme="dark"] .fill-white {
   fill: var(--mp-surface) !important;
+}
+
+:root[data-theme="dark"] .text-\[\#526174\],
+:root[data-theme="dark"] .text-\[\#8793a2\] {
+  color: var(--mp-muted) !important;
+}
+
+:root[data-theme="dark"] .text-\[\#166534\] {
+  color: var(--mp-success-text) !important;
+}
+
+:root[data-theme="dark"] .text-\[\#92400e\],
+:root[data-theme="dark"] .text-\[\#9a3412\],
+:root[data-theme="dark"] .text-\[\#9a6700\] {
+  color: var(--mp-warning-text) !important;
+}
+
+:root[data-theme="dark"] .text-\[\#991b1b\] {
+  color: var(--mp-signout-text) !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#f0fdf4\],
+:root[data-theme="dark"] .bg-\[\#dcfce7\] {
+  background-color: var(--mp-success-bg) !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#fff7ed\],
+:root[data-theme="dark"] .bg-\[\#fffbeb\],
+:root[data-theme="dark"] .bg-\[\#ffedd5\] {
+  background-color: var(--mp-warning-bg) !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#fef2f2\],
+:root[data-theme="dark"] .hover\:bg-\[\#fef2f2\]:hover {
+  background-color: var(--mp-signout-hover) !important;
+}
+
+:root[data-theme="dark"] .border-\[\#fed7aa\],
+:root[data-theme="dark"] .border-\[\#fcd34d\],
+:root[data-theme="dark"] .border-\[\#bbf7d0\] {
+  border-color: var(--mp-border) !important;
 }
 
 /* Status tones. Colour supports the status word; it never replaces it. */

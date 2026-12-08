@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
+import { DateRangeCsvExport } from "@/components/export/csv-export-button";
 import { PageSection } from "@/components/ui/page-section";
 import { ListSkeleton } from "@/components/ui/section-skeletons";
 import { getPaymentsPageData } from "@/server/services/lending-service";
 import { PaymentsInfiniteList } from "@/features/payments/components/payments-infinite-list";
+
+export const metadata: Metadata = { title: "Payments | MortgagePro" };
 
 export const dynamic = "force-dynamic";
 
@@ -9,14 +13,16 @@ export const dynamic = "force-dynamic";
 export default function PaymentsPage() {
   return (
     <div>
-      <div className="mb-4 sm:mb-8">
-        <p className="hidden text-sm font-medium text-[#657386] sm:block">Payments</p>
-        <h1 className="text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">Payment history</h1>
+      <div className="mb-4 flex items-end justify-between gap-4 sm:mb-8">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Payment history</h1>
+        </div>
+        <DateRangeCsvExport exportPath="/api/exports/payments" labelled />
       </div>
 
       <PageSection
         errorTitle="Payments could not load"
-        fallback={<ListSkeleton label="Loading payments…" title="Payments list" />}
+        fallback={<ListSkeleton label="Loading payments…" />}
       >
         <PaymentsSection />
       </PageSection>
@@ -29,9 +35,7 @@ async function PaymentsSection() {
 
   return (
     <section className="portal-card overflow-hidden">
-      <div className="border-b border-[#dfe5ec] px-5 py-4">
-        <h2 className="text-lg font-semibold">Payments list</h2>
-      </div>
+      <h2 className="sr-only">Payments list</h2>
       <PaymentsInfiniteList initialPage={{ items: payments, pageInfo }} />
     </section>
   );

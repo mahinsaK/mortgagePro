@@ -40,6 +40,7 @@ export function BorrowerLoansGrid({ loans }: { loans: LoanRow[] }) {
                 </span>
                 <ChevronRight aria-hidden="true" className="shrink-0" size={16} />
               </p>
+              {loan.pastEndDate ? <span className="status-warning-text block text-xs font-semibold">Past end date</span> : null}
             </div>
             <div className="hidden gap-5 sm:flex">
               <div className="shrink-0">
@@ -64,6 +65,7 @@ export function BorrowerLoansGrid({ loans }: { loans: LoanRow[] }) {
                   <Detail label="Start date" value={loan.startDate} />
                   <Detail label="End date" value={loan.endDate} />
                 </dl>
+                {loan.pastEndDate ? <span className="status-warning-text block text-xs font-semibold">Past end date</span> : null}
               </div>
             </div>
           </article>

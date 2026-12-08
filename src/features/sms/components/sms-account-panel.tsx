@@ -14,7 +14,6 @@ import {
   updateAutomaticPaymentSmsAction,
 } from "@/features/sms/server/sms-actions";
 import type { SmsManagementData } from "@/features/sms/server/sms-management-service";
-import { SmsTemplatePlaceholderHelp } from "@/features/sms/components/sms-template-placeholder-help";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 import { Select } from "@/components/ui/select";
 
@@ -41,10 +40,7 @@ export function SmsAccountPanel({
   return (
     <section className="portal-card p-4">
       <div className="mb-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#657386]">
-          SMS settings
-        </p>
-        <h2 className="mt-1 text-base font-semibold text-[#15191f]">
+        <h2 className="text-base font-semibold text-[#15191f]">
           Sender and automatic payments
         </h2>
       </div>
@@ -126,7 +122,7 @@ export function SmsAccountPanel({
               ) : null}
               <button
                 aria-busy={isPending || undefined}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-not-allowed disabled:bg-[#9aa6b2] sm:justify-self-start"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-4 text-sm font-semibold text-white transition hover:bg-[var(--mp-action-hover)] disabled:cursor-not-allowed disabled:bg-[#9aa6b2] sm:justify-self-start"
                 disabled={Boolean(management.pendingRequest) || isPending}
                 type="submit"
               >
@@ -250,13 +246,9 @@ function AutomaticPaymentSettings({
           value={templateId}
         />
         <p className="text-xs leading-5 text-[#657386]">
-          {management.templates.length} saved template
-          {management.templates.length === 1 ? "" : "s"} available. Template
-          and switch changes save automatically.
+          Template and switch changes save automatically.
         </p>
       </div>
-
-      <SmsTemplatePlaceholderHelp />
 
       {!canConfigure ? (
         <p className="text-sm font-medium text-[#9a6700]">

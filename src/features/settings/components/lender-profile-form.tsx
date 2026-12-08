@@ -52,7 +52,6 @@ export function LenderProfileForm({
           placeholder="Colombo Lending (Pvt) Ltd"
           required
         />
-        <span className="mt-1 block text-xs font-normal text-[var(--mp-muted)]">The business name shown in your lender workspace.</span>
       </label>
 
       <ReadOnlyField label="Account email" value={email || "Email not available"} />
@@ -78,7 +77,6 @@ export function LenderProfileForm({
           name="address"
           placeholder="No. 25, Galle Road, Colombo 03"
         />
-        <span className="mt-1 block text-xs font-normal text-[var(--mp-muted)]">Add a street and town to complete your profile.</span>
       </label>
 
       <ReadOnlyField label="Account status" value={status} />
@@ -90,7 +88,7 @@ export function LenderProfileForm({
           name="currency"
           options={currencyOptions.map((option) => ({ value: option.code, label: option.label }))}
         />
-        <p className="mt-1 text-xs text-[var(--mp-muted)]">Used to display amounts throughout your workspace.</p>
+        <p className="mt-1 text-xs text-[var(--mp-muted)]">Changes the currency label only. Existing amounts are not converted.</p>
       </div>
 
       <div className="sm:col-span-2">

@@ -183,7 +183,7 @@ export function AddCollectorForm() {
                 <Dialog.Title className="text-lg font-semibold">
                   Add collector
                 </Dialog.Title>
-                <Dialog.Description className="mt-1 hidden text-sm text-[#657386] sm:block">
+                <Dialog.Description className="sr-only">
                   Create a collector profile for this lender.
                 </Dialog.Description>
               </div>

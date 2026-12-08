@@ -36,7 +36,7 @@ export function CreateLoanForm({
     <Dialog.Root onOpenChange={setIsOpen} open={isOpen}>
       <Dialog.Trigger asChild>
         <button
-          className="flex h-10 items-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745]"
+          className="flex h-10 items-center gap-2 rounded-md bg-[var(--mp-action)] px-4 text-sm font-semibold text-white transition hover:bg-[var(--mp-action-hover)]"
           type="button"
         >
           <Plus aria-hidden="true" size={17} />
@@ -177,7 +177,7 @@ function CreateLoanActionForm({
 
       <form
         action={formAction}
-        className="grid grid-cols-2 content-start gap-3 sm:gap-4 sm:rounded-xl sm:border sm:border-[#dfe5ec] sm:bg-[#fbfcfe] sm:p-5"
+        className="grid grid-cols-2 content-start gap-3 sm:gap-4 sm:rounded-xl sm:border sm:border-[var(--mp-border)] sm:bg-[var(--mp-surface-muted)] sm:p-5"
         onSubmit={(event) => {
           if (!endDate) {
             event.preventDefault();
@@ -193,9 +193,6 @@ function CreateLoanActionForm({
       >
         <div className="col-span-2 max-sm:hidden">
           <p className="text-sm font-semibold text-[#15191f]">Loan details</p>
-          <p className="mt-1 text-xs leading-5 text-[#657386]">
-            You can enter values manually or apply the calculator estimate.
-          </p>
         </div>
         <input name="borrower_id" type="hidden" value={borrowerId} />
         <NumberField
@@ -251,7 +248,7 @@ function CreateLoanActionForm({
         ) : null}
         <div className="form-sheet-footer col-span-2 flex items-end sm:static! sm:bg-transparent! sm:p-0!">
           <button
-            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-4 text-sm font-semibold text-white transition hover:bg-[var(--mp-action-hover)] disabled:cursor-not-allowed disabled:opacity-60"
             disabled={isPending}
             type="submit"
           >
@@ -302,7 +299,6 @@ function LoanCalculator({
         </span>
         <div>
           <h2 className="font-semibold">Repayment calculator</h2>
-          <p className="mt-0.5 text-xs text-[#b9c7dc]">Plan before creating the loan</p>
         </div>
       </div>
 
@@ -387,7 +383,7 @@ function LoanCalculator({
       </div>
 
       <button
-        className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-md bg-white text-sm font-semibold text-[#172033] transition hover:bg-[#eef4ff] disabled:cursor-not-allowed disabled:opacity-45"
+        className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#e8f0ff] text-sm font-semibold text-[#172033] transition hover:bg-[#dbeafe] disabled:cursor-not-allowed disabled:opacity-45"
         disabled={!plan}
         onClick={() => {
           if (plan) onApply(plan, numericRate);

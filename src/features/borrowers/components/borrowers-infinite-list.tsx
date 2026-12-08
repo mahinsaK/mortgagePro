@@ -76,11 +76,11 @@ export function BorrowersInfiniteList({
     <section className="portal-card overflow-hidden">
       <div className="flex flex-col gap-4 border-b border-[#dfe5ec] px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Borrowers list</h2>
-          <p className="mt-1 text-sm text-[#657386]">
+          <h2 className="sr-only">Borrowers list</h2>
+          <p aria-live="polite" className="text-sm text-[#657386]">
             {result.isPending
               ? "Searching borrowers…"
-              : `${total} result${total === 1 ? "" : "s"} · ${borrowers.length} loaded`}
+              : `${total} borrower${total === 1 ? "" : "s"}`}
           </p>
         </div>
         <div className="flex w-full max-w-xl items-center gap-2 lg:w-auto lg:min-w-[24rem]">

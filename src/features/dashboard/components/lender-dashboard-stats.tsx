@@ -111,10 +111,7 @@ export function LenderDashboardStats({
                 <Modal onClose={() => setShowOverdueLoans(false)}>
           <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-[#dfe5ec] bg-white px-4 py-4 sm:px-6 sm:py-5">
             <div>
-              <p className="text-sm font-medium text-[#b45309]">
-                Needs attention
-              </p>
-              <Dialog.Title className="mt-1 text-2xl font-semibold">
+              <Dialog.Title className="text-2xl font-semibold">
                 Overdue loans
               </Dialog.Title>
               <p className="mt-1 text-sm text-[#657386]">

@@ -1,10 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { DateRangeCsvExport } from "@/components/export/csv-export-button";
 import { PageSection } from "@/components/ui/page-section";
 import { ListSkeleton } from "@/components/ui/section-skeletons";
 import { getBorrowersPageData } from "@/server/services/lending-service";
 import type { BorrowerAttentionFilter } from "@/server/services/lending-service";
 import { AddBorrowerForm } from "@/features/borrowers/components/add-borrower-form";
 import { BorrowersInfiniteList } from "@/features/borrowers/components/borrowers-infinite-list";
+
+export const metadata: Metadata = { title: "Borrowers | MortgagePro" };
 
 export const dynamic = "force-dynamic";
 
@@ -23,10 +27,15 @@ export default async function BorrowersPage({
     <div>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4 sm:mb-6">
         <div>
-          <p className="hidden text-sm font-medium text-[#657386] sm:block">Borrowers</p>
-          <h1 className="text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">Borrower profiles</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Borrower profiles</h1>
         </div>
-        <AddBorrowerForm />
+        <div className="flex items-center gap-2">
+          <DateRangeCsvExport
+            exportOptions={[{ label: "Export borrowers added in range", path: "/api/exports/borrowers" }]}
+            labelled
+          />
+          <AddBorrowerForm />
+        </div>
       </div>
 
       {attention ? (
@@ -51,7 +60,7 @@ export default async function BorrowersPage({
 
       <PageSection
         errorTitle="Borrowers could not load"
-        fallback={<ListSkeleton label="Loading borrowers…" title="Borrowers list" />}
+        fallback={<ListSkeleton label="Loading borrowers…" />}
         key={`${attention ?? "all"}:${query}`}
       >
         <BorrowersSection attention={attention} query={query} />

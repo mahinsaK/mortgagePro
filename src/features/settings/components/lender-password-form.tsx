@@ -68,11 +68,11 @@ export function LenderPasswordForm() {
       <PasswordField label="New password" name="password" />
       <PasswordField label="Confirm password" name="confirm_password" />
 
-      <p className="text-xs text-[var(--mp-muted)] sm:col-span-2">Use at least 8 characters and enter the same password twice.</p>
+      <p className="text-xs text-[var(--mp-muted)] sm:col-span-2">Use at least 8 characters.</p>
 
       <div className="sm:col-span-2 sm:max-w-xs">
         <button
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-not-allowed disabled:bg-[#9aa6b2]"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-4 text-sm font-semibold text-white transition hover:bg-[var(--mp-action-hover)] disabled:cursor-not-allowed disabled:bg-[#9aa6b2]"
           disabled={isPending}
           type="submit"
         >

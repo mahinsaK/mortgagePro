@@ -27,7 +27,7 @@ export function AddBorrowerForm() {
                 <Dialog.Title className="text-lg font-semibold">
                   Add borrower
                 </Dialog.Title>
-                <Dialog.Description className="mt-1 text-sm text-[#657386]">
+                <Dialog.Description className="sr-only">
                   Create a borrower profile for this lender.
                 </Dialog.Description>
               </div>
@@ -57,7 +57,7 @@ export function AddBorrowerForm() {
               {state.error ? <p className="rounded-lg border border-[#fecaca] px-3 py-2 text-sm text-[#b91c1c] sm:col-span-2" role="alert">{state.error}</p> : null}
               <div className="form-sheet-footer sm:col-span-2">
                 <PendingSubmitButton
-                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-wait disabled:opacity-70"
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-4 text-sm font-semibold text-white transition hover:bg-[var(--mp-action-hover)] disabled:cursor-wait disabled:opacity-70"
                   pendingLabel="Adding borrower…"
                 >
                   Add borrower

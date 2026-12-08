@@ -13,19 +13,7 @@ export type SmsReportingData = {
 export function SmsUsageDashboard({ data }: { data: SmsReportingData }) {
   return (
     <section className="portal-card w-full max-w-5xl p-4">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#657386]">
-            SMS usage
-          </p>
-          <h2 className="mt-1 text-base font-semibold text-[#15191f]">
-            Current month
-          </h2>
-        </div>
-        <p className="text-sm font-semibold text-[#1d4ed8]">
-          {data.current.remainingUnits.toLocaleString("en-US")} units remaining
-        </p>
-      </div>
+      <h2 className="mb-3 text-base font-semibold text-[#15191f]">Current month</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
           <Metric label="Monthly quota" value={data.current.quota} />
           <Metric label="Used units" value={data.current.sentUnits} />
@@ -45,10 +33,7 @@ export function SmsUsageDashboard({ data }: { data: SmsReportingData }) {
         </summary>
         <section className="overflow-hidden rounded-md border border-[#e7ebf0]">
           <div className="px-3 py-3">
-            <h3 className="text-lg font-semibold text-[#15191f]">
-              12-month usage
-            </h3>
-            <p className="mt-1 text-sm text-[#657386]">
+            <p className="text-sm text-[#657386]">
               Successful and failed recipients by Asia/Colombo month.
             </p>
           </div>

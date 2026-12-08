@@ -183,7 +183,7 @@ export async function getBorrowerHeaderData(borrowerId: string) {
   const borrowers = await listTenantDocuments("borrowers", lender.id, [
     Query.equal("$id", borrowerId),
     Query.limit(1),
-    Query.select(["$id", "name", "business_name", "contact", "address"]),
+    Query.select(["$id", "name", "business_name", "contact", "address", "status"]),
   ]);
   const borrower = borrowers.documents[0];
 
@@ -195,6 +195,7 @@ export async function getBorrowerHeaderData(borrowerId: string) {
           businessName: String(borrower.business_name ?? ""),
           contactInfo: String(borrower.contact ?? ""),
           addressInfo: String(borrower.address ?? ""),
+          status: String(borrower.status ?? "active"),
         }
       : null,
     currency: lender.currency,

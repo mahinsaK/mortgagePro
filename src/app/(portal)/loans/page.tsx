@@ -1,10 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PageSection } from "@/components/ui/page-section";
 import { ListSkeleton } from "@/components/ui/section-skeletons";
+import { colomboToday } from "@/shared/loan-dates";
 import { isValidDateOnly } from "@/features/notifications/domain/dto";
 import { getLoansPageData } from "@/server/services/lending-service";
 import type { LoanAttentionFilter } from "@/server/services/lending-service";
 import { LoansInfiniteList } from "@/features/loans/components/loans-infinite-list";
+
+export const metadata: Metadata = { title: "Loans | MortgagePro" };
 
 export const dynamic = "force-dynamic";
 
@@ -20,33 +24,18 @@ export default async function LoansPage({
   return (
     <div>
       <div className="mb-4 sm:mb-8">
-        <p className="hidden text-sm font-medium text-[#657386] sm:block">Loans</p>
-        <h1 className="text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">Loan records</h1>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Loan records</h1>
       </div>
 
+      <LoanFilters current={normalizedAsOf ? attention : undefined} />
+
       {attention && normalizedAsOf ? (
-        <div className="mb-5 flex flex-col gap-3 rounded-lg border border-[#fed7aa] bg-[#fff7ed] p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-sm font-semibold text-[#9a3412]">
-              {attentionLabel(attention)}
-            </p>
-            <p className="mt-1 text-sm text-[#7c2d12]">
-              Showing unfinished loans with a remaining balance.
-            </p>
-          </div>
-          <Link
-            className="shrink-0 text-sm font-semibold text-[#9a3412] underline-offset-4 hover:underline"
-            href="/loans"
-            scroll={false}
-          >
-            Clear filter
-          </Link>
-        </div>
+        <p className="mb-4 text-sm text-[var(--mp-muted)]">Showing unfinished loans with a remaining balance.</p>
       ) : null}
 
       <PageSection
         errorTitle="Loans could not load"
-        fallback={<ListSkeleton label="Loading loans…" title="Loans list" />}
+        fallback={<ListSkeleton label="Loading loans…" />}
         key={`${attention ?? "all"}:${normalizedAsOf ?? ""}`}
       >
         <LoansSection asOf={normalizedAsOf} attention={attention} />
@@ -60,15 +49,44 @@ async function LoansSection({ asOf, attention }: { asOf?: string; attention?: Lo
 
   return (
     <section className="portal-card overflow-hidden">
-      <div className="border-b border-[#dfe5ec] px-5 py-4">
-        <h2 className="text-lg font-semibold">Loans list</h2>
-      </div>
+      <h2 className="sr-only">Loans list</h2>
       <LoansInfiniteList
         asOf={attention ? asOf : undefined}
         attention={asOf ? attention : undefined}
         initialPage={{ items: loans, pageInfo }}
       />
     </section>
+  );
+}
+
+/** Links to the attention views that notifications already open. */
+function LoanFilters({ current }: { current?: LoanAttentionFilter }) {
+  const today = colomboToday();
+  const filters = [
+    { label: "All loans", value: undefined },
+    { label: "Overdue", value: "overdue" },
+    { label: "Ending today", value: "ending-today" },
+    { label: "Ending in 7 days", value: "ending-soon" },
+  ] as const;
+
+  return (
+    <nav aria-label="Loan filters" className="mb-4 flex flex-wrap gap-2">
+      {filters.map((filter) => (
+        <Link
+          aria-current={current === filter.value ? "page" : undefined}
+          className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold transition sm:min-h-9 ${
+            current === filter.value
+              ? "border-[var(--mp-primary)] bg-[var(--mp-info-bg)] text-[var(--mp-info-text)]"
+              : "border-[var(--mp-border)] hover:bg-[var(--mp-row-hover)]"
+          }`}
+          href={filter.value ? `/loans?attention=${filter.value}&asOf=${today}` : "/loans"}
+          key={filter.label}
+          scroll={false}
+        >
+          {filter.label}
+        </Link>
+      ))}
+    </nav>
   );
 }
 
@@ -79,17 +97,4 @@ function normalizeAttention(value: string | undefined): LoanAttentionFilter | un
     value === "ending-soon"
     ? value
     : undefined;
-}
-
-/** Returns the human-readable heading for a loan attention filter. */
-function attentionLabel(attention: LoanAttentionFilter) {
-  if (attention === "overdue") {
-    return "Overdue loans";
-  }
-
-  if (attention === "ending-today") {
-    return "Loans ending today";
-  }
-
-  return "Loans ending within 7 days";
 }

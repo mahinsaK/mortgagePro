@@ -62,7 +62,7 @@ export function LoanPaymentsPanel({ loanId }: { loanId: string }) {
           <div className="flex items-center gap-2">
             <a
               aria-label="Download loan payments as CSV"
-              className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-[#15191f] text-white shadow-sm transition hover:bg-[#2d3745] sm:flex"
+              className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-[var(--mp-action)] text-white shadow-sm transition hover:bg-[var(--mp-action-hover)] sm:flex"
               href={`/api/loans/${encodeURIComponent(loanId)}/payments?format=csv`}
               title="Download loan payments as CSV"
             >
@@ -86,10 +86,10 @@ export function LoanPaymentsPanel({ loanId }: { loanId: string }) {
         <Dialog.Content className="app-modal fixed inset-x-0 bottom-0 z-[70] flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-t-3xl bg-white text-[#15191f] shadow-2xl outline-none sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-full sm:max-w-2xl sm:rounded-none sm:border-l sm:border-[#dfe5ec]">
           <div className="flex items-center justify-between gap-3 border-b border-[#dfe5ec] px-4 py-3 sm:items-start sm:px-6 sm:py-4 sm:pt-[max(1rem,env(safe-area-inset-top))]">
             <div>
-              <Dialog.Description className="sr-only text-sm font-medium text-[#657386] sm:not-sr-only">
+              <Dialog.Description className="sr-only">
                 Loan payments
               </Dialog.Description>
-              <Dialog.Title className="text-lg font-semibold sm:mt-1 sm:text-xl">
+              <Dialog.Title className="text-lg font-semibold sm:text-xl">
                 Payment history
               </Dialog.Title>
             </div>

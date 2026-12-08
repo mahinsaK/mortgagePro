@@ -3,6 +3,8 @@
 Only what exists in the code today. Planned work is in `redesign-roadmap.md`.
 
 - **Tokens:** `--mp-*` custom properties in `src/styles/theme.css`, with light and dark values.
+- **Primary buttons:** `--mp-action` and `--mp-action-hover`, the same in light and dark.
+- **Wide tables:** show cards below the `xl` breakpoint (1280 px), where the sidebar leaves too little room.
 - **Status:** use `StatusBadge` (`src/components/ui/status-badge.tsx`). Tones are info, success, warning and neutral; the status word is always shown.
 - **Public pages:** the landing and sign-in pages use light type weights, pill buttons and navy product bands. Reference: `.agents/skills/fintech-design-references`.
 - **Dark mode:** older portal screens still rely on class overrides in `theme.css`. New styles should use tokens instead.

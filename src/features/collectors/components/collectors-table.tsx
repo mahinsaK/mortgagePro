@@ -72,14 +72,10 @@ export function CollectorsTable({ collectors }: { collectors: CollectorRow[] }) 
                     onCopy={() => copyUsername(collector.username)}
                   />
                 </div>
-                <dl className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-[var(--mp-surface-muted)] p-3 @min-[600px]:grid-cols-4">
+                <dl className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-[var(--mp-surface-muted)] p-3 @min-[600px]:grid-cols-3">
                   <MobileDetail
                     label="Contact"
                     value={collector.contactInfo || "Not set"}
-                  />
-                  <MobileDetail
-                    label="Area"
-                    value={collector.areaInfo || "Not set"}
                   />
                   <MobileDetail label="Created" value={collector.createdAt} />
                   <div>
@@ -109,13 +105,13 @@ export function CollectorsTable({ collectors }: { collectors: CollectorRow[] }) 
         <table className="w-full min-w-[1040px] table-fixed border-collapse text-left text-sm">
           <thead className="record-list-head">
             <tr>
-              <th className="w-[15%] px-5 py-3 font-semibold">Name</th>
-              <th className="w-[24%] px-5 py-3 font-semibold">Username</th>
-              <th className="w-[15%] px-5 py-3 font-semibold">Contact</th>
+              <th className="w-[20%] px-5 py-3 font-semibold">Name</th>
+              <th className="w-[22%] px-5 py-3 font-semibold">Username</th>
+              <th className="w-[14%] px-5 py-3 font-semibold">Contact</th>
               <th className="w-[11%] px-5 py-3 font-semibold">Area</th>
-              <th className="w-[11%] px-5 py-3 font-semibold">Status</th>
-              <th className="w-[11%] px-5 py-3 font-semibold">Created</th>
-              <th className="w-[13%] px-3 py-3 text-right font-semibold">Actions</th>
+              <th className="w-[10%] px-5 py-3 font-semibold">Status</th>
+              <th className="w-[12%] px-5 py-3 font-semibold">Created</th>
+              <th className="w-[11%] px-3 py-3 text-right font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -124,12 +120,12 @@ export function CollectorsTable({ collectors }: { collectors: CollectorRow[] }) 
                 <td className="px-5 py-4">
                   <div className="flex min-w-0 items-center gap-3">
                     <RecordAvatar name={collector.name} />
-                    <span className="min-w-0 truncate font-semibold" title={collector.name}>{collector.name}</span>
+                    <span className="min-w-0 break-words font-semibold">{collector.name}</span>
                   </div>
                 </td>
                 <td className="px-5 py-4">
                   <div className="flex min-w-0 items-center gap-2 text-[#657386]">
-                    <code className="block min-w-0 max-w-[230px] truncate" title={collector.username}>
+                    <code className="block min-w-0 break-all">
                       {collector.username}
                     </code>
                     <CopyUsernameButton
@@ -274,7 +270,7 @@ function EditCollectorDialog({
               <Dialog.Title className="text-lg font-semibold">
                 Edit collector
               </Dialog.Title>
-              <Dialog.Description className="mt-1 text-sm text-[#657386]">
+              <Dialog.Description className="sr-only">
                 Update collector contact and working area.
               </Dialog.Description>
             </div>
@@ -346,7 +342,7 @@ function EditCollectorDialog({
             />
             <div className="form-sheet-footer sm:col-span-2">
               <button
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745]"
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-4 text-sm font-semibold text-white transition hover:bg-[var(--mp-action-hover)]"
                 disabled={isPending}
                 type="submit"
               >

@@ -13,7 +13,7 @@ export function PaymentsTable({ payments, onDeleted }: {
 }) {
   return (
     <>
-      <div className="divide-y divide-[#eef2f6] lg:hidden">
+      <div className="divide-y divide-[#eef2f6] xl:hidden">
         {payments.length > 0 ? <SwipeHint>Swipe a row left, or tap ⋯, to delete.</SwipeHint> : null}
         {payments.map((payment) => (
           <SwipeRow actions={<DeletePaymentButton onDeleted={onDeleted} paymentId={payment.id} />} key={payment.id} label={`Actions for payment from ${payment.borrowerName}`}>
@@ -37,7 +37,7 @@ export function PaymentsTable({ payments, onDeleted }: {
         {payments.length === 0 ? <p className="p-5 text-sm text-[#657386]">No payments found.</p> : null}
       </div>
       <div className="overflow-x-auto">
-        <table className="hidden w-full min-w-[720px] border-collapse text-left text-sm lg:table">
+        <table className="hidden w-full min-w-[720px] border-collapse text-left text-sm xl:table">
           <thead className="record-list-head">
             <tr>
               <th className="px-5 py-3">Borrower</th>
@@ -50,18 +50,18 @@ export function PaymentsTable({ payments, onDeleted }: {
           <tbody>
             {payments.map((payment) => (
               <tr className="record-list-row" key={payment.id}>
-                <td className="px-5 py-4">
-                  <div className="flex min-w-0 items-center gap-3">
+                <td className="w-full max-w-0 px-5 py-4">
+                  <div className="flex min-w-40 items-center gap-3">
                     <RecordAvatar name={payment.borrowerName} />
                     <div className="min-w-0">
-                      <p className="truncate font-semibold">{payment.borrowerName}</p>
-                      <p className="truncate text-xs text-[var(--mp-muted)]">Collected by {payment.collectorName}</p>
+                      <p className="break-words font-semibold">{payment.borrowerName}</p>
+                      <p className="break-words text-xs text-[var(--mp-muted)]">Collected by {payment.collectorName}</p>
                     </div>
                   </div>
                 </td>
                 <td className="whitespace-nowrap px-5 py-4 text-right font-semibold tabular-nums">{payment.amount}</td>
                 <td className="px-5 py-4"><span className="record-method">{payment.method}</span></td>
-                <td className="px-5 py-4 text-[var(--mp-muted)]"><LocalTimestamp value={payment.recordedAt} /></td>
+                <td className="whitespace-nowrap px-5 py-4 text-[var(--mp-muted)]"><LocalTimestamp value={payment.recordedAt} /></td>
                 <td className="px-5 py-4">
                   <div className="flex justify-end"><DeletePaymentButton onDeleted={onDeleted} paymentId={payment.id} /></div>
                 </td>

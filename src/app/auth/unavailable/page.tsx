@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { CircleAlert, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { PublicAuthShell } from "@/features/auth/components/public-auth-shell";
+
+export const metadata: Metadata = { title: "Service unavailable | MortgagePro" };
 
 export const dynamic = "force-dynamic";
 

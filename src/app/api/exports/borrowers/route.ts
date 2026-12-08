@@ -6,6 +6,9 @@ type CsvRow = Record<string, CsvValue>;
 
 export const dynamic = "force-dynamic";
 
+// The same ceiling the export query uses.
+const EXPORT_LIMIT = 5000;
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const startDate = normalizeDateParam(url.searchParams.get("start"));
@@ -34,11 +37,23 @@ export async function GET(request: Request) {
     address: borrower.addressInfo,
     status: borrower.status,
   }));
+  if (borrowers.length >= EXPORT_LIMIT) {
+    rows.push({
+      borrower_id: "INCOMPLETE",
+      created_at: "",
+      name: `Only the newest ${EXPORT_LIMIT} borrowers are included. Choose a shorter date range.`,
+      business_name: "",
+      contact: "",
+      address: "",
+      status: "",
+    });
+  }
   const filename = `mortgagepro_borrowers_${startDate}_to_${endDate}.csv`;
 
   return new Response(toCsv(rows), {
     headers: {
       "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "private, no-store",
       "Content-Type": "text/csv; charset=utf-8",
     },
   });

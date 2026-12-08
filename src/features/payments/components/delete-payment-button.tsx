@@ -68,7 +68,7 @@ export function DeletePaymentButton({
     <div className="flex flex-col items-end gap-1">
     {secondsLeft > 0 && !isDeleting ? (
       <div className="flex items-center gap-2 rounded-md border border-[#fcd34d] bg-[#fffbeb] px-2 py-1 text-xs text-[#92400e]" role="status">
-        <span>Deleting in {secondsLeft}s</span>
+        <span>Deleting in {secondsLeft}s. Keep this open.</span>
         <button className="min-h-9 rounded px-2 font-semibold underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#92400e]" onClick={undoDelete} type="button">Undo</button>
       </div>
     ) : (

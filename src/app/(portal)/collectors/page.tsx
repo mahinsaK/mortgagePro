@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { cache } from "react";
 import { PageSection } from "@/components/ui/page-section";
 import { CardSkeletons, ListSkeleton } from "@/components/ui/section-skeletons";
 import { getCollectorsPageData } from "@/server/services/lending-service";
 import { AddCollectorForm } from "@/features/collectors/components/add-collector-form";
 import { CollectorsInfiniteList } from "@/features/collectors/components/collectors-infinite-list";
+
+export const metadata: Metadata = { title: "Collectors | MortgagePro" };
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +18,7 @@ export default function CollectorsPage() {
   return (
     <div>
       <div className="mb-4 sm:mb-8">
-        <p className="hidden text-sm font-medium text-[#657386] sm:block">Collectors</p>
-        <h1 className="text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">Collector profiles</h1>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Collector profiles</h1>
       </div>
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:mb-6 lg:grid-cols-4">
@@ -33,7 +35,7 @@ export default function CollectorsPage() {
 
       <PageSection
         errorTitle="Collectors could not load"
-        fallback={<ListSkeleton label="Loading collectors…" title="Collectors list" />}
+        fallback={<ListSkeleton label="Loading collectors…" />}
       >
         <CollectorsSection />
       </PageSection>
@@ -58,9 +60,7 @@ async function CollectorsSection() {
 
   return (
     <section className="portal-card @container overflow-hidden">
-      <div className="border-b border-[#dfe5ec] px-5 py-4">
-        <h2 className="text-lg font-semibold">Collectors list</h2>
-      </div>
+      <h2 className="sr-only">Collectors list</h2>
       <CollectorsInfiniteList initialPage={{ items: collectors, pageInfo }} />
     </section>
   );

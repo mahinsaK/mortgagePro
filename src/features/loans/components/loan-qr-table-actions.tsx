@@ -1,7 +1,7 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { Download, Eye, LoaderCircle, X } from "lucide-react";
+import { Download, LoaderCircle, QrCode, X } from "lucide-react";
 import { useState } from "react";
 import {
   downloadLoanQrBlob,
@@ -72,27 +72,9 @@ export function LoanQrTableActions({ loanId }: { loanId: string }) {
             title="Preview QR"
             type="button"
           >
-            <Eye aria-hidden="true" size={15} />
+            <QrCode aria-hidden="true" size={16} />
           </button>
         </Dialog.Trigger>
-        <button
-          aria-label="Download QR"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[#cfd8e3] text-[#1d4ed8] transition hover:bg-[#eef4ff] disabled:cursor-not-allowed disabled:opacity-60 md:size-9"
-          disabled={isBusy}
-          onClick={(event) => {
-            event.stopPropagation();
-            void downloadQrCode();
-          }}
-          onFocus={() => void prepareQrCode()}
-          title={status === "error" ? "Retry QR download" : "Download QR"}
-          type="button"
-        >
-          {isBusy ? (
-            <LoaderCircle aria-hidden="true" className="animate-spin" size={15} />
-          ) : (
-            <Download aria-hidden="true" size={15} />
-          )}
-        </button>
       </div>
 
       <Dialog.Portal>
@@ -149,6 +131,19 @@ export function LoanQrTableActions({ loanId }: { loanId: string }) {
               />
             )}
           </div>
+          <button
+            className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-md border border-[#cfd8e3] text-sm font-semibold text-[#1d4ed8] transition hover:bg-[#eef4ff] disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={isBusy}
+            onClick={() => void downloadQrCode()}
+            type="button"
+          >
+            {status === "downloading" ? (
+              <LoaderCircle aria-hidden="true" className="animate-spin" size={16} />
+            ) : (
+              <Download aria-hidden="true" size={16} />
+            )}
+            Download QR
+          </button>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

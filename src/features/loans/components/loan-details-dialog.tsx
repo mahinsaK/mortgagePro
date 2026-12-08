@@ -3,7 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Modal } from "@/components/ui/modal";
 import { EllipsisVertical } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   deleteLoanAction,
   updateLoanAction,
@@ -11,9 +11,9 @@ import {
 import type { LoanRow } from "@/server/services/lending-service";
 import { LoanPaymentsPanel } from "@/features/loans/components/loan-payments-panel";
 import { LoanQrPanel } from "@/features/loans/components/loan-qr-panel";
-import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 import { Select } from "@/components/ui/select";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export function LoanDetailsDialog({
   loan,
@@ -24,9 +24,19 @@ export function LoanDetailsDialog({
 }) {
   const [isActionsOpen, setIsActionsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const actionsButtonRef = useRef<HTMLButtonElement>(null);
 
   return (
-        <Modal className="max-w-2xl" onClose={onClose}>
+    <Modal
+      className="max-w-2xl"
+      onClose={onClose}
+      onEscapeKeyDown={(event) => {
+        if (!isActionsOpen) return;
+        event.preventDefault();
+        setIsActionsOpen(false);
+        actionsButtonRef.current?.focus();
+      }}
+    >
       <div className="sticky top-0 z-20 flex items-start justify-between border-b border-[#dfe5ec] bg-white px-4 py-3 sm:px-6 sm:py-5">
         <div className="min-w-0">
           <p className="text-sm font-medium text-[#657386]">Loan details</p>
@@ -41,6 +51,7 @@ export function LoanDetailsDialog({
               aria-label="Loan actions"
               className="flex size-10 items-center justify-center rounded-md border border-[#cfd8e3] text-[#2d3745] transition hover:bg-[#f8fafc]"
               onClick={() => setIsActionsOpen((isOpen) => !isOpen)}
+              ref={actionsButtonRef}
               type="button"
             >
               <EllipsisVertical aria-hidden="true" size={18} />
@@ -58,7 +69,10 @@ export function LoanDetailsDialog({
                   Update loan
                 </button>
                 <form
-                  action={deleteLoanAction}
+                  action={async (formData) => {
+                    await deleteLoanAction(formData);
+                    onClose();
+                  }}
                 >
                   <input name="loan_id" type="hidden" value={loan.id} />
                   <ConfirmSubmitButton
@@ -86,8 +100,7 @@ export function LoanDetailsDialog({
 
       <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:gap-4">
-          <Detail desktopOnly label="Borrower" value={loan.borrowerName} />
-          <Detail label="Status" value={loan.status} />
+          <Detail label="Status" value={<StatusBadge status={loan.status} />} />
           <Detail label="Amount" value={loan.amount} />
           <Detail label="Total paid" value={loan.totalPaid} />
           <Detail label="Remaining" value={loan.remainingAmount} />
@@ -102,7 +115,10 @@ export function LoanDetailsDialog({
 
         {isEditing ? (
           <form
-            action={updateLoanAction}
+            action={async (formData) => {
+              await updateLoanAction(formData);
+              onClose();
+            }}
             className="mt-6 grid gap-4 border-t border-[#eef2f6] pt-5 sm:grid-cols-2"
           >
             <input name="loan_id" type="hidden" value={loan.id} />
@@ -159,12 +175,16 @@ export function LoanDetailsDialog({
               type="date"
             />
             <div className="flex items-end sm:col-span-2">
-              <PendingSubmitButton
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-wait disabled:opacity-70"
+              <ConfirmSubmitButton
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-4 text-sm font-semibold text-white transition hover:bg-[var(--mp-action-hover)] disabled:cursor-wait disabled:opacity-70"
+                confirmLabel="Save changes"
+                confirmMessage="The remaining balance is recalculated from the amount you entered. Check the amount and status before saving."
+                confirmTitle={`Update ${loan.borrowerName}'s loan?`}
+                confirmTone="primary"
                 pendingLabel="Updating loan…"
               >
                 Update loan
-              </PendingSubmitButton>
+              </ConfirmSubmitButton>
             </div>
           </form>
         ) : null}
@@ -206,7 +226,7 @@ function Field({
   );
 }
 
-function Detail({ desktopOnly, label, value }: { desktopOnly?: boolean; label: string; value: string }) {
+function Detail({ desktopOnly, label, value }: { desktopOnly?: boolean; label: string; value: React.ReactNode }) {
   return (
     <div className={desktopOnly ? "hidden sm:block" : "min-w-0"}>
       <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-[#657386]">

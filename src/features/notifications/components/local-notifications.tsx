@@ -337,9 +337,11 @@ function NotificationHeader({
     <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--mp-border)] py-2 pl-4 pr-2">
       <div className="flex min-w-0 items-center gap-2">
         <h2 className="text-base font-semibold">Notifications</h2>
-        <span className="rounded-full bg-[var(--mp-info-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--mp-info-text)]">
-          {unreadCount} unread
-        </span>
+        {unreadCount > 0 ? (
+          <span className="rounded-full bg-[var(--mp-info-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--mp-info-text)]">
+            {unreadCount} unread
+          </span>
+        ) : null}
       </div>
       <div className="flex shrink-0">
         <button

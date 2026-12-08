@@ -48,9 +48,10 @@ are not stored in collector records.
 ### Transaction integrity
 
 Payment creation and the corresponding loan-balance update are staged and
-committed in one Appwrite transaction. The payment service rechecks ownership,
-loan status, and the latest remaining balance inside the transaction, rejects
-overpayments, and retries bounded transaction conflicts.
+committed in one Appwrite transaction. The payment service rechecks ownership
+and the latest remaining balance inside the transaction, rejects overpayments,
+and retries bounded transaction conflicts. It does not yet refuse a payment
+because of the loan's status, such as cancelled.
 
 ### Idempotency
 

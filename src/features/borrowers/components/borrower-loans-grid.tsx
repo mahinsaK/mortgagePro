@@ -1,19 +1,21 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import type { LoanRow } from "@/server/services/lending-service";
 import { LoanDetailsDialog } from "@/features/loans/components/loan-details-dialog";
 import { LoanQrTableActions } from "@/features/loans/components/loan-qr-table-actions";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export function BorrowerLoansGrid({ loans }: { loans: LoanRow[] }) {
   const [selectedLoan, setSelectedLoan] = useState<LoanRow | null>(null);
 
   return (
     <>
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-2 sm:gap-4 xl:grid-cols-2">
         {loans.map((loan) => (
           <article
-            className="portal-card portal-card--interactive group relative cursor-pointer p-4 md:p-5"
+            className="portal-card portal-card--interactive group relative cursor-pointer p-3 sm:p-4 md:p-5"
             key={loan.id}
           >
             <button
@@ -22,7 +24,25 @@ export function BorrowerLoansGrid({ loans }: { loans: LoanRow[] }) {
               onClick={() => setSelectedLoan(loan)}
               type="button"
             />
-            <div className="flex flex-col gap-4 sm:flex-row sm:gap-5">
+            {/* Phones show a short summary; the popup has the rest, including the QR code. */}
+            <div className="pointer-events-none sm:hidden">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-base font-semibold tabular-nums">{loan.amount}</h3>
+                <StatusBadge status={loan.status} />
+              </div>
+              <dl className="mt-2 grid grid-cols-2 gap-3">
+                <Detail label="Remaining" value={loan.remainingAmount} />
+                <Detail label="Daily payment" value={loan.dailyPayment} />
+              </dl>
+              <p className="mt-2 flex items-center justify-between gap-2 text-xs text-[#657386]">
+                <span>
+                  {loan.startDate} – {loan.endDate}
+                </span>
+                <ChevronRight aria-hidden="true" className="shrink-0" size={16} />
+              </p>
+              {loan.pastEndDate ? <span className="status-warning-text block text-xs font-semibold">Past end date</span> : null}
+            </div>
+            <div className="hidden gap-5 sm:flex">
               <div className="shrink-0">
                 <LoanQrTableActions loanId={loan.id} />
               </div>
@@ -34,9 +54,7 @@ export function BorrowerLoansGrid({ loans }: { loans: LoanRow[] }) {
                     </p>
                     <h3 className="mt-1 text-xl font-semibold">{loan.amount}</h3>
                   </div>
-                  <span className="rounded-full bg-[#e0ecff] px-3 py-1 text-xs font-semibold text-[#1d4ed8]">
-                    {loan.status}
-                  </span>
+                  <StatusBadge status={loan.status} />
                 </div>
 
                 <dl className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -47,6 +65,7 @@ export function BorrowerLoansGrid({ loans }: { loans: LoanRow[] }) {
                   <Detail label="Start date" value={loan.startDate} />
                   <Detail label="End date" value={loan.endDate} />
                 </dl>
+                {loan.pastEndDate ? <span className="status-warning-text block text-xs font-semibold">Past end date</span> : null}
               </div>
             </div>
           </article>

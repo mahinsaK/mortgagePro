@@ -47,6 +47,7 @@ vi.mock("@/server/services/search-text-service", () => ({
 import {
   getDashboardOverdueLoans,
   getLenderDashboardData,
+  getLenderDashboardStatsData,
 } from "../dashboard-service";
 
 describe("dashboard-service", () => {
@@ -148,6 +149,21 @@ describe("dashboard-service", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("loads totals without waiting for the dashboard loan list", async () => {
+    const stats = await getLenderDashboardStatsData();
+
+    expect(stats).toMatchObject([
+      { label: "Total borrowers", value: "1" },
+      { label: "Active loans", value: "1" },
+      { label: "Today's collection", value: "$75.00" },
+      { label: "Overdue loans", value: "3" },
+    ]);
+    expect(mocks.listDocuments).toHaveBeenCalledTimes(4);
+    expect(mocks.listDocuments.mock.calls.every(([params]) =>
+      !(params.queries as string[]).join(" ").includes('"method":"orderDesc"'),
+    )).toBe(true);
   });
 
   it("falls back to borrower name, address, and contact search when loan search has no matches", async () => {

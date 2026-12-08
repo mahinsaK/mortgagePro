@@ -2,6 +2,7 @@ import "server-only";
 import { Query } from "@/server/appwrite/server-client";
 import { formatMoney } from "@/server/lib/currency";
 import { addDaysToDateOnly, isValidDateOnly } from "@/features/notifications/domain/dto";
+import { isPastEndDate } from "@/shared/loan-dates";
 import { getPrimaryLender } from "@/server/services/lender-service";
 import { listTenantDocuments, type TenantDocument } from "@/server/services/tenant-data-service";
 import { emptyPageInfo, formatDate, formatDateInput, listForLender, MAX_LOOKUP_LIMIT, newestFirst, normalizePagination, paginatedDocuments, toPageInfo, uniqueStrings } from "@/server/services/lending-query-helpers";
@@ -147,6 +148,12 @@ export function mapLoanDocument(
     amount: formatMoney(loanAmount, currency),
     amountValue: String(loan.amount ?? 0),
     totalPaid: formatMoney(totalPaid, currency),
+    paidPercent: loanAmount > 0 && totalPaid > 0 ? Math.min(100, Math.round((totalPaid / loanAmount) * 100)) : 0,
+    pastEndDate: isPastEndDate({
+      endDate: String(loan.end_date ?? ""),
+      remainingAmount,
+      status: String(loan.status ?? "active"),
+    }),
     remainingAmount: formatMoney(remainingAmount, currency),
     interestRate: `${Number(loan.interest_rate ?? 0).toFixed(2)}%`,
     interestRateValue: String(loan.interest_rate ?? 0),

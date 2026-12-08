@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   Bell,
   CheckCheck,
+  ChevronRight,
   CircleAlert,
   Info,
   RefreshCw,
@@ -24,21 +25,27 @@ import {
   type NotificationReadState,
 } from "@/features/notifications/lib/local-notification-state";
 
+const PREVIEW_COUNT = 4;
+
 export function NotificationPopover() {
   const notifications = useLocalNotifications(false);
+  const [open, setOpen] = useState(false);
+  const hidden = notifications.items.length - PREVIEW_COUNT;
 
   return (
     <Popover.Root
-      onOpenChange={(open) => {
-        if (open) {
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) {
           void notifications.load();
         }
       }}
+      open={open}
     >
       <Popover.Trigger asChild>
         <button
           aria-label="Notifications"
-          className="relative flex size-11 items-center justify-center rounded-md border border-[#cfd8e3] bg-white text-[#2d3745] transition hover:border-[#94a3b8] hover:bg-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#dbeafe] md:size-10"
+          className="relative flex size-11 items-center justify-center rounded-full border border-[var(--mp-border)] bg-[var(--mp-surface)] text-[var(--foreground)] transition hover:bg-[var(--mp-surface-muted)] data-[state=open]:border-[var(--mp-primary)] lg:size-10"
           title="Notifications"
           type="button"
         >
@@ -51,9 +58,12 @@ export function NotificationPopover() {
         </button>
       </Popover.Trigger>
       <Popover.Portal>
+        {/* Header and footer stay put; only the list scrolls on short screens. */}
         <Popover.Content
           align="end"
-          className="z-50 w-[min(23rem,calc(100vw-2rem))] rounded-lg border border-[#dfe5ec] bg-white p-4 text-[#15191f] shadow-xl"
+          aria-label="Notifications"
+          className="z-50 flex max-h-[min(34rem,var(--radix-popover-content-available-height))] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-[var(--mp-border)] bg-[var(--mp-surface)] text-[var(--foreground)] shadow-2xl"
+          collisionPadding={12}
           sideOffset={10}
         >
           <NotificationHeader
@@ -62,31 +72,37 @@ export function NotificationPopover() {
             onRefresh={() => void notifications.load(true)}
             unreadCount={notifications.unreadCount}
           />
-          <NotificationStatus
-            error={notifications.error}
-            hasCachedData={notifications.hasCachedData}
-            hasLoaded={notifications.hasLoaded}
-            isLoading={notifications.isLoading}
-            isStale={notifications.isStale}
-          />
-          <NotificationList
-            items={notifications.items.slice(0, 4)}
-            onRead={notifications.markRead}
-            readState={notifications.readState}
-          />
-          {notifications.hasLoaded &&
-          !notifications.isLoading &&
-          !notifications.error &&
-          notifications.items.length === 0 ? (
-            <EmptyNotifications />
-          ) : null}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <NotificationStatus
+              className="mx-4 my-3"
+              error={notifications.error}
+              hasCachedData={notifications.hasCachedData}
+              hasLoaded={notifications.hasLoaded}
+              isLoading={notifications.isLoading}
+              isStale={notifications.isStale}
+            />
+            <NotificationList
+              items={notifications.items.slice(0, PREVIEW_COUNT)}
+              onRead={(id) => {
+                notifications.markRead(id);
+                setOpen(false);
+              }}
+              readState={notifications.readState}
+            />
+            {notifications.hasLoaded &&
+            !notifications.isLoading &&
+            !notifications.error &&
+            notifications.items.length === 0 ? (
+              <EmptyNotifications />
+            ) : null}
+          </div>
           <Link
-            className="mt-4 flex h-10 items-center justify-center rounded-md border border-[#cfd8e3] text-sm font-semibold text-[#2d3745] transition hover:bg-[#f8fafc]"
+            className="flex min-h-12 shrink-0 items-center justify-center border-t border-[var(--mp-border)] text-sm font-semibold text-[var(--mp-primary)] transition hover:bg-[var(--mp-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--mp-primary)]"
             href="/notifications"
+            onClick={() => setOpen(false)}
           >
-            View all
+            {hidden > 0 ? `View all (${hidden} more)` : "View all"}
           </Link>
-          <Popover.Arrow className="fill-white" />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -98,7 +114,7 @@ export function NotificationsPageContent() {
 
   return (
     <section className="portal-card overflow-hidden">
-      <div className="flex flex-col gap-3 border-b border-[#dfe5ec] p-4 sm:flex-row sm:items-center sm:justify-between md:p-5">
+      <div className="flex flex-col gap-3 border-b border-[var(--mp-border)] p-4 sm:flex-row sm:items-center sm:justify-between md:p-5">
         <div>
           <h2 className="text-lg font-semibold">Action centre</h2>
           <p className="mt-1 text-sm text-[#657386]">
@@ -107,7 +123,7 @@ export function NotificationsPageContent() {
         </div>
         <div className="flex flex-wrap gap-2">
           <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#cfd8e3] px-3 text-sm font-semibold text-[#2d3745] transition hover:bg-[#f8fafc] disabled:cursor-not-allowed disabled:text-[#9aa6b2]"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[var(--mp-border)] px-3 text-sm font-semibold text-[var(--foreground)] transition hover:bg-[var(--mp-surface-muted)] disabled:cursor-not-allowed disabled:opacity-50"
             disabled={notifications.unreadCount === 0}
             onClick={notifications.markAllRead}
             type="button"
@@ -116,7 +132,7 @@ export function NotificationsPageContent() {
             Mark all read
           </button>
           <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#15191f] px-3 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-not-allowed disabled:bg-[#9aa6b2]"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#2563eb] px-3 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50"
             disabled={notifications.isLoading}
             onClick={() => void notifications.load(true)}
             type="button"
@@ -131,8 +147,9 @@ export function NotificationsPageContent() {
         </div>
       </div>
 
-      <div className="p-4 md:p-5">
+      <div>
         <NotificationStatus
+          className="m-4"
           error={notifications.error}
           hasCachedData={notifications.hasCachedData}
           hasLoaded={notifications.hasLoaded}
@@ -302,6 +319,9 @@ function useLocalNotifications(autoLoad: boolean) {
   };
 }
 
+const iconButtonClass =
+  "flex size-10 items-center justify-center rounded-full text-[var(--mp-muted)] transition hover:bg-[var(--mp-surface-muted)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--mp-primary)] disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent";
+
 function NotificationHeader({
   isLoading,
   onMarkAllRead,
@@ -314,17 +334,19 @@ function NotificationHeader({
   unreadCount: number;
 }) {
   return (
-    <div className="mb-4 flex items-center justify-between gap-3">
-      <div>
+    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--mp-border)] py-2 pl-4 pr-2">
+      <div className="flex min-w-0 items-center gap-2">
         <h2 className="text-base font-semibold">Notifications</h2>
-        <p className="mt-0.5 text-xs text-[#657386]">
-          {unreadCount} unread
-        </p>
+        {unreadCount > 0 ? (
+          <span className="rounded-full bg-[var(--mp-info-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--mp-info-text)]">
+            {unreadCount} unread
+          </span>
+        ) : null}
       </div>
-      <div className="flex gap-1">
+      <div className="flex shrink-0">
         <button
           aria-label="Mark all notifications as read"
-          className="flex size-9 items-center justify-center rounded-md text-[#657386] transition hover:bg-[#f8fafc] disabled:text-[#cbd5e1]"
+          className={iconButtonClass}
           disabled={unreadCount === 0}
           onClick={onMarkAllRead}
           title="Mark all read"
@@ -334,7 +356,7 @@ function NotificationHeader({
         </button>
         <button
           aria-label="Refresh notifications"
-          className="flex size-9 items-center justify-center rounded-md text-[#657386] transition hover:bg-[#f8fafc] disabled:text-[#cbd5e1]"
+          className={iconButtonClass}
           disabled={isLoading}
           onClick={onRefresh}
           title="Refresh"
@@ -352,12 +374,14 @@ function NotificationHeader({
 }
 
 function NotificationStatus({
+  className,
   error,
   hasCachedData,
   hasLoaded,
   isLoading,
   isStale,
 }: {
+  className: string;
   error: string;
   hasCachedData: boolean;
   hasLoaded: boolean;
@@ -368,26 +392,22 @@ function NotificationStatus({
     return (
       <p
         aria-live="polite"
-        className="mb-3 flex items-center gap-2 text-sm text-[#657386]"
+        className={`${className} flex items-center gap-2 py-2 text-sm text-[var(--mp-muted)]`}
         role="status"
       >
-        <RefreshCw
-          aria-hidden="true"
-          className="animate-spin text-[#2563eb]"
-          size={16}
-        />
+        <RefreshCw aria-hidden="true" className="animate-spin text-[var(--mp-primary)]" size={16} />
         Checking your records…
       </p>
     );
   }
 
+  const warning = "bg-[var(--mp-warning-bg)] text-[var(--mp-warning-text)]";
+
   if (error) {
     return (
       <p
-        className={`mb-3 rounded-md border px-3 py-2 text-sm ${
-          hasCachedData
-            ? "border-[#fed7aa] bg-[#fff7ed] text-[#9a3412]"
-            : "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]"
+        className={`${className} rounded-xl px-3 py-2 text-sm ${
+          hasCachedData ? warning : "bg-[var(--mp-signout-hover)] text-[var(--mp-signout-text)]"
         }`}
         role="alert"
       >
@@ -398,7 +418,7 @@ function NotificationStatus({
 
   if (isStale) {
     return (
-      <p className="mb-3 rounded-md bg-[#fff7ed] px-3 py-2 text-sm text-[#9a3412]">
+      <p className={`${className} rounded-xl px-3 py-2 text-sm ${warning}`}>
         Showing cached advice while refreshing.
       </p>
     );
@@ -417,45 +437,45 @@ function NotificationList({
   readState: NotificationReadState;
 }) {
   return (
-    <div className="space-y-3">
+    <ul className="divide-y divide-[var(--mp-border)]">
       {items.map((notification) => {
         const isRead = Boolean(readState[notification.id]);
 
         return (
-          <Link
-            className={`group flex gap-3 rounded-md border p-3 transition hover:border-[#bfdbfe] hover:bg-[#f8fafc] ${
-              isRead
-                ? "border-[#eef2f6] bg-white"
-                : "border-[#dbeafe] bg-[#f8fbff]"
-            }`}
-            href={notification.href}
-            key={notification.id}
-            onClick={() => onRead(notification.id)}
-          >
-            <SeverityIcon severity={notification.severity} />
-            <span className="min-w-0 flex-1">
-              <span className="flex items-start justify-between gap-2">
-                <span className="text-sm font-semibold text-[#15191f]">
-                  {notification.title}
+          <li key={notification.id}>
+            <Link
+              className={`group flex items-start gap-3 px-4 py-3 transition hover:bg-[var(--mp-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--mp-primary)] ${
+                isRead ? "" : "bg-[color-mix(in_srgb,var(--mp-primary)_8%,transparent)]"
+              }`}
+              href={notification.href}
+              onClick={() => onRead(notification.id)}
+            >
+              <SeverityIcon severity={notification.severity} />
+              <span className="min-w-0 flex-1">
+                <span className="flex items-start gap-2">
+                  <span className={`text-sm leading-5 ${isRead ? "font-medium" : "font-semibold"}`}>
+                    {notification.title}
+                  </span>
+                  {!isRead ? (
+                    <span className="mt-1.5 size-2 shrink-0 rounded-full bg-[var(--mp-primary)]">
+                      <span className="sr-only">Unread</span>
+                    </span>
+                  ) : null}
                 </span>
-                {!isRead ? (
-                  <span
-                    aria-label="Unread"
-                    className="mt-1.5 size-2 shrink-0 rounded-full bg-[#2563eb]"
-                  />
-                ) : null}
+                <span className="mt-0.5 block text-xs leading-5 text-[var(--mp-muted)]">
+                  {notification.body}
+                </span>
               </span>
-              <span className="mt-1 block text-xs leading-5 text-[#657386]">
-                {notification.body}
-              </span>
-              <span className="mt-2 block text-xs font-semibold text-[#1d4ed8]">
-                View affected records
-              </span>
-            </span>
-          </Link>
+              <ChevronRight
+                aria-hidden="true"
+                className="mt-2.5 shrink-0 text-[var(--mp-muted)] transition group-hover:translate-x-0.5 motion-reduce:transition-none"
+                size={16}
+              />
+            </Link>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }
 
@@ -464,34 +484,29 @@ function SeverityIcon({
 }: {
   severity: LocalNotificationItem["severity"];
 }) {
-  const className =
+  const [Icon, label, tone] =
     severity === "urgent"
-      ? "bg-[#fef2f2] text-[#dc2626]"
+      ? [CircleAlert, "Urgent", "bg-[var(--mp-signout-hover)] text-[var(--mp-signout-text)]"]
       : severity === "warning"
-        ? "bg-[#fff7ed] text-[#c2410c]"
-        : "bg-[#eff6ff] text-[#2563eb]";
+        ? [AlertTriangle, "Warning", "bg-[var(--mp-warning-bg)] text-[var(--mp-warning-text)]"]
+        : [Info, "Information", "bg-[var(--mp-info-bg)] text-[var(--mp-info-text)]"];
 
   return (
-    <span
-      className={`flex size-9 shrink-0 items-center justify-center rounded-md ${className}`}
-    >
-      {severity === "urgent" ? (
-        <CircleAlert aria-hidden="true" size={18} />
-      ) : severity === "warning" ? (
-        <AlertTriangle aria-hidden="true" size={18} />
-      ) : (
-        <Info aria-hidden="true" size={18} />
-      )}
+    <span className={`flex size-10 shrink-0 items-center justify-center rounded-full ${tone}`}>
+      <Icon aria-hidden="true" size={18} />
+      <span className="sr-only">{label}: </span>
     </span>
   );
 }
 
 function EmptyNotifications() {
   return (
-    <div className="rounded-md border border-[#dfe5ec] bg-[#f8fafc] p-5 text-center">
-      <CheckCheck aria-hidden="true" className="mx-auto text-[#16a34a]" size={24} />
-      <p className="mt-2 text-sm font-semibold text-[#15191f]">Nothing needs attention</p>
-      <p className="mt-1 text-xs leading-5 text-[#657386]">
+    <div className="px-5 py-8 text-center">
+      <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-[var(--mp-success-bg)] text-[var(--mp-success-text)]">
+        <CheckCheck aria-hidden="true" size={22} />
+      </span>
+      <p className="mt-3 text-sm font-semibold">Nothing needs attention</p>
+      <p className="mt-1 text-xs leading-5 text-[var(--mp-muted)]">
         Your current records did not generate any local advice.
       </p>
     </div>

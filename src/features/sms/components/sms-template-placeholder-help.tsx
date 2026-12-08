@@ -5,7 +5,7 @@ export function SmsTemplatePlaceholderHelp({
 }) {
   return (
     <details className={`text-xs leading-5 text-[#657386] ${className}`}>
-      <summary className="cursor-pointer font-semibold text-[#526174]">
+      <summary className="cursor-pointer py-1 font-semibold text-[#526174]">
         Template placeholders
       </summary>
       <p className="mt-1">

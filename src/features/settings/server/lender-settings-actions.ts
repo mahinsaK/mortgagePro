@@ -4,9 +4,15 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { appwriteServerConfig } from "@/server/appwrite/config";
 import { databases, users } from "@/server/appwrite/server-client";
-import { normalizeCurrency } from "@/server/lib/currency";
+import { currencyOptions, normalizeCurrency } from "@/server/lib/currency";
 import { clearAuthSession } from "@/server/services/auth-session-service";
 import { getRequiredLender, readOptional, readPhone, readRequired } from "@/server/actions/lending-action-helpers";
+import { normalizeOptionalPhoneNumber } from "@/shared/phone-number";
+
+export type UpdateLenderProfileActionState = {
+  status: "idle" | "error" | "success";
+  message: string;
+};
 
 export type UpdateLenderPasswordActionState = {
   status: "idle" | "error" | "success";
@@ -34,6 +40,38 @@ export async function updateLenderProfileAction(formData: FormData) {
   revalidatePath("/dashboard/lender");
 }
 
+export async function updateLenderProfileFormAction(
+  _previousState: UpdateLenderProfileActionState,
+  formData: FormData,
+): Promise<UpdateLenderProfileActionState> {
+  await getRequiredLender();
+  const companyName = readOptional(formData, "company_name");
+  const address = readOptional(formData, "address");
+  const currency = readOptional(formData, "currency");
+
+  if (companyName.length < 2 || companyName.length > 100) {
+    return { status: "error", message: "Company name must be 2 to 100 characters." };
+  }
+  if (address.length > 200) {
+    return { status: "error", message: "Address must be 200 characters or fewer." };
+  }
+  if (!currencyOptions.some((option) => option.code === currency)) {
+    return { status: "error", message: "Choose a supported currency." };
+  }
+
+  try {
+    normalizeOptionalPhoneNumber(readOptional(formData, "phone"));
+  } catch (error) {
+    return {
+      status: "error",
+      message: error instanceof Error ? error.message : "Phone number is invalid.",
+    };
+  }
+
+  await updateLenderProfileAction(formData);
+  return { status: "success", message: "Profile saved." };
+}
+
 export async function updateLenderPasswordAction(
   formData: FormData,
 ): Promise<UpdateLenderPasswordActionState> {
@@ -41,10 +79,10 @@ export async function updateLenderPasswordAction(
   const password = readRequired(formData, "password");
   const confirmPassword = readRequired(formData, "confirm_password");
 
-  if (password.length < 8) {
+  if (password.length < 8 || password.length > 128) {
     return {
       status: "error",
-      message: "Password must be at least 8 characters.",
+      message: "Password must be 8 to 128 characters.",
     };
   }
 

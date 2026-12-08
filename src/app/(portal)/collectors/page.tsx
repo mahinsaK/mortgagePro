@@ -1,57 +1,75 @@
+import type { Metadata } from "next";
+import { cache } from "react";
+import { PageSection } from "@/components/ui/page-section";
+import { CardSkeletons, ListSkeleton } from "@/components/ui/section-skeletons";
 import { getCollectorsPageData } from "@/server/services/lending-service";
 import { AddCollectorForm } from "@/features/collectors/components/add-collector-form";
 import { CollectorsInfiniteList } from "@/features/collectors/components/collectors-infinite-list";
 
+export const metadata: Metadata = { title: "Collectors | MortgagePro" };
+
 export const dynamic = "force-dynamic";
 
-/** Renders collector totals and the first infinite-directory page. */
-export default async function CollectorsPage() {
-  const { collectors, pageInfo, summary } = await getCollectorsPageData({
-    page: 1,
-    pageSize: 20,
-  });
+// One request, shared by the totals and the list.
+const loadCollectors = cache(() => getCollectorsPageData({ page: 1, pageSize: 20 }));
 
+/** Renders the collector page shell; totals and directory load on their own. */
+export default function CollectorsPage() {
   return (
     <div>
-      <div className="mb-6 sm:mb-8">
-        <p className="text-sm font-medium text-[#657386]">Collectors</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">Collector profiles</h1>
+      <div className="mb-4 sm:mb-8">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Collector profiles</h1>
       </div>
 
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:mb-6">
-        <SummaryCard label="Total collectors" value={String(summary.total)} />
-        <SummaryCard label="Active collectors" value={String(summary.active)} />
-        <SummaryCard
-          label="Inactive collectors"
-          value={String(summary.inactive)}
-          wideOnMobile
-        />
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:mb-6 lg:grid-cols-4">
+        <PageSection
+          errorClassName="col-span-2 lg:col-span-3"
+          errorTitle="Collector totals could not load"
+          fallback={<CardSkeletons count={3} label="Loading collector totals…" />}
+        >
+          <CollectorTotals />
+        </PageSection>
+        {/* The fourth card. */}
+        <AddCollectorForm />
       </div>
 
-      <AddCollectorForm />
-
-      <section className="portal-card @container overflow-hidden">
-        <div className="border-b border-[#dfe5ec] px-5 py-4">
-          <h2 className="text-lg font-semibold">Collectors list</h2>
-        </div>
-        <CollectorsInfiniteList initialPage={{ items: collectors, pageInfo }} />
-      </section>
+      <PageSection
+        errorTitle="Collectors could not load"
+        fallback={<ListSkeleton label="Loading collectors…" />}
+      >
+        <CollectorsSection />
+      </PageSection>
     </div>
   );
 }
 
-/** Displays one collector summary metric. */
-function SummaryCard({
-  label,
-  value,
-  wideOnMobile = false,
-}: {
-  label: string;
-  value: string;
-  wideOnMobile?: boolean;
-}) {
+async function CollectorTotals() {
+  const { summary } = await loadCollectors();
+
   return (
-    <article className={`portal-card p-4 sm:col-span-1 lg:p-5 ${wideOnMobile ? "col-span-2" : ""}`}>
+    <>
+      <SummaryCard label="Total collectors" value={String(summary.total)} />
+      <SummaryCard label="Active collectors" value={String(summary.active)} />
+      <SummaryCard label="Inactive collectors" value={String(summary.inactive)} />
+    </>
+  );
+}
+
+async function CollectorsSection() {
+  const { collectors, pageInfo } = await loadCollectors();
+
+  return (
+    <section className="portal-card @container overflow-hidden">
+      <h2 className="sr-only">Collectors list</h2>
+      <CollectorsInfiniteList initialPage={{ items: collectors, pageInfo }} />
+    </section>
+  );
+}
+
+/** Displays one collector summary metric. */
+function SummaryCard({ label, value }: { label: string; value: string }) {
+  return (
+    <article className="portal-card p-4 lg:p-5">
       <p className="text-xs font-medium leading-tight text-[#657386] sm:text-sm">{label}</p>
       <p className="mt-2 text-xl font-semibold tracking-tight sm:mt-3 sm:text-2xl">{value}</p>
     </article>

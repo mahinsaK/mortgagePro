@@ -34,7 +34,6 @@ export function CollectorScanner({
   const [loan, setLoan] = useState<LoanPreview | null>(null);
   const [paymentAmount, setPaymentAmount] = useState("");
   const [paymentRequestId, setPaymentRequestId] = useState("");
-  const [showLoanDetails, setShowLoanDetails] = useState(false);
   const [lookupError, setLookupError] = useState("");
   const [isLookingUp, setIsLookingUp] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
@@ -66,7 +65,6 @@ export function CollectorScanner({
     setLoan(null);
     setPaymentAmount("");
     setPaymentRequestId("");
-    setShowLoanDetails(false);
     setIsScanning(true);
 
     const scanner = new QrScanner(
@@ -121,7 +119,6 @@ export function CollectorScanner({
     setIsLookingUp(true);
     setLookupError("");
     setLoan(null);
-    setShowLoanDetails(false);
 
     try {
       const response = await fetch(
@@ -190,7 +187,6 @@ export function CollectorScanner({
             setLoan(null);
             setPaymentAmount("");
             setPaymentRequestId("");
-            setShowLoanDetails(false);
           }
         }}
         open={loan !== null}
@@ -210,7 +206,7 @@ export function CollectorScanner({
                   <Dialog.Title className="text-xl font-semibold">
                     Record payment
                   </Dialog.Title>
-                  <Dialog.Description className="mt-1 text-sm text-[#657386]">
+                  <Dialog.Description className="sr-only">
                     Enter the amount collected for this loan.
                   </Dialog.Description>
                 </div>
@@ -236,6 +232,19 @@ export function CollectorScanner({
                   type="hidden"
                   value={paymentRequestId}
                 />
+                <p className="mb-3 text-sm text-[#657386]">
+                  Collecting from{" "}
+                  <span className="block break-words text-lg font-semibold text-[#15191f]">{loan.borrowerName}</span>
+                </p>
+                <dl className="mb-4 grid grid-cols-2 gap-3 rounded-lg bg-[#f8fafc] p-3">
+                  <Detail label="Remaining" value={formatMoney(loan.remainingAmount, currency)} />
+                  <Detail label="Daily payment" value={formatMoney(loan.dailyPayment, currency)} />
+                </dl>
+                {loan.remainingAmount <= 0 ? (
+                  <p className="mb-4 rounded-md border border-[#bbf7d0] bg-[#f0fdf4] px-3 py-2 text-sm font-medium text-[#166534]" role="status">
+                    This loan has no remaining balance, so there is nothing to collect.
+                  </p>
+                ) : null}
                 <label className="block text-sm font-medium text-[#2d3745]">
                   Payment amount
                   <input
@@ -278,28 +287,6 @@ export function CollectorScanner({
                   Collect payment
                 </PendingSubmitButton>
 
-                <button
-                  aria-expanded={showLoanDetails}
-                  className="mt-3 h-11 w-full rounded-md border border-[#cfd8e3] px-4 text-sm font-semibold text-[#2d3745] transition hover:bg-[#f8fafc]"
-                  onClick={() => setShowLoanDetails((isVisible) => !isVisible)}
-                  type="button"
-                >
-                  {showLoanDetails ? "Hide loan details" : "View loan details"}
-                </button>
-
-                {showLoanDetails ? (
-                  <dl className="mt-4 grid gap-4 rounded-lg bg-[#f8fafc] p-4 sm:grid-cols-3">
-                    <Detail label="Borrower" value={loan.borrowerName} />
-                    <Detail
-                      label="Daily payment"
-                      value={formatMoney(loan.dailyPayment, currency)}
-                    />
-                    <Detail
-                      label="Remaining"
-                      value={formatMoney(loan.remainingAmount, currency)}
-                    />
-                  </dl>
-                ) : null}
               </form>
             </Dialog.Content>
           </Dialog.Portal>

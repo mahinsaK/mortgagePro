@@ -1,7 +1,7 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { LoaderCircle, Plus, RefreshCw, X } from "lucide-react";
+import { LoaderCircle, RefreshCw, X } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import {
   createCollectorAction,
@@ -13,6 +13,8 @@ import {
   validateNewCollectorUsername,
 } from "@/features/collectors/domain/username";
 import { PhoneInput } from "@/components/forms/phone-input";
+import { AddCardButton } from "@/components/ui/add-card-button";
+import { Select } from "@/components/ui/select";
 
 type Availability = "idle" | "checking" | "available" | "taken" | "invalid";
 
@@ -160,7 +162,7 @@ export function AddCollectorForm() {
     !username;
 
   return (
-    <div className="mb-5 flex justify-end md:mb-6">
+    <div className="flex">
       <Dialog.Root
         onOpenChange={(open) => {
           setIsOpen(open);
@@ -171,23 +173,17 @@ export function AddCollectorForm() {
         open={isOpen}
       >
         <Dialog.Trigger asChild>
-          <button
-            className="flex h-10 items-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745]"
-            type="button"
-          >
-            <Plus aria-hidden="true" size={17} />
-            Add collector
-          </button>
+          <AddCardButton>Add collector</AddCardButton>
         </Dialog.Trigger>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45" />
-          <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[100dvh] overflow-y-auto rounded-t-2xl border border-[#dfe5ec] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-[#15191f] shadow-xl sm:left-1/2 sm:top-1/2 sm:bottom-auto sm:w-[min(620px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg">
-            <div className="mb-5 flex items-start justify-between gap-4">
+          <Dialog.Content className="form-sheet fixed inset-x-0 bottom-0 z-50 max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-t-2xl border border-[#dfe5ec] bg-white text-[#15191f] shadow-xl sm:left-1/2 sm:top-1/2 sm:bottom-auto sm:w-[min(620px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg">
+            <div className="form-sheet-header flex items-start justify-between gap-4">
               <div>
                 <Dialog.Title className="text-lg font-semibold">
                   Add collector
                 </Dialog.Title>
-                <Dialog.Description className="mt-1 text-sm text-[#657386]">
+                <Dialog.Description className="sr-only">
                   Create a collector profile for this lender.
                 </Dialog.Description>
               </div>
@@ -204,7 +200,7 @@ export function AddCollectorForm() {
 
             <form
               action={formAction}
-              className="grid gap-4 sm:grid-cols-2"
+              className="grid grid-cols-2 gap-3 sm:gap-4"
               onSubmit={async (event) => {
                 if (submitAfterCheckRef.current) {
                   submitAfterCheckRef.current = false;
@@ -226,38 +222,41 @@ export function AddCollectorForm() {
               {actionStateIsCurrent && !submittedUsernameError ? (
                 <p
                   aria-live="polite"
-                  className="rounded-md border border-[#fecaca] bg-[#fef2f2] px-3 py-2 text-sm font-medium text-[#b91c1c] sm:col-span-2"
+                  className="rounded-md border border-[#fecaca] bg-[#fef2f2] px-3 py-2 text-sm font-medium text-[#b91c1c] col-span-2"
                 >
                   {actionState.message}
                 </p>
               ) : null}
-              <label className="text-sm font-medium text-[#2d3745]">
+              <label className="col-span-2 text-sm font-medium text-[#2d3745] sm:col-span-1">
                 Name
                 <input
                   className="mt-2 h-10 w-full rounded-md border border-[#cfd8e3] px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"
                   name="name"
+                  maxLength={100}
+                  minLength={2}
                   onBlur={() => {
                     if (!username && name.trim()) {
                       void generateAvailableUsername();
                     }
                   }}
                   onChange={(event) => setName(event.target.value)}
-                  placeholder="Jordan Lee"
+                  placeholder="Kamal Fernando"
                   required
                   value={name}
                 />
               </label>
-              <label className="text-sm font-medium text-[#2d3745]">
+              <label className="col-span-2 text-sm font-medium text-[#2d3745] sm:col-span-1">
                 Phone
                 <PhoneInput
                   className="mt-2 h-10 w-full rounded-md border border-[#cfd8e3] px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"
                   name="phone"
-                  placeholder="+15550102"
+                  placeholder="0712345678"
                 />
+                <span className="mt-1 block text-xs font-normal text-[var(--mp-muted)]">Use 0712345678 or +94712345678.</span>
               </label>
-              <label className="text-sm font-medium text-[#2d3745] sm:col-span-2">
+              <label className="col-span-2 text-sm font-medium text-[#2d3745]">
                 Username
-                <div className="mt-2 grid gap-2 sm:flex">
+                <div className="mt-2 flex gap-2">
                   <input
                     aria-describedby="collector-username-help collector-username-status"
                     className="h-10 min-w-0 flex-1 rounded-md border border-[#cfd8e3] px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"
@@ -276,18 +275,18 @@ export function AddCollectorForm() {
                       setAvailabilityMessage("");
                     }}
                     pattern="[a-z][a-z0-9]{4,35}"
-                    placeholder="jordanlee4821"
+                    placeholder="kamalfernando"
                     required
                     value={username}
                   />
                   <button
-                    className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-[#cfd8e3] px-3 text-sm font-semibold text-[#2d3745] transition hover:bg-[#f8fafc] disabled:cursor-not-allowed disabled:text-[#9aa6b2]"
+                    className="inline-flex h-10 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md border border-[#cfd8e3] px-3 text-sm font-semibold text-[#2d3745] transition hover:bg-[#f8fafc] disabled:cursor-not-allowed disabled:text-[#9aa6b2]"
                     disabled={!name.trim() || isGenerating || isPending}
                     onClick={() => void generateAvailableUsername()}
                     type="button"
                   >
                     <RefreshCw aria-hidden="true" size={15} />
-                    {username ? "Generate another" : "Generate"}
+                    <span className="sr-only sm:not-sr-only">{username ? "Generate another" : "Generate"}</span>
                   </button>
                 </div>
                 <span
@@ -310,7 +309,16 @@ export function AddCollectorForm() {
                   {usernameMessage}
                 </span>
               </label>
-              <Field label="Area" name="area" placeholder="Austin North" />
+              <Field label="Area" name="area" placeholder="Colombo North" />
+              <Select
+                label="Status"
+                name="status"
+                options={[
+                  { value: "active", label: "Active" },
+                  { value: "inactive", label: "Inactive" },
+                ]}
+              />
+              <div className="col-span-2">
               <Field
                 label="Collector password"
                 minLength={8}
@@ -319,19 +327,10 @@ export function AddCollectorForm() {
                 required
                 type="password"
               />
-              <label className="text-sm font-medium text-[#2d3745]">
-                Status
-                <select
-                  className="mt-2 h-10 w-full rounded-md border border-[#cfd8e3] bg-white px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"
-                  name="status"
-                >
-                  <option value="active">Active</option>
-                  <option value="inactive">Inactive</option>
-                </select>
-              </label>
-              <div className="flex items-end sm:col-span-2">
+              </div>
+              <div className="form-sheet-footer col-span-2">
                 <button
-                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745]"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#2563eb] px-4 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:rounded-md"
                   disabled={submitDisabled}
                   type="submit"
                 >
@@ -389,6 +388,7 @@ function Field({
       <input
         className="mt-2 h-10 w-full rounded-md border border-[#cfd8e3] px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"
         minLength={minLength}
+        maxLength={type === "password" ? 128 : 100}
         name={name}
         placeholder={placeholder}
         required={required}

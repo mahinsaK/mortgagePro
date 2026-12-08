@@ -10,9 +10,13 @@ import type {
 } from "@/server/services/lending-service";
 import { DailyCollectionsDateFilter } from "@/features/payments/components/daily-collections-date-filter";
 import { DeletePaymentButton } from "@/features/payments/components/delete-payment-button";
+import { SwipeHint, SwipeRow } from "@/components/ui/swipe-row";
 import { InfiniteScrollStatus } from "@/components/ui/infinite-scroll-status";
 import { LocalTimestamp } from "@/components/ui/local-timestamp";
 import { infiniteQueryKeys } from "@/lib/infinite-query-keys";
+import { useServerPage } from "@/lib/use-server-page";
+import { Select } from "@/components/ui/select";
+import { RecordAvatar } from "@/components/ui/record-list";
 
 type DailyPaymentsPage = {
   items: PaymentRow[];
@@ -50,6 +54,7 @@ export function DailyCollectionsTable({
         ? lastPage.pageInfo.page + 1
         : undefined,
   });
+  useServerPage(queryKey, initialPage, !collectorId);
   const payments = useMemo(
     () => uniquePayments(result.data?.pages.flatMap((page) => page.items) ?? []),
     [result.data],
@@ -78,21 +83,16 @@ export function DailyCollectionsTable({
         </div>
         <div className="grid w-full items-end gap-3 xl:w-auto xl:grid-cols-[auto_auto_auto]">
           <DailyCollectionsDateFilter selectedDate={selectedDate} />
-          <label className="min-w-0 flex-1 text-sm font-medium text-[#2d3745] sm:flex-none">
-            Collector
-            <select
-              className="mt-2 h-10 w-full rounded-md border border-[#cfd8e3] bg-white px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe] sm:min-w-48"
-              onChange={(event) => setCollectorId(event.target.value)}
-              value={collectorId}
-            >
-              <option value="">All collectors</option>
-              {collectors.map((collector) => (
-                <option key={collector.id} value={collector.id}>
-                  {collector.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            className="flex-1 sm:min-w-48 sm:flex-none"
+            label="Collector"
+            onValueChange={setCollectorId}
+            options={[
+              { value: "", label: "All collectors" },
+              ...collectors.map((collector) => ({ value: collector.id, label: collector.name })),
+            ]}
+            value={collectorId}
+          />
           <DailyCollectionsExportLink
             collectorId={collectorId}
             collectorName={selectedCollector?.name}
@@ -148,32 +148,27 @@ function PaymentsRows({
 }) {
   return (
     <>
-      <div className="divide-y divide-[#eef2f6] lg:hidden">
+      <div className="divide-y divide-[#eef2f6] xl:hidden">
+        {payments.length > 0 ? <SwipeHint>Swipe a row left, or tap ⋯, to delete.</SwipeHint> : null}
         {payments.map((payment) => (
-          <article className="p-4" key={payment.id}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-base font-semibold">
-                  {payment.borrowerName}
-                </p>
-                <p className="mt-1 truncate text-sm text-[#657386]">
-                  {payment.collectorName}
-                </p>
+          <SwipeRow actions={<DeletePaymentButton onDeleted={onDeleted} paymentId={payment.id} />} key={payment.id} label={`Actions for payment from ${payment.borrowerName}`}>
+            <article className="record-list-mobile py-4 pl-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <RecordAvatar name={payment.borrowerName} />
+                  <div className="min-w-0">
+                    <p className="truncate text-base font-semibold">{payment.borrowerName}</p>
+                    <p className="mt-0.5 truncate text-xs text-[var(--mp-muted)]">Collected by {payment.collectorName}</p>
+                  </div>
+                </div>
+                <p className="shrink-0 font-semibold tabular-nums">{payment.amount}</p>
               </div>
-              <p className="shrink-0 font-semibold">{payment.amount}</p>
-            </div>
-            <div className="mt-4 flex items-center justify-between rounded-lg bg-[#f8fafc] p-3">
-              <div className="flex items-center gap-3">
-                <span className="rounded-full bg-[#e0ecff] px-2.5 py-1 text-xs font-semibold text-[#1d4ed8]">
-                  {payment.method}
-                </span>
-                <span className="text-sm text-[#657386]">
-                  <LocalTimestamp timeOnly value={payment.recordedAt} />
-                </span>
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--mp-muted)]">
+                <span className="record-method">{payment.method}</span>
+                <LocalTimestamp timeOnly value={payment.recordedAt} />
               </div>
-              <DeletePaymentButton onDeleted={onDeleted} paymentId={payment.id} />
-            </div>
-          </article>
+            </article>
+          </SwipeRow>
         ))}
         {payments.length === 0 ? (
           <p className="p-5 text-sm text-[#657386]">
@@ -182,12 +177,11 @@ function PaymentsRows({
         ) : null}
       </div>
       <div className="overflow-x-auto">
-        <table className="hidden w-full min-w-[680px] border-collapse text-left text-sm lg:table">
-          <thead className="bg-[#f8fafc] text-[#657386]">
+        <table className="hidden w-full min-w-[680px] border-collapse text-left text-sm xl:table">
+          <thead className="record-list-head">
             <tr>
               <th className="px-5 py-3 font-semibold">Borrower</th>
-              <th className="px-5 py-3 font-semibold">Collector</th>
-              <th className="px-5 py-3 font-semibold">Amount</th>
+              <th className="px-5 py-3 text-right font-semibold">Amount</th>
               <th className="px-5 py-3 font-semibold">Method</th>
               <th className="px-5 py-3 font-semibold">Time</th>
               <th className="px-5 py-3 text-right font-semibold">Actions</th>
@@ -195,16 +189,23 @@ function PaymentsRows({
           </thead>
           <tbody>
             {payments.map((payment) => (
-              <tr className="border-t border-[#eef2f6]" key={payment.id}>
-                <td className="px-5 py-4">{payment.borrowerName}</td>
-                <td className="px-5 py-4">{payment.collectorName}</td>
-                <td className="px-5 py-4">{payment.amount}</td>
+              <tr className="record-list-row" key={payment.id}>
+                <td className="w-full max-w-0 px-5 py-4">
+                  <div className="flex min-w-40 items-center gap-3">
+                    <RecordAvatar name={payment.borrowerName} />
+                    <div className="min-w-0">
+                      <p className="break-words font-semibold">{payment.borrowerName}</p>
+                      <p className="break-words text-xs text-[var(--mp-muted)]">Collected by {payment.collectorName}</p>
+                    </div>
+                  </div>
+                </td>
+                <td className="whitespace-nowrap px-5 py-4 text-right font-semibold tabular-nums">{payment.amount}</td>
                 <td className="px-5 py-4">
-                  <span className="rounded-full bg-[#e0ecff] px-3 py-1 text-[13px] font-semibold text-[#1d4ed8]">
+                  <span className="record-method">
                     {payment.method}
                   </span>
                 </td>
-                <td className="px-5 py-4 text-[#657386]">
+                <td className="whitespace-nowrap px-5 py-4 text-[var(--mp-muted)]">
                   <LocalTimestamp timeOnly value={payment.recordedAt} />
                 </td>
                 <td className="px-5 py-4">
@@ -216,7 +217,7 @@ function PaymentsRows({
             ))}
             {payments.length === 0 ? (
               <tr className="border-t border-[#eef2f6]">
-                <td className="px-5 py-6 text-[#657386]" colSpan={6}>
+                <td className="px-5 py-6 text-[#657386]" colSpan={5}>
                   No collections found for this filter.
                 </td>
               </tr>
@@ -245,7 +246,7 @@ function DailyCollectionsExportLink({
   const label = collectorName
     ? `Export ${collectorName}'s daily collections`
     : "Export daily collections";
-  const className = "flex size-11 shrink-0 items-center justify-center rounded-full bg-[#15191f] text-white transition hover:bg-[#2d3745]";
+  const className = "flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--mp-action)] text-white transition hover:bg-[var(--mp-action-hover)]";
 
   if (disabled) {
     return (

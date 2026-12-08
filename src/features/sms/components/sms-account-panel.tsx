@@ -14,7 +14,8 @@ import {
   updateAutomaticPaymentSmsAction,
 } from "@/features/sms/server/sms-actions";
 import type { SmsManagementData } from "@/features/sms/server/sms-management-service";
-import { SmsTemplatePlaceholderHelp } from "@/features/sms/components/sms-template-placeholder-help";
+import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
+import { Select } from "@/components/ui/select";
 
 const INITIAL_STATE: SmsManagementActionState = {
   status: "idle",
@@ -39,10 +40,7 @@ export function SmsAccountPanel({
   return (
     <section className="portal-card p-4">
       <div className="mb-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#657386]">
-          SMS settings
-        </p>
-        <h2 className="mt-1 text-base font-semibold text-[#15191f]">
+        <h2 className="text-base font-semibold text-[#15191f]">
           Sender and automatic payments
         </h2>
       </div>
@@ -79,28 +77,16 @@ export function SmsAccountPanel({
                   {deleteState.message}
                 </p>
               ) : null}
-              <button
-                aria-busy={isDeleting || undefined}
+              <ConfirmSubmitButton
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#fecaca] bg-white px-4 text-sm font-semibold text-[#b91c1c] transition hover:bg-[#fef2f2] disabled:cursor-not-allowed disabled:text-[#9aa6b2] sm:justify-self-start"
+                confirmLabel="Delete sender ID"
+                confirmMessage="SMS sending will stop until another sender is approved."
+                confirmTitle="Delete this approved sender ID?"
                 disabled={isDeleting}
-                onClick={(event) => {
-                  if (
-                    !confirm(
-                      "Delete this approved sender ID? SMS sending will stop until another sender is approved.",
-                    )
-                  ) {
-                    event.preventDefault();
-                  }
-                }}
-                type="submit"
+                pendingLabel="Deleting…"
               >
-                {isDeleting ? (
-                  <>
-                    <LoaderCircle aria-hidden="true" className="animate-spin" size={16} />
-                    Deleting…
-                  </>
-                ) : "Delete sender ID"}
-              </button>
+                Delete sender ID
+              </ConfirmSubmitButton>
             </form>
           ) : (
             <form action={action} className="mt-3 grid gap-2">
@@ -136,7 +122,7 @@ export function SmsAccountPanel({
               ) : null}
               <button
                 aria-busy={isPending || undefined}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-not-allowed disabled:bg-[#9aa6b2] sm:justify-self-start"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-4 text-sm font-semibold text-white transition hover:bg-[var(--mp-action-hover)] disabled:cursor-not-allowed disabled:bg-[#9aa6b2] sm:justify-self-start"
                 disabled={Boolean(management.pendingRequest) || isPending}
                 type="submit"
               >
@@ -241,39 +227,28 @@ function AutomaticPaymentSettings({
       </div>
 
       <div className="grid gap-2">
-        <label className="text-sm font-medium text-[#2d3745]">
-          Payment template
-          <select
-            className="mt-1.5 h-10 w-full rounded-md border border-[#cfd8e3] bg-white px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe] disabled:bg-[#f1f5f9]"
-            disabled={!management.account || !hasTemplates || isPending}
-            name="template_id"
-            onChange={(event) => {
-              setTemplateId(event.currentTarget.value);
-              submitSettings(event.currentTarget.form);
-            }}
-            required={enabled}
-            value={templateId}
-          >
-            <option disabled={enabled} value="">
-              {hasTemplates
-                ? "Choose a saved template"
-                : "No saved templates available"}
-            </option>
-            {management.templates.map((template) => (
-              <option key={template.id} value={template.id}>
-                {template.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          disabled={!management.account || !hasTemplates || isPending}
+          label="Payment template"
+          name="template_id"
+          onValueChange={(next, form) => {
+            setTemplateId(next);
+            submitSettings(form);
+          }}
+          options={[
+            {
+              value: "",
+              label: hasTemplates ? "Choose a saved template" : "No saved templates available",
+              disabled: enabled,
+            },
+            ...management.templates.map((template) => ({ value: template.id, label: template.name })),
+          ]}
+          value={templateId}
+        />
         <p className="text-xs leading-5 text-[#657386]">
-          {management.templates.length} saved template
-          {management.templates.length === 1 ? "" : "s"} available. Template
-          and switch changes save automatically.
+          Template and switch changes save automatically.
         </p>
       </div>
-
-      <SmsTemplatePlaceholderHelp />
 
       {!canConfigure ? (
         <p className="text-sm font-medium text-[#9a6700]">

@@ -66,7 +66,7 @@ export function DatePicker({
             className={`${hideLabel ? "" : "mt-2"} flex h-11 w-full items-center justify-between rounded-md border border-[#cfd8e3] bg-white px-3 text-left text-sm outline-none transition hover:bg-[#f8fafc] focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]`}
             type="button"
           >
-            <span className={value ? "text-[#15191f]" : "text-[#8793a2]"}>
+            <span className={value ? "text-[#15191f]" : "text-[#657386]"}>
               {value ? formatDate(value) : "Choose date"}
             </span>
             <CalendarDays

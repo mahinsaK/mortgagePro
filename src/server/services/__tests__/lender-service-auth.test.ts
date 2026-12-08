@@ -96,6 +96,20 @@ describe("lender authentication resolution", () => {
     });
   });
 
+  it("shows the signed-in email when the lender record has none", async () => {
+    mocks.resolveAppwriteSession.mockResolvedValue({
+      status: "authenticated",
+      user: { $id: "user_A", email: "owner@colombolending.lk" },
+    });
+    mocks.listDocuments.mockResolvedValue({
+      documents: [{ $id: "lender_A", appwrite_user_id: "user_A", company_name: "Colombo Lending", email: "", status: "active", currency: "LKR" }],
+    });
+
+    await expect(resolvePrimaryLender()).resolves.toMatchObject({
+      lender: { email: "owner@colombolending.lk" },
+    });
+  });
+
   it("returns inactive when the user has no active lender profile", async () => {
     mocks.resolveAppwriteSession.mockResolvedValue({
       status: "authenticated",

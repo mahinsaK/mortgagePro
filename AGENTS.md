@@ -7,3 +7,20 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## MortgagePro implementation rules
+
+- Show record statuses with `StatusBadge`; take colours from `--mp-*` tokens, not new hex classes.
+- An infinite list seeded with a server page must also call `useServerPage`, or it shows old records after a change.
+- Interactive table rows need a real button or link in the row for keyboard users.
+- Portal pages must not await data before rendering. Put each data block in its own `PageSection` so headings and actions stay usable.
+- Ask before changing financial calculations, payment rules, deletion behaviour or permissions.
+- See `docs/design-system.md` and `docs/redesign-validation.md`.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

@@ -26,7 +26,7 @@ export function DailyCollectionsDateFilter({
         value={date}
       />
       <PendingSubmitButton
-        className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-wait disabled:opacity-70"
+        className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-4 text-sm font-semibold text-white transition hover:bg-[var(--mp-action-hover)] disabled:cursor-wait disabled:opacity-70"
         pendingLabel="Loading…"
       >
         View day

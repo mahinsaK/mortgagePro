@@ -156,7 +156,6 @@ loan is returned as `404`, just like an unknown loan ID.
 
 The lookup response is intentionally limited to the internal loan ID, borrower
 name, daily payment, and remaining balance. After a successful scan, the mobile
-bottom sheet shows the payment controls first. Loan details are hidden until the
-collector selects `View loan details`, which reveals only those three essential
-display values. The loan ID remains a hidden payment-submission value and is
+bottom sheet shows the borrower name, remaining balance and daily payment above
+the payment controls. The loan ID remains a hidden payment-submission value and is
 never displayed.

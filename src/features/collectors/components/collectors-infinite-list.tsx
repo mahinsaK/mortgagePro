@@ -6,18 +6,21 @@ import type { CollectorRow, PageInfo } from "@/server/services/lending-service";
 import { InfiniteScrollStatus } from "@/components/ui/infinite-scroll-status";
 import { infiniteQueryKeys } from "@/lib/infinite-query-keys";
 import { CollectorsTable } from "./collectors-table";
+import { useServerPage } from "@/lib/use-server-page";
 
 type CollectorsPage = { items: CollectorRow[]; pageInfo: PageInfo };
 
 /** Appends collector pages as the user approaches the directory end. */
 export function CollectorsInfiniteList({ initialPage }: { initialPage: CollectorsPage }) {
+  const queryKey = infiniteQueryKeys.collectors();
   const result = useInfiniteQuery({
-    queryKey: infiniteQueryKeys.collectors(),
+    queryKey,
     queryFn: ({ pageParam, signal }) => fetchCollectorsPage(pageParam, signal),
     initialData: { pages: [initialPage], pageParams: [1] },
     initialPageParam: 1,
     getNextPageParam: (lastPage) => lastPage.pageInfo.page < lastPage.pageInfo.totalPages ? lastPage.pageInfo.page + 1 : undefined,
   });
+  useServerPage(queryKey, initialPage);
   const collectors = useMemo(
     () => Array.from(new Map((result.data?.pages.flatMap((page) => page.items) ?? []).map((collector) => [collector.id, collector])).values()),
     [result.data],

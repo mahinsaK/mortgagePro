@@ -25,7 +25,7 @@ export function RegisterLenderForm({
   return (
     <form
       action={action}
-      className="mt-7 space-y-6"
+      className="mt-5 min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain pr-1"
       onSubmit={(event) => {
         const password = passwordRef.current?.value ?? "";
         const confirmPassword = confirmPasswordRef.current?.value ?? "";
@@ -62,7 +62,9 @@ export function RegisterLenderForm({
             autoComplete="organization"
             label="Company name"
             name="companyName"
-            placeholder="Northstar Lending"
+            minLength={2}
+            maxLength={100}
+            placeholder="Colombo Lending (Pvt) Ltd"
           />
           <label className="block text-sm font-medium text-[#344158]">
             Contact phone
@@ -70,9 +72,10 @@ export function RegisterLenderForm({
               autoComplete="tel"
               className="mt-2 h-12 w-full rounded-xl border border-[#ccd7e4] bg-white px-4 text-base text-[#172033] outline-none transition focus:border-[#2563eb] focus:ring-4 focus:ring-[#2563eb]/10"
               name="phone"
-              placeholder="+15550100"
+              placeholder="0771234567"
               required
             />
+            <span className="mt-1 block text-xs font-normal text-[#657386]">Use 0771234567 or +94771234567.</span>
           </label>
           <label className="sm:col-span-2 text-sm font-medium text-[#344158]">
             Business address
@@ -80,8 +83,10 @@ export function RegisterLenderForm({
               autoComplete="street-address"
               className="mt-2 min-h-20 w-full rounded-xl border border-[#ccd7e4] bg-white px-4 py-3 text-base text-[#172033] outline-none transition placeholder:text-[#9aa6b6] focus:border-[#2563eb] focus:ring-4 focus:ring-[#2563eb]/10"
               name="address"
-              placeholder="Street, city, region"
+              maxLength={200}
+              placeholder="No. 25, Galle Road, Colombo 03"
             />
+            <span className="mt-1 block text-xs font-normal text-[#657386]">Optional. Include the street and town if you add it.</span>
           </label>
         </div>
       </div>
@@ -96,7 +101,8 @@ export function RegisterLenderForm({
             className="sm:col-span-2"
             label="Business email"
             name="email"
-            placeholder="owner@company.com"
+            maxLength={254}
+            placeholder="owner@colombolending.lk"
             type="email"
           />
           <PasswordField
@@ -115,6 +121,7 @@ export function RegisterLenderForm({
             placeholder="Confirm password"
             ref={confirmPasswordRef}
           />
+          <p className="text-xs text-[#657386] sm:col-span-2">Use at least 8 characters. Both passwords must match.</p>
         </div>
       </div>
 
@@ -151,6 +158,8 @@ function Field({
   autoComplete,
   className = "",
   label,
+  maxLength,
+  minLength,
   name,
   placeholder,
   type = "text",
@@ -158,6 +167,8 @@ function Field({
   autoComplete?: string;
   className?: string;
   label: string;
+  maxLength?: number;
+  minLength?: number;
   name: string;
   placeholder: string;
   type?: "email" | "text";
@@ -169,6 +180,8 @@ function Field({
         autoComplete={autoComplete}
         className="mt-2 h-12 w-full rounded-xl border border-[#ccd7e4] bg-white px-4 text-base text-[#172033] outline-none transition placeholder:text-[#9aa6b6] focus:border-[#2563eb] focus:ring-4 focus:ring-[#2563eb]/10"
         name={name}
+        maxLength={maxLength}
+        minLength={minLength}
         placeholder={placeholder}
         required
         type={type}

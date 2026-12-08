@@ -22,7 +22,7 @@ export function LoginForm({ action, message, status }: LoginFormProps) {
 
       <div className="mt-5">
         <a
-          className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-[var(--mp-border)] bg-[var(--mp-surface)] px-4 text-sm font-semibold text-[var(--foreground)] shadow-sm transition hover:bg-[var(--mp-surface-muted)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#2563eb]/10 sm:text-base"
+          className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-[var(--mp-border)] bg-[var(--mp-surface)] px-4 text-sm font-semibold text-[var(--foreground)] shadow-sm transition hover:bg-[var(--mp-surface-muted)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#2563eb]/10 sm:text-base"
           href="/auth/google"
         >
           <GoogleIcon />
@@ -32,7 +32,7 @@ export function LoginForm({ action, message, status }: LoginFormProps) {
 
       <div className="my-5 flex items-center gap-4" aria-hidden="true">
         <span className="h-px flex-1 bg-[var(--mp-border)]" />
-        <span className="text-xs font-bold uppercase tracking-[0.17em] text-[var(--mp-muted)]">
+        <span className="text-sm text-[var(--mp-muted)]">
           or use email
         </span>
         <span className="h-px flex-1 bg-[var(--mp-border)]" />
@@ -52,7 +52,7 @@ export function LoginForm({ action, message, status }: LoginFormProps) {
               className="h-12 w-full rounded-xl border border-[var(--mp-border)] bg-white pl-12 pr-4 text-base text-[var(--foreground)] outline-none transition placeholder:text-[var(--mp-muted)] focus:border-[var(--mp-primary)] focus:ring-4 focus:ring-[#2563eb]/10"
               name="email"
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@company.com"
+              placeholder="owner@colombolending.lk"
               required
               type="email"
               value={email}
@@ -68,7 +68,7 @@ export function LoginForm({ action, message, status }: LoginFormProps) {
           placeholder="Enter your password"
         />
 
-        <div className="flex justify-end">
+        <div className="!mt-1 flex justify-end">
           <Link
             className="inline-flex min-h-11 items-center py-2 text-sm font-semibold text-[var(--mp-primary)] underline-offset-4 hover:underline"
             href="/auth/password-reset"
@@ -110,7 +110,7 @@ function SubmitButton() {
 
   return (
     <button
-      className="flex h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#0b6cff] to-[#0755df] px-4 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(37,99,235,0.22)] transition hover:from-[#075fe8] hover:to-[#064ac5] active:scale-[0.99] disabled:cursor-not-allowed disabled:from-[#93c5fd] disabled:to-[#93c5fd] sm:text-base"
+      className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-[#2563eb] px-4 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#2563eb]/30 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-[#93c5fd] sm:text-base"
       disabled={pending}
       type="submit"
     >

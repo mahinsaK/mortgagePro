@@ -40,6 +40,23 @@ export async function clearAuthSession() {
   cookieStore.delete(AUTH_SESSION_COOKIE);
 }
 
+/** Ends this browser's lender session, both in Appwrite and in its cookie. */
+export async function endAuthSession() {
+  const session = await getAuthSessionSecret();
+
+  if (!session) {
+    return;
+  }
+
+  try {
+    await createAccountClient(session).deleteSession({ sessionId: "current" });
+  } catch {
+    // The cookie still has to go if Appwrite is unreachable or the session expired.
+  }
+
+  await clearAuthSession();
+}
+
 export async function resolveAppwriteSession(): Promise<AppwriteSessionResolution> {
   const session = await getAuthSessionSecret();
 

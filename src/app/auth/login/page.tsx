@@ -6,7 +6,6 @@ import { resolvePrimaryLender } from "@/server/services/lender-service";
 import { LoginForm } from "@/features/auth/components/login-form";
 import {
   AuthPageHeader,
-  CollectorAccessLink,
   LoginOverviewPanel,
   PublicAuthShell,
 } from "@/features/auth/components/public-auth-shell";
@@ -38,10 +37,7 @@ export default async function LoginPage({
   }
 
   return (
-    <PublicAuthShell
-      aside={<LoginOverviewPanel />}
-      secondaryAction={<CollectorAccessLink />}
-    >
+    <PublicAuthShell aside={<LoginOverviewPanel />}>
       <AuthPageHeader
         description="Access your dashboard and continue managing today's lending work."
         eyebrow="Lender portal"
@@ -58,6 +54,15 @@ export default async function LoginPage({
           href="/auth/register"
         >
           Request access
+        </Link>
+      </p>
+      <p className="mt-2 text-center text-sm text-[var(--mp-muted)]">
+        Recording payments for a lender?{" "}
+        <Link
+          className="inline-flex min-h-11 items-center py-2 font-semibold text-[var(--mp-primary)] underline-offset-4 hover:underline"
+          href="/collector/login"
+        >
+          Collector sign in
         </Link>
       </p>
     </PublicAuthShell>

@@ -109,14 +109,12 @@ test.describe("dedicated pilot lender journey", () => {
     expect(viewport).not.toBeNull();
     expect(Math.abs(previewBox!.x + previewBox!.width / 2 - viewport!.width / 2)).toBeLessThan(3);
     expect(Math.abs(previewBox!.y + previewBox!.height / 2 - viewport!.height / 2)).toBeLessThan(3);
+    await expect(preview.getByRole("button", { name: "Download QR" })).toBeEnabled();
     await page.getByRole("button", { name: "Close QR preview" }).click();
     await expect(preview).toBeHidden();
     await expect(
       page.getByRole("heading", { name: "Loan details" }),
     ).toBeHidden();
-    await expect(
-      page.getByRole("button", { name: "Download QR" }).first(),
-    ).toBeEnabled();
     await page.getByRole("cell", { name: "E2E Alpha Borrower" }).click();
 
     await expect(page.getByRole("button", { name: "Download QR" })).toBeEnabled();
@@ -191,10 +189,8 @@ test.describe("dedicated pilot lender journey", () => {
         page.getByRole("button", { name: `Edit ${templateName}` }),
       ).toBeVisible();
       const paymentTemplate = page.getByLabel("Payment template");
-      await expect(
-        paymentTemplate.getByRole("option", { name: templateName }),
-      ).toHaveCount(1);
-      await paymentTemplate.selectOption({ label: templateName });
+      await paymentTemplate.click();
+      await page.getByRole("option", { name: templateName }).click();
       await expect(
         page.getByText("Automatic payment settings saved."),
       ).toBeVisible();
@@ -412,9 +408,12 @@ async function deleteSmsTemplateIfPresent(
   if ((await editButton.count()) === 0) return;
 
   const templateCard = page.getByRole("article").filter({ has: editButton });
-  page.once("dialog", (dialog) => dialog.accept());
   await templateCard
     .getByRole("button", { name: `Delete ${templateName}` })
+    .click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Delete template" })
     .click();
   await expect(editButton).toHaveCount(0);
 }

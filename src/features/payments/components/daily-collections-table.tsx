@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
+import { ListLoadError } from "@/components/ui/list-load-error";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, LoaderCircle } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
@@ -107,31 +109,25 @@ export function DailyCollectionsTable({
           <LoaderCircle aria-hidden="true" className="animate-spin text-[#2563eb]" size={18} />
           Loading collections…
         </div>
-      ) : result.isError ? (
-        <div className="p-5 text-sm text-[#b91c1c]" role="alert">
-          <p>Daily collections could not be loaded.</p>
-          <button
-            className="mt-3 font-semibold underline underline-offset-4"
-            onClick={() => void result.refetch()}
-            type="button"
-          >
-            Try again
-          </button>
-        </div>
-      ) : (
+      ) : result.isError && payments.length === 0 ? null : (
         <PaymentsRows
           onDeleted={() => queryClient.invalidateQueries({ queryKey })}
           payments={payments}
         />
       )}
 
-      {!result.isPending && !result.isError ? (
+      {result.isError ? (
+        <ListLoadError message="Daily collections could not be loaded." onRetry={() => void (result.isFetchNextPageError ? result.fetchNextPage() : result.refetch())} />
+      ) : null}
+
+      {!result.isPending ? (
         <InfiniteScrollStatus
           hasMore={Boolean(result.hasNextPage)}
           isLoading={result.isFetchingNextPage}
           itemCount={payments.length}
           loadMore={loadMore}
           noMoreLabel="No more payments"
+          paused={result.isError}
         />
       ) : null}
     </section>
@@ -171,9 +167,7 @@ function PaymentsRows({
           </SwipeRow>
         ))}
         {payments.length === 0 ? (
-          <p className="p-5 text-sm text-[#657386]">
-            No collections found for this filter.
-          </p>
+          <EmptyState hint="Choose another date or collector." title="No collections for this selection" />
         ) : null}
       </div>
       <div className="overflow-x-auto">
@@ -217,9 +211,7 @@ function PaymentsRows({
             ))}
             {payments.length === 0 ? (
               <tr className="border-t border-[#eef2f6]">
-                <td className="px-5 py-6 text-[#657386]" colSpan={5}>
-                  No collections found for this filter.
-                </td>
+                <td colSpan={5}><EmptyState hint="Choose another date or collector." title="No collections for this selection" /></td>
               </tr>
             ) : null}
           </tbody>

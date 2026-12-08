@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
+import { ListLoadError } from "@/components/ui/list-load-error";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -65,6 +67,12 @@ export function LenderDashboardLoansPanel({
   const loadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+
+  const empty = query ? (
+    <EmptyState hint="Try part of the name or phone number." title="No loan matches that search" />
+  ) : (
+    <EmptyState action={{ href: "/borrowers", label: "Choose a borrower" }} hint="Loans are created from a borrower's profile." title="No loans yet" />
+  );
 
   return (
     <div className="mt-4 sm:mt-6">
@@ -134,11 +142,7 @@ export function LenderDashboardLoansPanel({
               {loan.pastEndDate ? <span className="status-warning-text block text-xs font-semibold">Past end date</span> : null}
             </button>
           ))}
-          {loans.length === 0 ? (
-            <p className="p-5 text-sm text-[#657386]">
-              No loans match that search.
-            </p>
-          ) : null}
+          {loans.length === 0 && !result.isPending && !result.isError ? empty : null}
         </div>
         <div className="@container hidden overflow-x-auto xl:block">
           <table className="w-full min-w-[820px] border-collapse text-left text-sm">
@@ -193,22 +197,18 @@ export function LenderDashboardLoansPanel({
                   </td>
                 </tr>
               ))}
-              {loans.length === 0 ? (
+              {loans.length === 0 && !result.isPending && !result.isError ? (
                 <tr className="border-t border-[#eef2f6]">
-                  <td className="px-4 py-6 text-[#657386]" colSpan={6}>
-                    No loans match that search.
-                  </td>
+                  <td colSpan={6}>{empty}</td>
                 </tr>
               ) : null}
             </tbody>
           </table>
         </div>
         {result.isError ? (
-          <div className="border-t border-[#eef2f6] p-4 text-sm text-[#b91c1c]" role="alert">
-            More loans could not be loaded. <button className="font-semibold underline" onClick={() => void result.refetch()} type="button">Try again</button>
-          </div>
+          <ListLoadError message="Loans could not be loaded." onRetry={() => void (result.isFetchNextPageError ? result.fetchNextPage() : result.refetch())} />
         ) : null}
-        <InfiniteScrollStatus hasMore={Boolean(result.hasNextPage)} isLoading={result.isFetchingNextPage} itemCount={loans.length} loadMore={loadMore} noMoreLabel="No more loans" />
+        <InfiniteScrollStatus hasMore={Boolean(result.hasNextPage)} isLoading={result.isFetchingNextPage} itemCount={loans.length} loadMore={loadMore} noMoreLabel="No more loans" paused={result.isError} />
       </section>
 
       {selectedLoan ? (

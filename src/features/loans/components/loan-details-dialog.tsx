@@ -1,5 +1,6 @@
 "use client";
 
+import { showToast } from "@/components/ui/toast";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Modal } from "@/components/ui/modal";
 import { EllipsisVertical } from "lucide-react";
@@ -71,6 +72,7 @@ export function LoanDetailsDialog({
                 <form
                   action={async (formData) => {
                     await deleteLoanAction(formData);
+                    showToast("Loan deleted.");
                     onClose();
                   }}
                 >
@@ -117,6 +119,7 @@ export function LoanDetailsDialog({
           <form
             action={async (formData) => {
               await updateLoanAction(formData);
+              showToast("Loan updated.");
               onClose();
             }}
             className="mt-6 grid gap-4 border-t border-[#eef2f6] pt-5 sm:grid-cols-2"

@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import type { PaymentRow } from "@/server/services/lending-service";
 import { DeletePaymentButton } from "@/features/payments/components/delete-payment-button";
 import { LocalTimestamp } from "@/components/ui/local-timestamp";
@@ -34,7 +35,7 @@ export function PaymentsTable({ payments, onDeleted }: {
             </article>
           </SwipeRow>
         ))}
-        {payments.length === 0 ? <p className="p-5 text-sm text-[#657386]">No payments found.</p> : null}
+        {payments.length === 0 ? <EmptyState action={{ href: "/collectors", label: "Check collectors" }} hint="Payments appear here after a collector scans a loan QR code and records one." title="No payments yet" /> : null}
       </div>
       <div className="overflow-x-auto">
         <table className="hidden w-full min-w-[720px] border-collapse text-left text-sm xl:table">
@@ -68,7 +69,7 @@ export function PaymentsTable({ payments, onDeleted }: {
               </tr>
             ))}
             {payments.length === 0 ? (
-              <tr><td className="px-5 py-6 text-[#657386]" colSpan={5}>No payments found.</td></tr>
+              <tr><td colSpan={5}><EmptyState action={{ href: "/collectors", label: "Check collectors" }} hint="Payments appear here after a collector scans a loan QR code and records one." title="No payments yet" /></td></tr>
             ) : null}
           </tbody>
         </table>

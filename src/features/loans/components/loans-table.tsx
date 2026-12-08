@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import type { LoanRow } from "@/server/services/lending-service";
@@ -12,8 +13,16 @@ const LoanDetailsDialog = dynamic(
   { loading: () => <p className="p-4 text-sm text-[#657386]" role="status">Opening loan details…</p> },
 );
 
-export function LoansTable({ loans }: { loans: LoanRow[] }) {
+export function LoansTable({ filtered = false, loans }: { filtered?: boolean; loans: LoanRow[] }) {
   const [selectedLoan, setSelectedLoan] = useState<LoanRow | null>(null);
+
+  const empty = (
+    <EmptyState
+      action={filtered ? { href: "/loans", label: "Show all loans" } : { href: "/borrowers", label: "Choose a borrower" }}
+      hint={filtered ? "No unfinished loan falls in this view." : "Loans are created from a borrower's profile."}
+      title={filtered ? "Nothing needs attention here" : "No loans yet"}
+    />
+  );
 
   return (
     <>
@@ -59,9 +68,7 @@ export function LoansTable({ loans }: { loans: LoanRow[] }) {
             </div>
           </article>
         ))}
-        {loans.length === 0 ? (
-          <p className="p-5 text-sm text-[#657386]">No loans found.</p>
-        ) : null}
+        {loans.length === 0 ? empty : null}
       </div>
 
       <div className="overflow-x-auto">
@@ -115,9 +122,7 @@ export function LoansTable({ loans }: { loans: LoanRow[] }) {
             ))}
             {loans.length === 0 ? (
               <tr className="border-t border-[#eef2f6]">
-                <td className="px-5 py-6 text-[#657386]" colSpan={7}>
-                  No loans found.
-                </td>
+                <td colSpan={7}>{empty}</td>
               </tr>
             ) : null}
           </tbody>

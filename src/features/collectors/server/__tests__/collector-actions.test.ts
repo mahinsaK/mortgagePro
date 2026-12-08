@@ -256,6 +256,8 @@ describe("collectorLoginAction", () => {
     await expect(collectScannedPaymentAction(formData)).rejects.toThrow(
       "redirect:/collector/scan?status=success",
     );
+    const [[target]] = mocks.redirect.mock.calls.slice(-1);
+    expect(decodeURIComponent(target).replace(/\u00a0/g, " ")).toContain("LKR 100.00 received. LKR 900.00 still to pay.");
     expect(mocks.sendAutomaticPaymentSms).toHaveBeenCalledWith({
       lenderId: "lender_A",
       loanId: "loan_A",

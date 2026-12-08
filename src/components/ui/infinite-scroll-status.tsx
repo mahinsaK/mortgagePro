@@ -41,7 +41,13 @@ export function InfiniteScrollStatus({
 
   return (
     <div
-      className="flex min-h-16 items-center justify-center border-t border-[#eef2f6] px-4 py-4 text-sm text-[#657386]"
+      className={`flex items-center justify-center px-4 text-[#657386] ${
+        isLoading
+          ? "border-t border-[#eef2f6] py-4 text-sm"
+          : !hasMore && itemCount > 0
+            ? "border-t border-[#eef2f6] py-2 text-xs"
+            : "min-h-px"
+      }`}
       ref={sentinelRef}
     >
       {isLoading ? (

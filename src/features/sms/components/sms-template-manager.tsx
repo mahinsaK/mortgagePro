@@ -10,7 +10,7 @@ import {
 } from "@/features/sms/server/sms-actions";
 import type { SmsTemplate } from "@/features/sms/server/sms-management-service";
 import { SmsTemplatePlaceholderHelp } from "@/features/sms/components/sms-template-placeholder-help";
-import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
+import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 
 const INITIAL_STATE: SmsManagementActionState = {
   status: "idle",
@@ -27,7 +27,7 @@ export function SmsTemplateManager({
   const [isCreating, setIsCreating] = useState(false);
 
   return (
-    <section className="portal-card flex aspect-square min-h-0 w-full flex-col overflow-hidden p-4 xl:absolute xl:inset-0 xl:aspect-auto">
+    <section className="portal-card flex max-h-[32rem] min-h-0 w-full flex-col overflow-hidden p-4 xl:absolute xl:inset-0 xl:max-h-none">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-[#15191f]">
@@ -105,7 +105,7 @@ function CreateTemplateForm({ onSaved }: { onSaved: () => void }) {
       <ActionMessage state={state} />
       <button
         aria-busy={isPending || undefined}
-        className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#15191f] px-4 text-sm font-semibold text-white disabled:bg-[#9aa6b2] sm:justify-self-start"
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-4 text-sm font-semibold text-white disabled:bg-[#9aa6b2] sm:justify-self-start"
         disabled={isPending}
         type="submit"
       >
@@ -151,7 +151,7 @@ function TemplateCard({
         <div className="flex gap-2">
           <button
             aria-busy={isPending || undefined}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#15191f] px-3 text-xs font-semibold text-white disabled:bg-[#9aa6b2]"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-3 text-xs font-semibold text-white disabled:bg-[#9aa6b2]"
             disabled={isPending}
             type="submit"
           >
@@ -195,7 +195,7 @@ function TemplateCard({
         <div className="flex shrink-0 gap-1">
           <button
             aria-label={"Edit " + template.name}
-            className="rounded-md p-2 text-[#657386] hover:bg-[#f1f5f9]"
+            className="flex size-11 items-center justify-center rounded-md text-[#657386] hover:bg-[#f1f5f9] xl:size-9"
             onClick={() => setEditing(true)}
             type="button"
           >
@@ -203,18 +203,16 @@ function TemplateCard({
           </button>
           <form action={deleteSmsTemplateAction}>
             <input name="template_id" type="hidden" value={template.id} />
-            <PendingSubmitButton
+            <ConfirmSubmitButton
+              confirmLabel="Delete template"
+              confirmMessage="This can't be undone."
+              confirmTitle={"Delete the “" + template.name + "” template?"}
               aria-label={"Delete " + template.name}
-              className="rounded-md p-2 text-[#b91c1c] hover:bg-[#fef2f2]"
-              onClick={(event) => {
-                if (!confirm("Delete the “" + template.name + "” template?")) {
-                  event.preventDefault();
-                }
-              }}
+              className="flex size-11 items-center justify-center rounded-md text-[#b91c1c] hover:bg-[#fef2f2] xl:size-9"
               pendingLabel={null}
             >
               <Trash2 aria-hidden="true" size={15} />
-            </PendingSubmitButton>
+            </ConfirmSubmitButton>
           </form>
         </div>
       </div>

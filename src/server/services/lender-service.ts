@@ -66,7 +66,7 @@ export async function resolvePrimaryLender(): Promise<LenderAuthResolution> {
       id: lender.$id,
       appwriteUserId: String(lender.appwrite_user_id ?? ""),
       companyName: String(lender.company_name ?? "MortgagePro"),
-      email: String(lender.email ?? ""),
+      email: String(lender.email || session.user.email || ""),
       contactInfo: String(lender.contact_info ?? ""),
       status: String(lender.status ?? "active"),
       currency: normalizeCurrency(String(lender.currency ?? "")),

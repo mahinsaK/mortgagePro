@@ -182,7 +182,7 @@ function pluralize(count: number, singular: string, plural: string) {
 }
 
 function loanWord(count: number) {
-  return count === 1 ? "loan is" : "loans are";
+  return count === 1 ? "loan" : "loans";
 }
 
 function balanceVerb(count: number) {

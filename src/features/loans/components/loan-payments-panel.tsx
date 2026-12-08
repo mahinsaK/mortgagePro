@@ -5,6 +5,7 @@ import { Download, LoaderCircle, RefreshCw, X } from "lucide-react";
 import { useState } from "react";
 import { LocalTimestamp } from "@/components/ui/local-timestamp";
 import { DeletePaymentButton } from "@/features/payments/components/delete-payment-button";
+import { SwipeHint, SwipeRow } from "@/components/ui/swipe-row";
 
 type LoanPaymentDetails = {
   loanId: string;
@@ -55,13 +56,13 @@ export function LoanPaymentsPanel({ loanId }: { loanId: string }) {
 
   return (
     <Dialog.Root onOpenChange={handleOpenChange}>
-      <section className="mt-6 border-t border-[#eef2f6] pt-5">
+      <section className="mt-4 border-t border-[#eef2f6] pt-4 sm:mt-6 sm:pt-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base font-semibold">Payments</h3>
           <div className="flex items-center gap-2">
             <a
               aria-label="Download loan payments as CSV"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#15191f] text-white shadow-sm transition hover:bg-[#2d3745] sm:size-10"
+              className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-[var(--mp-action)] text-white shadow-sm transition hover:bg-[var(--mp-action-hover)] sm:flex"
               href={`/api/loans/${encodeURIComponent(loanId)}/payments?format=csv`}
               title="Download loan payments as CSV"
             >
@@ -82,20 +83,20 @@ export function LoanPaymentsPanel({ loanId }: { loanId: string }) {
 
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[60] bg-black/20" />
-        <Dialog.Content className="fixed inset-y-0 right-0 z-[70] flex w-full max-w-2xl flex-col border-l border-[#dfe5ec] bg-white text-[#15191f] shadow-2xl outline-none">
-          <div className="flex items-start justify-between gap-3 border-b border-[#dfe5ec] px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:py-4">
+        <Dialog.Content className="app-modal fixed inset-x-0 bottom-0 z-[70] flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-t-3xl bg-white text-[#15191f] shadow-2xl outline-none sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-full sm:max-w-2xl sm:rounded-none sm:border-l sm:border-[#dfe5ec]">
+          <div className="flex items-center justify-between gap-3 border-b border-[#dfe5ec] px-4 py-3 sm:items-start sm:px-6 sm:py-4 sm:pt-[max(1rem,env(safe-area-inset-top))]">
             <div>
-              <Dialog.Description className="text-sm font-medium text-[#657386]">
+              <Dialog.Description className="sr-only">
                 Loan payments
               </Dialog.Description>
-              <Dialog.Title className="mt-1 text-xl font-semibold">
+              <Dialog.Title className="text-lg font-semibold sm:text-xl">
                 Payment history
               </Dialog.Title>
             </div>
             <div className="flex items-center gap-2">
               <button
                 aria-label="Refresh payments"
-                className="flex size-10 items-center justify-center rounded-full border border-[#cfd8e3] text-[#2d3745] transition hover:bg-[#f8fafc] disabled:cursor-not-allowed disabled:text-[#9aa6b2]"
+                className="flex size-11 items-center justify-center rounded-full border border-[#cfd8e3] text-[#2d3745] transition hover:bg-[#f8fafc] sm:size-10 disabled:cursor-not-allowed disabled:text-[#9aa6b2]"
                 disabled={isLoading}
                 onClick={() => void loadPayments()}
                 title="Refresh payments"
@@ -110,7 +111,7 @@ export function LoanPaymentsPanel({ loanId }: { loanId: string }) {
               <Dialog.Close asChild>
                 <button
                   aria-label="Close payment details"
-                  className="flex size-10 items-center justify-center rounded-full border border-[#cfd8e3] text-[#2d3745] transition hover:bg-[#f8fafc]"
+                  className="flex size-11 sm:size-10 items-center justify-center rounded-full border border-[#cfd8e3] text-[#2d3745] transition hover:bg-[#f8fafc]"
                   title="Close payment details"
                   type="button"
                 >
@@ -150,35 +151,40 @@ export function LoanPaymentsPanel({ loanId }: { loanId: string }) {
 
             {details ? (
               <div>
-                <div className="mb-5 grid gap-3 sm:grid-cols-2">
+                <div className="mb-3 grid grid-cols-2 gap-3 sm:mb-5">
                   <Summary label="Total paid" value={details.totalPaid} />
                   <Summary label="Remaining" value={details.remaining} />
                 </div>
 
-                <div className="divide-y divide-[#eef2f6] overflow-hidden rounded-lg border border-[#eef2f6] sm:hidden">
+                <div className="divide-y divide-[#eef2f6] overflow-hidden rounded-2xl border border-[#eef2f6] sm:hidden">
+                  {details.payments.length > 0 ? (
+                    <SwipeHint>Swipe a row left, or tap ⋯, to delete.</SwipeHint>
+                  ) : null}
                   {details.payments.map((payment) => (
-                    <article className="p-4" key={payment.id}>
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold">
-                            {payment.collectorName}
-                          </p>
-                          <p className="mt-1 text-sm text-[#657386]">
-                            <LocalTimestamp value={payment.recordedAt} />
-                          </p>
-                        </div>
-                        <p className="shrink-0 font-semibold">{payment.amount}</p>
-                      </div>
-                      <div className="mt-3 flex items-center justify-between gap-3 rounded-md bg-[#f8fafc] p-3">
-                        <span className="rounded-full bg-[#e0ecff] px-2.5 py-1 text-xs font-semibold text-[#1d4ed8]">
-                          {payment.method}
-                        </span>
+                    <SwipeRow
+                      actions={
                         <DeletePaymentButton
                           onDeleted={loadPayments}
                           paymentId={payment.id}
                         />
-                      </div>
-                    </article>
+                      }
+                      key={payment.id}
+                      label={`Actions for payment of ${payment.amount}`}
+                    >
+                      <article className="py-3 pl-3">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <p className="min-w-0 truncate text-sm font-semibold">
+                            {payment.collectorName}
+                          </p>
+                          <p className="shrink-0 text-sm font-semibold tabular-nums">{payment.amount}</p>
+                        </div>
+                        <p className="mt-1 text-xs text-[#657386]">
+                          <LocalTimestamp value={payment.recordedAt} />
+                          <span aria-hidden="true"> · </span>
+                          <span className="capitalize">{payment.method}</span>
+                        </p>
+                      </article>
+                    </SwipeRow>
                   ))}
                   {details.payments.length === 0 ? (
                     <p className="p-4 text-sm text-[#657386]">
@@ -256,7 +262,7 @@ function Summary({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-[#eef2f6] p-3">
       <p className="text-xs font-semibold uppercase text-[#657386]">{label}</p>
-      <p className="mt-1 text-lg font-semibold">{value}</p>
+      <p className="mt-1 break-words text-sm font-semibold tabular-nums min-[360px]:text-base sm:text-lg">{value}</p>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, LoaderCircle, Printer, Share2 } from "lucide-react";
+import { Download, LoaderCircle, Printer, QrCode, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   downloadLoanQrBlob,
@@ -16,6 +16,7 @@ export function LoanQrPanel({ loanId }: { loanId: string }) {
     null,
   );
   const [feedback, setFeedback] = useState("");
+  const [shownOnPhone, setShownOnPhone] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -164,7 +165,17 @@ export function LoanQrPanel({ loanId }: { loanId: string }) {
   }
 
   return (
-    <section className="mt-5 flex flex-col items-center gap-4 rounded-lg border border-[#dfe5ec] bg-[#f8fafc] p-5 sm:flex-row sm:items-center">
+    <>
+    <button
+      aria-expanded={shownOnPhone}
+      className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#cfd8e3] text-sm font-semibold text-[#1d4ed8] sm:hidden"
+      onClick={() => setShownOnPhone((shown) => !shown)}
+      type="button"
+    >
+      <QrCode aria-hidden="true" size={17} />
+      {shownOnPhone ? "Hide QR code" : "Show QR code"}
+    </button>
+    <section className={`mt-3 flex-col items-center gap-4 rounded-2xl border border-[#dfe5ec] bg-[#f8fafc] p-4 sm:mt-5 sm:flex sm:flex-row sm:rounded-lg sm:p-5 ${shownOnPhone ? "flex" : "hidden"}`}>
       <div className="shrink-0 rounded-lg border border-[#dfe5ec] bg-white p-2 shadow-sm">
         {qrDataUrl ? (
           // The QR data URL is generated locally from the authorized loan row.
@@ -189,12 +200,12 @@ export function LoanQrPanel({ loanId }: { loanId: string }) {
 
       <div className="text-center sm:text-left">
         <h3 className="text-base font-semibold text-[#15191f]">Loan QR code</h3>
-        <p className="mt-1 text-sm leading-5 text-[#657386]">
+        <p className="mt-1 hidden text-sm leading-5 text-[#657386] sm:block">
           Scan this code to identify the correct loan when collecting a payment.
         </p>
         <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
           <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#cfd8e3] bg-white px-3 text-xs font-semibold text-[#1d4ed8] transition hover:bg-[#eef4ff] disabled:cursor-not-allowed disabled:opacity-50"
+            className="hidden h-10 items-center justify-center gap-2 rounded-md border border-[#cfd8e3] bg-white px-3 text-xs font-semibold text-[#1d4ed8] transition hover:bg-[#eef4ff] disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex"
             disabled={!qrFile}
             onClick={() => qrFile && downloadLoanQrBlob(qrFile)}
             type="button"
@@ -216,7 +227,7 @@ export function LoanQrPanel({ loanId }: { loanId: string }) {
             {isPreparing ? "Preparing" : "Share QR"}
           </button>
           <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#cfd8e3] bg-white px-3 text-xs font-semibold text-[#1d4ed8] transition hover:bg-[#eef4ff] disabled:cursor-not-allowed disabled:opacity-50"
+            className="hidden h-10 items-center justify-center gap-2 rounded-md border border-[#cfd8e3] bg-white px-3 text-xs font-semibold text-[#1d4ed8] transition hover:bg-[#eef4ff] disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex"
             disabled={!qrFile || activeAction !== null}
             onClick={printQrCode}
             type="button"
@@ -236,5 +247,6 @@ export function LoanQrPanel({ loanId }: { loanId: string }) {
         ) : null}
       </div>
     </section>
+    </>
   );
 }

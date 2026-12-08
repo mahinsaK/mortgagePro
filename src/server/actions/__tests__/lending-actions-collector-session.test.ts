@@ -236,7 +236,7 @@ describe("collector writes", () => {
 
     expect(result).toEqual({
       status: "error",
-      message: "Collector password must be at least 8 characters.",
+      message: "Collector password must be 8 to 128 characters.",
     });
     expect(mocks.updateTenantDocument).not.toHaveBeenCalled();
   });

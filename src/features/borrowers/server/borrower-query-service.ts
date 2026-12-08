@@ -172,6 +172,36 @@ export async function getBorrowerProfileData(
   };
 }
 
+/** Loads only the tenant-validated borrower details, so they never wait on loans. */
+export async function getBorrowerHeaderData(borrowerId: string) {
+  const lender = await getPrimaryLender();
+
+  if (!lender) {
+    return { borrower: null, currency: "USD" };
+  }
+
+  const borrowers = await listTenantDocuments("borrowers", lender.id, [
+    Query.equal("$id", borrowerId),
+    Query.limit(1),
+    Query.select(["$id", "name", "business_name", "contact", "address", "status"]),
+  ]);
+  const borrower = borrowers.documents[0];
+
+  return {
+    borrower: borrower
+      ? {
+          id: borrower.$id,
+          name: String(borrower.name ?? ""),
+          businessName: String(borrower.business_name ?? ""),
+          contactInfo: String(borrower.contact ?? ""),
+          addressInfo: String(borrower.address ?? ""),
+          status: String(borrower.status ?? "active"),
+        }
+      : null,
+    currency: lender.currency,
+  };
+}
+
 /** Loads one tenant-validated page of loans for a borrower profile. */
 export async function getBorrowerLoansPageData(
   borrowerId: string,

@@ -20,6 +20,10 @@ export type LoanRow = {
   amount: string;
   amountValue: string;
   totalPaid: string;
+  /** Share already paid, 0 to 100. For the progress bar only. */
+  paidPercent: number;
+  /** Display cue: money still owing after the end date. */
+  pastEndDate: boolean;
   remainingAmount: string;
   interestRate: string;
   interestRateValue: string;

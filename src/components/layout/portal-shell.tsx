@@ -1,14 +1,24 @@
 "use client";
 
-import { Menu } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { CalendarDays, Menu } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { findSection } from "@/components/layout/portal-navigation";
 import { HeaderActions } from "@/components/layout/header-actions";
 import { MobileBottomNavigation } from "@/components/layout/mobile-bottom-navigation";
 import { PortalSidebar } from "@/components/layout/portal-sidebar";
+import {
+  getSystemTheme,
+  getThemeServerSnapshot,
+  getThemeSnapshot,
+  preferencesEvent,
+  subscribeToPreferences,
+  subscribeToSystemTheme,
+  type Theme,
+} from "@/components/layout/theme-preference";
 import { NotificationOwnerProvider } from "@/features/notifications/components/notification-owner-context";
 import { SessionKeepAlive } from "@/features/auth/components/session-keep-alive";
 
-type Theme = "light" | "dark";
 type SidebarState = "collapsed" | "expanded";
 type ShellLender = {
   companyName: string;
@@ -16,7 +26,6 @@ type ShellLender = {
   contactInfo: string;
   status: string;
 };
-const preferencesEvent = "mortgagepro-preferences-change";
 
 export function PortalShell({
   children,
@@ -32,23 +41,53 @@ export function PortalShell({
     getSidebarSnapshot,
     getSidebarServerSnapshot,
   );
-  const theme = useSyncExternalStore(
+  const themePreference = useSyncExternalStore(
     subscribeToPreferences,
     getThemeSnapshot,
     getThemeServerSnapshot,
   );
+  const systemTheme = useSyncExternalStore(subscribeToSystemTheme, getSystemTheme, getSystemThemeServerSnapshot);
+  const theme: Theme = themePreference === "system" ? systemTheme : themePreference;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const collapsed = sidebar === "collapsed";
+  const current = findSection(usePathname());
+  const section = current?.label ?? "Lender workspace";
+  const companyName = lender?.companyName ?? "MortgagePro";
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  function openMobileMenu() {
+    openerRef.current = document.activeElement as HTMLElement | null;
+    setMobileMenuOpen(true);
+  }
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    return () => {
+      document.documentElement.dataset.theme = "light";
+    };
   }, [theme]);
 
   useEffect(() => {
-    document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
+    if (!mobileMenuOpen) return;
+
+    const close = () => setMobileMenuOpen(false);
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) close();
+    };
+    // A wider window shows the sidebar permanently; the page must not stay inert.
+    const desktop = window.matchMedia("(min-width: 1024px)");
+
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+    document.addEventListener("keydown", closeOnEscape);
+    desktop.addEventListener("change", close);
 
     return () => {
       document.body.style.overflow = "";
+      document.removeEventListener("keydown", closeOnEscape);
+      desktop.removeEventListener("change", close);
+      openerRef.current?.focus();
     };
   }, [mobileMenuOpen]);
 
@@ -60,30 +99,29 @@ export function PortalShell({
     window.dispatchEvent(new Event(preferencesEvent));
   }
 
-  function toggleTheme() {
-    const next = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    window.localStorage.setItem("mortgagepro-theme", next);
-    window.dispatchEvent(new Event(preferencesEvent));
-  }
-
   return (
     <NotificationOwnerProvider
       key={notificationOwnerKey}
       ownerKey={notificationOwnerKey}
     >
       <SessionKeepAlive kind="lender" />
-      <div className="min-h-[100dvh] overflow-x-clip bg-[#f6f7f9] text-[#15191f]">
+      <div className="portal-shell min-h-[100dvh] overflow-x-clip text-[#15191f]">
+      <a
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[var(--mp-action)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        href="#main-content"
+        inert={mobileMenuOpen}
+      >
+        Skip to content
+      </a>
       {mobileMenuOpen ? (
-        <button
-          aria-label="Close navigation menu"
-        className="fixed inset-0 z-30 bg-black/40 backdrop-blur-[1px] lg:hidden"
-          data-no-press-feedback
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-[1px] lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
-          type="button"
         />
       ) : null}
       <PortalSidebar
+        closeButtonRef={closeButtonRef}
         collapsed={collapsed}
         mobileOpen={mobileMenuOpen}
         onMobileClose={() => setMobileMenuOpen(false)}
@@ -93,65 +131,57 @@ export function PortalShell({
         className={`min-h-screen transition-[padding] duration-200 ${
           collapsed ? "lg:pl-20" : "lg:pl-64"
         }`}
+        inert={mobileMenuOpen}
       >
-        <header className="portal-topbar sticky top-0 z-20 border-b border-[#dfe5ec] backdrop-blur">
-          <div className="mx-auto flex min-h-16 max-w-[var(--mp-page-max)] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:min-h-20 lg:gap-4 lg:px-8">
+        <header className="portal-topbar sticky top-0 z-20 border-b border-[var(--mp-border)] backdrop-blur">
+          <div className="mx-auto flex min-h-16 lg:min-h-20 max-w-[var(--mp-page-max)] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:gap-4 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 aria-label="Open navigation menu"
-                className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#cfd8e3] bg-white text-[#2d3745] shadow-sm transition hover:bg-[#f8fafc] lg:hidden"
-                onClick={() => setMobileMenuOpen(true)}
+                className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[var(--mp-border)] bg-[var(--mp-surface)] text-[var(--foreground)] transition hover:bg-[var(--mp-surface-muted)] lg:hidden"
+                onClick={openMobileMenu}
                 type="button"
               >
                 <Menu aria-hidden="true" size={20} />
               </button>
               <div className="min-w-0">
-                <p className="truncate text-xs font-medium text-[#657386] lg:text-sm">
-                  {lender?.companyName ?? "MortgagePro"}
-                </p>
-                <p className="mt-0.5 truncate text-base font-semibold lg:mt-1 lg:text-xl">
-                  {lender?.status === "active" ? "Active lender" : "Lender"}
-                </p>
+                <p className="truncate text-base font-semibold text-[var(--foreground)]">{section}</p>
+                <p className="truncate text-xs text-[var(--mp-muted)] lg:hidden">{companyName}</p>
+                <p className="hidden truncate text-sm text-[var(--mp-muted)] lg:block">{current?.description ? `${companyName} · ${current.description}` : companyName}</p>
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-2 lg:gap-3">
-              <p className="hidden text-sm text-[#657386] sm:block">
-                {lender?.email}
+            <div className="flex shrink-0 items-center gap-2 lg:gap-4">
+              <p className="hidden items-center gap-2 text-sm text-[var(--mp-muted)] md:flex">
+                <CalendarDays aria-hidden="true" size={17} />
+                <time suppressHydrationWarning>{formatToday()}</time>
               </p>
-              <HeaderActions
-                lender={lender}
-                onToggleTheme={toggleTheme}
-                theme={theme}
-              />
+              <HeaderActions lender={lender} />
             </div>
           </div>
         </header>
-        <main className="portal-content mx-auto w-full max-w-[var(--mp-page-max)] px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-6 lg:px-8 lg:py-8">
+        <main id="main-content" tabIndex={-1} className="portal-content outline-none mx-auto w-full max-w-[var(--mp-page-max)] px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>
-      <MobileBottomNavigation onOpenMenu={() => setMobileMenuOpen(true)} />
+      <div inert={mobileMenuOpen}>
+        <MobileBottomNavigation onOpenMenu={openMobileMenu} />
+      </div>
       </div>
     </NotificationOwnerProvider>
   );
 }
 
-function subscribeToPreferences(callback: () => void) {
-  window.addEventListener("storage", callback);
-  window.addEventListener(preferencesEvent, callback);
-
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener(preferencesEvent, callback);
-  };
+function formatToday() {
+  return new Intl.DateTimeFormat("en-US", {
+    day: "2-digit",
+    month: "short",
+    timeZone: "Asia/Colombo",
+    weekday: "short",
+    year: "numeric",
+  }).format(new Date());
 }
 
-function getThemeSnapshot(): Theme {
-  const savedTheme = window.localStorage.getItem("mortgagepro-theme");
-  return savedTheme === "dark" || savedTheme === "light" ? savedTheme : "light";
-}
-
-function getThemeServerSnapshot(): Theme {
+function getSystemThemeServerSnapshot(): Theme {
   return "light";
 }
 

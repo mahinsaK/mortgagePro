@@ -1,7 +1,12 @@
-import { getLenderDashboardData } from "@/features/dashboard/server/dashboard-service";
-import { DashboardDateTime } from "@/features/dashboard/components/dashboard-date-time";
+import type { Metadata } from "next";
+import { colomboToday } from "@/shared/loan-dates";
+import { PageSection } from "@/components/ui/page-section";
+import { CardSkeletons, ListSkeleton } from "@/components/ui/section-skeletons";
+import { getLenderDashboardLoansData, getLenderDashboardStatsData } from "@/features/dashboard/server/dashboard-service";
 import { LenderDashboardLoansPanel } from "@/features/dashboard/components/lender-dashboard-loans-panel";
 import { LenderDashboardStats } from "@/features/dashboard/components/lender-dashboard-stats";
+
+export const metadata: Metadata = { title: "Dashboard | MortgagePro" };
 
 export const dynamic = "force-dynamic";
 
@@ -12,46 +17,40 @@ export default async function LenderDashboardPage({
   searchParams: Promise<{ page?: string; q?: string }>;
 }) {
   const { q } = await searchParams;
-  const dashboard = await getLenderDashboardData({
-    page: 1,
-    query: q,
-  });
-  const now = new Date();
-  const today = toColomboDateInputValue(now);
+  const today = colomboToday();
 
   return (
     <div>
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:mb-8">
-        <div>
-          <p className="text-sm font-medium text-[#657386]">Dashboard</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">
-            Business overview
-          </h1>
-        </div>
-        <DashboardDateTime initialIso={now.toISOString()} />
-      </div>
+      <h1 className="sr-only">Business overview</h1>
 
-      <LenderDashboardStats
-        stats={dashboard.stats}
-        today={today}
-      />
+      <PageSection
+        errorClassName="mb-6"
+        errorTitle="Business totals could not load"
+        fallback={
+          <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <CardSkeletons count={4} label="Loading business totals…" />
+          </div>
+        }
+      >
+        <DashboardStatsSection today={today} />
+      </PageSection>
 
-      <LenderDashboardLoansPanel
-        initialPage={{ items: dashboard.loans, pageInfo: dashboard.pageInfo }}
-        initialQuery={q ?? ""}
-      />
+      <PageSection
+        errorTitle="Recent loans could not load"
+        fallback={<ListSkeleton label="Loading recent loans…" title="Loans" />}
+      >
+        <DashboardLoansSection query={q ?? ""} />
+      </PageSection>
     </div>
   );
 }
 
-function toColomboDateInputValue(date: Date) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone: "Asia/Colombo",
-    year: "numeric",
-  }).formatToParts(date);
-  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+async function DashboardStatsSection({ today }: { today: string }) {
+  const stats = await getLenderDashboardStatsData();
+  return <LenderDashboardStats stats={stats} today={today} />;
+}
 
-  return `${value.year}-${value.month}-${value.day}`;
+async function DashboardLoansSection({ query }: { query: string }) {
+  const dashboard = await getLenderDashboardLoansData({ page: 1, query });
+  return <LenderDashboardLoansPanel initialPage={{ items: dashboard.loans, pageInfo: dashboard.pageInfo }} initialQuery={query} />;
 }

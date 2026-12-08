@@ -9,14 +9,14 @@ import {
 export const metadata: Metadata = {
   title: "Privacy policy | MortgagePro",
   description:
-    "How MortgagePro stores and protects lender, borrower, collector, and SMS notification data.",
+    "How MortgagePro uses information to provide its lending workspace.",
 };
 
 export default function PrivacyPage() {
   return (
     <PublicAuthShell secondaryAction={<LenderAccessLink />} wide>
       <AuthPageHeader
-        description="Summary of how workspace data is handled inside MortgagePro."
+        description="How we use information to provide and protect your workspace."
         eyebrow="Privacy"
         title="Privacy policy"
       />
@@ -24,36 +24,46 @@ export default function PrivacyPage() {
       <div className="mt-6 space-y-5 text-sm leading-6 text-[var(--mp-muted)]">
         <section>
           <h2 className="title-3 text-[var(--foreground)]">
-            Workspace and tenant separation
+            Information in the workspace
           </h2>
           <p className="mt-2">
-            MortgagePro stores lender profiles, borrower records, loans,
-            repayments, collector credentials, and SMS logs in server side
-            Appwrite collections scoped strictly to each authenticated lender
-            workspace.
+            Lenders add borrower details, loan terms, payment records, and
+            collector information. MortgagePro uses these records to show the
+            lender&apos;s work and support daily lending tasks.
           </p>
         </section>
 
         <section>
           <h2 className="title-3 text-[var(--foreground)]">
-            Authentication and session cookies
+            Access to your workspace
           </h2>
           <p className="mt-2">
-            Lender sessions use HTTP only session cookies and optional Google
-            sign in for already approved accounts. Collector passwords are
-            stored as salted scrypt hashes and validated on the server.
+            Account information is used to sign people in and give them access
+            to the right workspace. Lenders manage access for their collectors.
+            We use sign-in cookies to keep users signed in.
           </p>
         </section>
 
         <section>
           <h2 className="title-3 text-[var(--foreground)]">
-            SMS notifications
+            Messages and service providers
           </h2>
           <p className="mt-2">
-            When a lender sends borrower SMS notifications, recipient numbers
-            and message text are transmitted to the configured TextLK gateway.
-            Send logs store sanitized batch summaries rather than raw secret
-            credentials.
+            When a lender sends a borrower message, the recipient&apos;s number
+            and message are shared with a delivery service so the message can
+            be sent. Other service providers help us operate MortgagePro.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="title-3 text-[var(--foreground)]">
+            Questions about borrower records
+          </h2>
+          <p className="mt-2">
+            The lender who manages a borrower record is responsible for keeping
+            it accurate and deciding when to contact that borrower. For a
+            question about a record or message, contact the lender that manages
+            it.
           </p>
         </section>
       </div>

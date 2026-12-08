@@ -1,15 +1,18 @@
 "use client";
 
 import { LoaderCircle, Search, Send, Users, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   sendAllBorrowersSmsAction,
   sendSelectedSmsAction,
 } from "@/features/sms/server/sms-actions";
-import { analyzeSmsMessage } from "@/features/sms/domain/policy";
+import {
+  analyzeSmsMessage,
+  MAX_SMS_MESSAGE_CHARACTERS,
+} from "@/features/sms/domain/policy";
 import type { SmsManagementData } from "@/features/sms/server/sms-management-service";
 import { PhoneInput } from "@/components/forms/phone-input";
-import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
+import { Select } from "@/components/ui/select";
 import { sanitizePhoneNumberDraft } from "@/shared/phone-number";
 import { SmsAccountPanel } from "./sms-account-panel";
 import { SmsTemplateManager } from "./sms-template-manager";
@@ -18,6 +21,7 @@ import {
   SmsUsageDashboard,
   type SmsReportingData,
 } from "./sms-usage-dashboard";
+import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 
 type Recipient = {
   id: string;
@@ -62,13 +66,30 @@ export function SmsWorkbench({
     () => JSON.stringify(selectedRecipients),
     [selectedRecipients],
   );
+  const messageRef = useRef<HTMLTextAreaElement>(null);
   const messageAnalysis = analyzeSmsMessage(messageText);
-  const sendingEnabled = Boolean(
-    management?.account?.status === "active" &&
-      management.activeSender &&
-      reporting &&
-      reporting.current.remainingUnits > 0,
-  );
+  const remainingUnits = reporting?.current.remainingUnits ?? 0;
+  const unavailableReason = sendingUnavailableReason(management, reporting);
+  const sendingEnabled = !unavailableReason;
+  const hasMessage = Boolean(messageText.trim());
+  // Only the automatic payment message fills these in; sent by hand they arrive as typed.
+  const hasPlaceholders = /{{|}}/.test(messageText);
+  const selectedCount = selectedRecipients.length;
+  const selectedUnits = messageAnalysis.units * selectedCount;
+  const overQuota = sendingEnabled && selectedUnits > remainingUnits;
+  const canSend = sendingEnabled && hasMessage && !hasPlaceholders;
+  const sendHint = !sendingEnabled || hasPlaceholders || overQuota
+    ? ""
+    : !hasMessage
+      ? "Type a message to send."
+      : selectedCount === 0
+        ? "Add a recipient to use Send selected."
+        : "";
+
+  function applyTemplate(message: string) {
+    setMessageText(message);
+    messageRef.current?.focus();
+  }
 
   async function searchBorrowers() {
     const query = searchQuery.trim();
@@ -159,29 +180,39 @@ export function SmsWorkbench({
     <div className="grid gap-4 md:gap-5">
       <StatusBanner count={count} message={message} phone={phone} status={status} />
       {reporting ? (
-        <div>
-          <button
-            aria-controls="sms-usage-history"
-            aria-expanded={usageVisible}
-            className="inline-flex h-10 items-center justify-center rounded-md border border-[#cfd8e3] bg-white px-4 text-sm font-semibold text-[#2d3745] shadow-sm transition hover:bg-[#f8fafc]"
-            onClick={() => setUsageVisible((current) => !current)}
-            type="button"
-          >
-            {usageVisible ? "Hide usage" : "Check usage"}
-          </button>
+        <section aria-label="SMS balance" className="portal-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-base font-semibold">
+                {remainingUnits.toLocaleString("en-US")} SMS units left this month
+              </p>
+              {management?.activeSender ? (
+                <p className="mt-0.5 text-sm text-[var(--mp-muted)]">
+                  Sent as {management.activeSender.senderId}
+                </p>
+              ) : null}
+            </div>
+            <button
+              aria-controls="sms-usage-history"
+              aria-expanded={usageVisible}
+              className="inline-flex min-h-11 items-center justify-center rounded-md border border-[#cfd8e3] bg-white px-4 text-sm font-semibold text-[#2d3745] transition hover:bg-[#f8fafc]"
+              onClick={() => setUsageVisible((current) => !current)}
+              type="button"
+            >
+              {usageVisible ? "Hide usage" : "Check usage"}
+            </button>
+          </div>
           {usageVisible ? (
             <div className="mt-4 grid gap-4" id="sms-usage-history">
               <SmsUsageDashboard data={reporting} />
               <SmsRecentBatches batches={reporting.latestBatches} />
             </div>
           ) : null}
-        </div>
+        </section>
       ) : null}
-      {!sendingEnabled ? (
+      {unavailableReason ? (
         <div className="rounded-md border border-[#fed7aa] bg-[#fff7ed] px-4 py-3 text-sm font-medium text-[#9a3412]">
-          Sending is unavailable until the account is active, a sender ID is
-          approved, and monthly quota remains. You can still manage templates
-          and review history.
+          {unavailableReason} You can still manage templates and review history.
         </div>
       ) : null}
       <div
@@ -193,15 +224,14 @@ export function SmsWorkbench({
       >
         <section className="portal-card p-4">
           <div className="mb-4">
-            <p className="text-sm font-medium text-[#657386]">Selected SMS</p>
-            <h2 className="mt-1 text-lg font-semibold">Message recipients</h2>
+            <h2 className="text-lg font-semibold">1. Recipients</h2>
           </div>
 
           <div className="grid gap-4">
             <div className="grid gap-4 lg:grid-cols-2">
-              <label className="text-sm font-medium text-[#2d3745]">
-                Search borrowers
-                <div className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+              <div className="text-sm font-medium text-[#2d3745]">
+                <label htmlFor="sms-borrower-search">Search borrowers</label>
+                <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
                   <div className="flex h-10 flex-1 items-center rounded-md border border-[#cfd8e3] px-3 transition focus-within:border-[#1d4ed8] focus-within:ring-2 focus-within:ring-[#dbeafe]">
                     <Search
                       aria-hidden="true"
@@ -209,7 +239,8 @@ export function SmsWorkbench({
                       size={18}
                     />
                     <input
-                      className="h-full w-full border-0 bg-transparent text-sm outline-none"
+                      className="h-full w-full min-w-0 border-0 bg-transparent text-sm outline-none"
+                      id="sms-borrower-search"
                       onChange={(event) => setSearchQuery(event.target.value)}
                       onKeyDown={(event) => {
                         if (event.key === "Enter") {
@@ -217,7 +248,7 @@ export function SmsWorkbench({
                           void searchBorrowers();
                         }
                       }}
-                      placeholder="Borrower name or contact number"
+                      placeholder="Name or phone"
                       type="search"
                       value={searchQuery}
                     />
@@ -241,12 +272,13 @@ export function SmsWorkbench({
                     ) : "Search"}
                   </button>
                 </div>
-              </label>
+              </div>
 
-              <label className="text-sm font-medium text-[#2d3745]">
-                Add a custom phone number
-                <div className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+              <div className="text-sm font-medium text-[#2d3745]">
+                <label htmlFor="sms-custom-number">Add a custom phone number</label>
+                <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
                   <PhoneInput
+                    id="sms-custom-number"
                     className="h-10 min-w-0 flex-1 rounded-md border border-[#cfd8e3] px-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"
                     onChange={(event) => {
                       setCustomNumber(sanitizePhoneNumberDraft(event.target.value));
@@ -274,7 +306,7 @@ export function SmsWorkbench({
                     {customNumberError}
                   </span>
                 ) : null}
-              </label>
+              </div>
             </div>
 
             <SearchResults
@@ -286,6 +318,7 @@ export function SmsWorkbench({
             />
 
             <SelectedRecipients
+              onClear={() => setSelectedRecipients([])}
               onRemove={removeRecipient}
               recipients={selectedRecipients}
             />
@@ -309,52 +342,87 @@ export function SmsWorkbench({
                 type="hidden"
                 value={requestIds?.all ?? ""}
               />
+              <h2 className="border-t border-[var(--mp-border)] pt-4 text-lg font-semibold">2. Message</h2>
+              {management?.templates.length ? (
+                <Select
+                  label="Use a saved template"
+                  onValueChange={(id) => {
+                    const template = management.templates.find((item) => item.id === id);
+                    if (template) setMessageText(template.message);
+                  }}
+                  options={[
+                    { value: "", label: "Choose a template" },
+                    ...management.templates.map((template) => ({ value: template.id, label: template.name })),
+                  ]}
+                  value=""
+                />
+              ) : null}
               <label className="text-sm font-medium text-[#2d3745]">
                 Message
                 <textarea
-                  className="mt-2 min-h-28 w-full resize-y rounded-md border border-[#cfd8e3] px-3 py-3 text-sm outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe]"
-                  maxLength={480}
+                  aria-describedby="sms-message-count"
+                  className="mt-2 min-h-28 w-full resize-y rounded-md border border-[#cfd8e3] px-3 py-3 text-base outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#dbeafe] sm:text-sm"
+                  maxLength={MAX_SMS_MESSAGE_CHARACTERS}
                   name="message"
                   onChange={(event) => setMessageText(event.target.value)}
                   placeholder="Type the customer message"
+                  ref={messageRef}
                   required
                   value={messageText}
                 />
               </label>
-              <p className="text-xs font-medium text-[#657386]">
-                {messageAnalysis.characterCount} characters ·{" "}
-                {messageAnalysis.encoding} · {messageAnalysis.units} unit
-                {messageAnalysis.units === 1 ? "" : "s"} per recipient ·{" "}
-                {messageAnalysis.units * selectedRecipients.length} units for
-                the selected list
+              <p className="-mt-2 text-xs font-medium text-[var(--mp-muted)]" id="sms-message-count">
+                {hasMessage ? (
+                  <>
+                    {messageAnalysis.characterCount} of {MAX_SMS_MESSAGE_CHARACTERS} characters ·{" "}
+                    {plural(messageAnalysis.units, "unit")} per recipient ·{" "}
+                    {plural(selectedUnits, "unit")} for the selected list
+                    {messageAnalysis.encoding === "Unicode"
+                      ? ". Sinhala, Tamil or special characters fit fewer letters in each unit."
+                      : ""}
+                  </>
+                ) : (
+                  `Up to ${MAX_SMS_MESSAGE_CHARACTERS} characters.`
+                )}
               </p>
-              <div className="grid gap-2 sm:flex sm:flex-wrap sm:justify-end">
-                <PendingSubmitButton
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#cfd8e3] px-4 text-sm font-semibold text-[#2d3745] transition hover:bg-[#f8fafc] disabled:cursor-not-allowed disabled:text-[#9aa6b2]"
-                  disabled={!messageText.trim() || !sendingEnabled}
+              {hasPlaceholders ? (
+                <p className="rounded-md border border-[#fed7aa] bg-[#fff7ed] px-3 py-2 text-sm font-medium text-[#9a3412]" role="alert">
+                  Replace the words in {"{{ }}"} before sending. They are filled in only for automatic payment messages.
+                </p>
+              ) : null}
+              {overQuota ? (
+                <p className="rounded-md border border-[#fed7aa] bg-[#fff7ed] px-3 py-2 text-sm font-medium text-[#9a3412]" role="alert">
+                  This needs {plural(selectedUnits, "unit")} but only {remainingUnits.toLocaleString("en-US")} are left.
+                </p>
+              ) : null}
+              <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
+                {sendHint ? (
+                  <p className="text-sm text-[var(--mp-muted)] sm:mr-auto">{sendHint}</p>
+                ) : null}
+                <ConfirmSubmitButton
+                  confirmLabel="Send to all"
+                  confirmMessage={`The message goes to every borrower with a phone number, including inactive borrowers. It uses ${plural(messageAnalysis.units, "unit")} for each one; you have ${remainingUnits.toLocaleString("en-US")} left. A sent SMS can't be recalled.`}
+                  confirmTitle="Send to all borrowers?"
+                  className="order-last inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#cfd8e3] px-4 text-sm font-semibold text-[#2d3745] transition hover:bg-[#f8fafc] disabled:cursor-not-allowed disabled:opacity-50 sm:order-none"
+                  disabled={!canSend}
                   formAction={sendAllBorrowersSmsAction}
-                  onClick={(event) => {
-                    if (!confirm("Send this SMS to all borrowers?")) {
-                      event.preventDefault();
-                    }
-                  }}
                   pendingLabel="Sending to all…"
-                  title="Sends this message to every borrower under this lender account."
                 >
                   <Users aria-hidden="true" size={17} />
                   Send all borrowers
-                </PendingSubmitButton>
-                <PendingSubmitButton
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#15191f] px-5 text-sm font-semibold text-white transition hover:bg-[#2d3745] disabled:cursor-not-allowed disabled:bg-[#9aa6b2]"
-                  disabled={
-                    selectedRecipients.length === 0 || !messageText.trim()
-                    || !sendingEnabled
-                  }
+                </ConfirmSubmitButton>
+                <ConfirmSubmitButton
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[var(--mp-action)] px-5 text-sm font-semibold text-white transition hover:bg-[var(--mp-action-hover)] disabled:cursor-not-allowed disabled:bg-[#9aa6b2]"
+                  confirmLabel="Send SMS"
+                  confirmMessage={`This uses ${plural(selectedUnits, "unit")} of the ${remainingUnits.toLocaleString("en-US")} you have left. A sent SMS can't be recalled.`}
+                  confirmTitle={`Send to ${plural(selectedCount, "recipient")}?`}
+                  confirmTone="primary"
+                  disabled={!canSend || selectedCount === 0 || overQuota}
                   pendingLabel="Sending selected…"
                 >
                   <Send aria-hidden="true" size={17} />
-                  Send selected
-                </PendingSubmitButton>
+                  Send selected{selectedCount > 0 ? ` (${selectedCount})` : ""}
+                </ConfirmSubmitButton>
               </div>
             </form>
           </div>
@@ -363,7 +431,7 @@ export function SmsWorkbench({
         {management ? (
           <div className="min-h-0 xl:relative">
             <SmsTemplateManager
-              onSelect={setMessageText}
+              onSelect={applyTemplate}
               templates={management.templates}
             />
           </div>
@@ -448,9 +516,11 @@ function SearchResults({
 }
 
 function SelectedRecipients({
+  onClear,
   onRemove,
   recipients,
 }: {
+  onClear: () => void;
   onRemove: (recipientId: string) => void;
   recipients: Recipient[];
 }) {
@@ -460,14 +530,19 @@ function SelectedRecipients({
         <p className="text-sm font-semibold text-[#2d3745]">
           Selected recipients
         </p>
-        <span className="text-xs font-semibold text-[#657386]">
-          {recipients.length}
-        </span>
+        <div className="flex items-center gap-3 text-xs font-semibold text-[#657386]">
+          <span>{recipients.length}</span>
+          {recipients.length > 1 ? (
+            <button className="min-h-8 rounded px-1 text-[#1d4ed8] hover:underline" onClick={onClear} type="button">
+              Clear all
+            </button>
+          ) : null}
+        </div>
       </div>
       <div className="flex flex-wrap gap-2">
         {recipients.map((recipient) => (
           <span
-            className="inline-flex h-8 items-center gap-2 rounded-md border border-[#cfd8e3] bg-white px-2.5 text-xs font-semibold text-[#2d3745]"
+            className="inline-flex min-h-9 max-w-full items-center gap-1 break-all rounded-md border border-[#cfd8e3] bg-white pl-2.5 pr-1 text-xs font-semibold text-[#2d3745]"
             key={recipient.id}
           >
             {recipient.name === "Custom number"
@@ -475,7 +550,7 @@ function SelectedRecipients({
               : `${recipient.name || "Recipient"} · ${recipient.phoneNumber}`}
             <button
               aria-label={`Remove ${recipient.name || recipient.phoneNumber}`}
-              className="text-[#657386] transition hover:text-[#b91c1c]"
+              className="flex size-8 shrink-0 items-center justify-center rounded text-[#657386] transition hover:text-[#b91c1c]"
               onClick={() => onRemove(recipient.id)}
               type="button"
             >
@@ -491,6 +566,22 @@ function SelectedRecipients({
   );
 }
 
+function plural(count: number, word: string) {
+  return `${count.toLocaleString("en-US")} ${word}${count === 1 ? "" : "s"}`;
+}
+
+/** Why sending is switched off, or an empty string when it is not. */
+function sendingUnavailableReason(
+  management: SmsManagementData | null | undefined,
+  reporting: SmsReportingData | null | undefined,
+) {
+  if (management?.account?.status === "suspended") return "SMS sending is suspended for this account.";
+  if (management?.account?.status !== "active") return "SMS is not active for this account yet.";
+  if (!management.activeSender) return "Sending starts after a sender ID is approved.";
+  if (!reporting || reporting.current.remainingUnits <= 0) return "No SMS units are left this month.";
+  return "";
+}
+
 function phoneIdentity(value: string) {
   return value.replace(/\D/g, "");
 }
@@ -498,7 +589,7 @@ function phoneIdentity(value: string) {
 function StatusBanner({ count, message, phone, status }: SmsWorkbenchProps) {
   if (status === "sent") {
     return (
-      <div className="rounded-md border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm font-medium text-[#166534]">
+      <div className="rounded-md border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm font-medium text-[#166534]" role="status">
         Sent {count || "1"} SMS{count === "1" ? "" : " messages"}
         {phone ? `, first to ${phone}` : ""}.
       </div>
@@ -515,7 +606,7 @@ function StatusBanner({ count, message, phone, status }: SmsWorkbenchProps) {
 
   if (status === "error") {
     return (
-      <div className="rounded-md border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm font-medium text-[#991b1b]">
+      <div className="rounded-md border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm font-medium text-[#991b1b]" role="alert">
         {message || "SMS could not be sent."}
       </div>
     );

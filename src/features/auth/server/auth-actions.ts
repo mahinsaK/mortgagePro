@@ -27,7 +27,7 @@ import {
 } from "@/server/services/authentication-rate-limit-service";
 import { recordSecurityEvent } from "@/server/services/security-event-service";
 import { appwriteServerConfig } from "@/server/appwrite/config";
-import { normalizeOptionalPhoneNumber } from "@/shared/phone-number";
+import { normalizeRequiredPhoneNumber } from "@/shared/phone-number";
 
 const authController = new AuthController();
 
@@ -194,12 +194,25 @@ export async function registerLenderAction(formData: FormData) {
 
   const password = result.data.password;
   const confirmPassword = readRequired(formData, "confirmPassword");
+  const address = readOptional(formData, "address");
 
-  if (password.length < 8) {
+  if (result.data.companyName.length < 2 || result.data.companyName.length > 100) {
+    redirectWithAuthStatus("/auth/register", "error", "Company name must be 2 to 100 characters.");
+  }
+
+  if (result.data.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result.data.email)) {
+    redirectWithAuthStatus("/auth/register", "error", "Enter a valid business email address.");
+  }
+
+  if (address.length > 200) {
+    redirectWithAuthStatus("/auth/register", "error", "Business address must be 200 characters or fewer.");
+  }
+
+  if (password.length < 8 || password.length > 128) {
     redirectWithAuthStatus(
       "/auth/register",
       "error",
-      "Password must be at least 8 characters.",
+      "Password must be 8 to 128 characters.",
     );
   }
 
@@ -213,7 +226,7 @@ export async function registerLenderAction(formData: FormData) {
 
   let phone: string;
   try {
-    phone = normalizeOptionalPhoneNumber(readOptional(formData, "phone"));
+    phone = normalizeRequiredPhoneNumber(readOptional(formData, "phone"), "Contact phone");
   } catch (error) {
     redirectWithAuthStatus(
       "/auth/register",
@@ -274,10 +287,10 @@ export async function registerLenderAction(formData: FormData) {
         email: result.data.email,
         contact_info: JSON.stringify({
           phone,
-          address: readOptional(formData, "address"),
+          address,
         }),
         status: "inactive",
-        currency: "USD",
+        currency: "LKR",
         created_at: new Date().toISOString(),
       },
     });
@@ -305,7 +318,7 @@ export async function registerLenderAction(formData: FormData) {
     headers: requestHeaders,
   });
   redirectWithAuthStatus(
-    "/auth/login",
+    "/auth/register?request=received",
     "success",
     "Registration received. Your account is awaiting approval.",
   );

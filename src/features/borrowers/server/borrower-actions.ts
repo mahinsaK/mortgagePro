@@ -7,17 +7,30 @@ import { createBorrowerSearchText, createLoanSearchText } from "@/server/service
 import { createTenantDocument, deleteTenantDocument, listTenantDocuments, requireTenantDocument, updateTenantDocument } from "@/server/services/tenant-data-service";
 import { createDocumentId, getRequiredLender, readOptional, readPhone, readRequired, readStatus } from "@/server/actions/lending-action-helpers";
 
-export async function createBorrowerAction(formData: FormData) {
+export async function createBorrowerAction(
+  _previousState: { error: string },
+  formData: FormData,
+): Promise<{ error: string }> {
   const lender = await getRequiredLender();
+  const name = readOptional(formData, "name");
+  const businessName = readOptional(formData, "business_name");
+  const address = readOptional(formData, "address");
+  const validationError = borrowerTextError(name, businessName, address);
+  if (validationError) return { error: validationError };
+
+  let contact: string;
+  try {
+    contact = readPhone(formData);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Phone number is invalid." };
+  }
+
   const borrowerId = createDocumentId("borrower");
   const now = new Date().toISOString();
-  const name = readRequired(formData, "name");
-  const contact = readPhone(formData);
-  const address = readOptional(formData, "address");
 
   await createTenantDocument("borrowers", lender.id, borrowerId, {
     name,
-    business_name: readOptional(formData, "business_name"),
+    business_name: businessName,
     contact,
     address,
     search_text: createBorrowerSearchText({
@@ -39,10 +52,13 @@ export async function updateBorrowerAction(formData: FormData) {
   const contact = readPhone(formData);
   const address = readOptional(formData, "address");
   const name = readRequired(formData, "name");
+  const businessName = readOptional(formData, "business_name");
+  const validationError = borrowerTextError(name, businessName, address);
+  if (validationError) throw new Error(validationError);
 
   await updateTenantDocument("borrowers", lender.id, borrowerId, {
     name,
-    business_name: readOptional(formData, "business_name"),
+    business_name: businessName,
     contact,
     address,
     search_text: createBorrowerSearchText({
@@ -60,41 +76,37 @@ export async function updateBorrowerAction(formData: FormData) {
   revalidatePath("/dashboard/lender");
 }
 
-export async function deleteBorrowerAction(formData: FormData) {
+function borrowerTextError(name: string, businessName: string, address: string) {
+  if (name.length < 2 || name.length > 100) return "Borrower name must be 2 to 100 characters.";
+  if (businessName.length > 100) return "Business name must be 100 characters or fewer.";
+  if (address.length > 200) return "Address must be 200 characters or fewer.";
+  return "";
+}
+
+/** Deletes a borrower only when no loan refers to them, so loan and payment history stays. */
+export async function deleteBorrowerAction(
+  _previousState: { error: string },
+  formData: FormData,
+) {
   const lender = await getRequiredLender();
   const borrowerId = readRequired(formData, "borrower_id");
   await requireTenantDocument("borrowers", lender.id, borrowerId);
   const loans = await listTenantDocuments("loans", lender.id, [
     Query.equal("borrower_id", borrowerId),
-    Query.limit(5000),
+    Query.limit(1),
     Query.select(["$id"]),
   ]);
-  const loanIds = loans.documents.map((loan) => loan.$id);
 
-  if (loanIds.length > 0) {
-    const payments = await listTenantDocuments("payments", lender.id, [
-      Query.equal("loan_id", loanIds),
-      Query.limit(5000),
-      Query.select(["$id"]),
-    ]);
-
-    await Promise.all(
-      payments.documents.map((payment) =>
-        deleteTenantDocument("payments", lender.id, payment.$id),
-      ),
-    );
-    await Promise.all(
-      loanIds.map((loanId) =>
-        deleteTenantDocument("loans", lender.id, loanId),
-      ),
-    );
+  if (loans.documents.length > 0) {
+    return {
+      error:
+        "This borrower has loans and can't be deleted. Edit them and set the status to Inactive instead.",
+    };
   }
 
   await deleteTenantDocument("borrowers", lender.id, borrowerId);
 
   revalidatePath("/borrowers");
-  revalidatePath("/loans");
-  revalidatePath("/payments");
   revalidatePath("/dashboard/lender");
   redirect("/borrowers");
 }

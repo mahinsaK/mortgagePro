@@ -2,13 +2,21 @@
   --mp-surface: #ffffff;
   --mp-surface-muted: #f8fafc;
   --mp-border: #dfe5ec;
-  --mp-muted: #657386;
+  --mp-muted: #5b6879;
   --mp-primary: #2563eb;
+  --mp-action: #2563eb;
+  --mp-action-hover: #1d4ed8;
   --mp-primary-strong: #1d4ed8;
   --mp-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05), 0 8px 24px rgb(15 23 42 / 0.04);
   --mp-card-surface: #ffffff;
   --mp-card-border: #e4eaf2;
   --mp-card-shadow: 0 14px 38px rgb(25 49 99 / 0.07), 0 2px 7px rgb(25 49 99 / 0.035);
+  --mp-portal-background: #f4f7ff;
+  --mp-nav-active: #e8f0ff;
+  --mp-nav-solid: #2563eb;
+  --mp-signout-hover: #fef2f2;
+  --mp-signout-text: #b91c1c;
+  --mp-row-hover: #f3f7ff;
 }
 
 :root[data-theme="dark"] {
@@ -24,6 +32,20 @@
   --mp-card-surface: #171d24;
   --mp-card-border: #344151;
   --mp-card-shadow: 0 14px 38px rgb(0 0 0 / 0.22), 0 2px 7px rgb(0 0 0 / 0.12);
+  --mp-portal-background: #101419;
+  --mp-nav-active: #203754;
+  --mp-signout-hover: #3a242b;
+  --mp-signout-text: #fda4af;
+  --mp-row-hover: #202a35;
+}
+
+.portal-shell {
+  background-color: var(--mp-portal-background);
+  background-image: radial-gradient(circle at 90% 0%, rgb(219 234 254 / 0.55), transparent 34rem);
+}
+
+:root[data-theme="dark"] .portal-shell {
+  background-image: none;
 }
 
 /* Shared lender-portal surface: one visual treatment for lists, metrics, and settings. */
@@ -37,6 +59,89 @@
 
 .portal-card--interactive {
   transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+/* Record lists share the dashboard's quiet hierarchy across light and dark themes. */
+.record-list-head {
+  background: var(--mp-surface-muted);
+  color: var(--mp-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.record-list-head th {
+  font-weight: 600;
+}
+
+.record-list-row {
+  border-top: 1px solid var(--mp-border);
+  transition: background-color 160ms ease;
+}
+
+@media (hover: hover) {
+  .record-list-row:hover,
+  .record-list-mobile:hover {
+    background: var(--mp-row-hover);
+  }
+}
+
+.record-list-row:focus-within,
+.record-list-mobile:focus-within {
+  background: var(--mp-row-hover);
+}
+
+.record-list-mobile {
+  transition: background-color 160ms ease;
+}
+
+.record-avatar {
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--mp-info-bg);
+  color: var(--mp-info-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.record-progress {
+  display: block;
+  height: 0.375rem;
+  margin-top: 0.375rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--mp-neutral-bg);
+}
+
+.record-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mp-nav-solid);
+}
+
+.record-method {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--mp-info-bg);
+  color: var(--mp-info-text);
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record-list-row,
+  .record-list-mobile {
+    transition: none;
+  }
 }
 
 @media (hover: hover) {
@@ -63,16 +168,11 @@
 }
 
 .portal-topbar {
-  background-color: rgb(255 255 255 / 95%);
+  background-color: rgb(249 251 255 / 95%);
 }
 
 :root[data-theme="dark"] .portal-topbar {
   background-color: rgb(23 29 36 / 95%);
-}
-
-:root[data-theme="dark"] .mobile-bottom-navigation {
-  background-color: rgb(23 29 36 / 95%) !important;
-  border-color: var(--mp-border) !important;
 }
 
 :root[data-theme="dark"] .bg-white,
@@ -101,7 +201,8 @@
 
 :root[data-theme="dark"] .border-\[\#dfe5ec\],
 :root[data-theme="dark"] .border-\[\#cfd8e3\],
-:root[data-theme="dark"] .border-\[\#eef2f6\] {
+:root[data-theme="dark"] .border-\[\#eef2f6\],
+:root[data-theme="dark"] .border-\[\#e7ebf0\] {
   border-color: var(--mp-border) !important;
 }
 
@@ -129,6 +230,106 @@
   color: var(--foreground);
 }
 
+/* An input inside a bordered box keeps the box's background. */
+:root[data-theme="dark"] input.bg-transparent {
+  background-color: transparent;
+}
+
+:root[data-theme="dark"] .divide-\[\#eef2f6\] > :not(:last-child),
+:root[data-theme="dark"] .divide-\[\#e7ebf0\] > :not(:last-child) {
+  border-color: var(--mp-border) !important;
+}
+
+:root[data-theme="dark"] .border-\[\#fecaca\] {
+  border-color: #5b2b32 !important;
+}
+
+:root[data-theme="dark"] .text-\[\#b91c1c\] {
+  color: var(--mp-signout-text) !important;
+}
+
 :root[data-theme="dark"] .fill-white {
   fill: var(--mp-surface) !important;
 }
+
+:root[data-theme="dark"] .text-\[\#526174\],
+:root[data-theme="dark"] .text-\[\#8793a2\] {
+  color: var(--mp-muted) !important;
+}
+
+:root[data-theme="dark"] .text-\[\#166534\] {
+  color: var(--mp-success-text) !important;
+}
+
+:root[data-theme="dark"] .text-\[\#92400e\],
+:root[data-theme="dark"] .text-\[\#9a3412\],
+:root[data-theme="dark"] .text-\[\#9a6700\] {
+  color: var(--mp-warning-text) !important;
+}
+
+:root[data-theme="dark"] .text-\[\#991b1b\] {
+  color: var(--mp-signout-text) !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#f0fdf4\],
+:root[data-theme="dark"] .bg-\[\#dcfce7\] {
+  background-color: var(--mp-success-bg) !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#fff7ed\],
+:root[data-theme="dark"] .bg-\[\#fffbeb\],
+:root[data-theme="dark"] .bg-\[\#ffedd5\] {
+  background-color: var(--mp-warning-bg) !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#fef2f2\],
+:root[data-theme="dark"] .hover\:bg-\[\#fef2f2\]:hover {
+  background-color: var(--mp-signout-hover) !important;
+}
+
+:root[data-theme="dark"] .border-\[\#fed7aa\],
+:root[data-theme="dark"] .border-\[\#fcd34d\],
+:root[data-theme="dark"] .border-\[\#bbf7d0\] {
+  border-color: var(--mp-border) !important;
+}
+
+/* Status tones. Colour supports the status word; it never replaces it. */
+:root {
+  --mp-info-bg: #e0ecff;
+  --mp-info-text: #1d4ed8;
+  --mp-success-bg: #dcfce7;
+  --mp-success-text: #166534;
+  --mp-warning-bg: #fef3c7;
+  --mp-warning-text: #92400e;
+  --mp-neutral-bg: #eef2f6;
+  --mp-neutral-text: #475569;
+}
+
+:root[data-theme="dark"] {
+  --mp-info-bg: #203754;
+  --mp-info-text: #a9c4ff;
+  --mp-success-bg: #173a2a;
+  --mp-success-text: #86efac;
+  --mp-warning-bg: #3d2f14;
+  --mp-warning-text: #fcd34d;
+  --mp-neutral-bg: #29323d;
+  --mp-neutral-text: #c3ccd6;
+}
+
+.status-badge {
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  text-transform: capitalize;
+}
+
+.status-badge--info { background: var(--mp-info-bg); color: var(--mp-info-text); }
+.status-badge--success { background: var(--mp-success-bg); color: var(--mp-success-text); }
+.status-badge--warning { background: var(--mp-warning-bg); color: var(--mp-warning-text); }
+.status-badge--neutral { background: var(--mp-neutral-bg); color: var(--mp-neutral-text); }
+.status-warning-text { color: var(--mp-warning-text); }
+.status-muted-text { color: var(--mp-muted); }

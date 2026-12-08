@@ -74,7 +74,7 @@ export default async function PasswordResetPage({
             <Field
               label="Email"
               name="email"
-              placeholder="owner@company.com"
+              placeholder="owner@colombolending.lk"
               type="email"
             />
           )}

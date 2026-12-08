@@ -3,6 +3,7 @@ import type {
   SmsUsageSummary,
 } from "@/features/sms/server/sms-sending-service";
 import { LocalTimestamp } from "@/components/ui/local-timestamp";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export type SmsReportingData = {
   current: SmsUsageSummary;
@@ -12,20 +13,8 @@ export type SmsReportingData = {
 
 export function SmsUsageDashboard({ data }: { data: SmsReportingData }) {
   return (
-    <section className="portal-card w-full max-w-5xl p-4">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#657386]">
-            SMS usage
-          </p>
-          <h2 className="mt-1 text-base font-semibold text-[#15191f]">
-            Current month
-          </h2>
-        </div>
-        <p className="text-sm font-semibold text-[#1d4ed8]">
-          {data.current.remainingUnits.toLocaleString("en-US")} units remaining
-        </p>
-      </div>
+    <section className="w-full border-t border-[var(--mp-border)] pt-4">
+      <h2 className="mb-3 text-base font-semibold text-[#15191f]">Current month</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
           <Metric label="Monthly quota" value={data.current.quota} />
           <Metric label="Used units" value={data.current.sentUnits} />
@@ -45,10 +34,7 @@ export function SmsUsageDashboard({ data }: { data: SmsReportingData }) {
         </summary>
         <section className="overflow-hidden rounded-md border border-[#e7ebf0]">
           <div className="px-3 py-3">
-            <h3 className="text-lg font-semibold text-[#15191f]">
-              12-month usage
-            </h3>
-            <p className="mt-1 text-sm text-[#657386]">
+            <p className="text-sm text-[#657386]">
               Successful and failed recipients by Asia/Colombo month.
             </p>
           </div>
@@ -95,7 +81,7 @@ export function SmsUsageDashboard({ data }: { data: SmsReportingData }) {
 
 export function SmsRecentBatches({ batches }: { batches: SmsBatchSummary[] }) {
   return (
-    <details className="portal-card group overflow-hidden">
+    <details className="group overflow-hidden rounded-md border border-[var(--mp-border)]">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 marker:hidden">
         <div>
           <h2 className="text-base font-semibold text-[#15191f]">
@@ -130,9 +116,7 @@ export function SmsRecentBatches({ batches }: { batches: SmsBatchSummary[] }) {
                   · {batch.usedUnits} units · {batch.failedRecipients} failed
                 </p>
               </div>
-              <span className={batchStatusClass(batch.status)}>
-                {batchStatusLabel(batch.status)}
-              </span>
+              <StatusBadge status={batchStatusLabel(batch.status)} />
             </div>
           </article>
         ))}
@@ -175,14 +159,4 @@ function batchPurposeLabel(purpose: string) {
   if (purpose === "loan_welcome") return "Loan welcome";
   if (purpose === "loan_completed") return "Loan completed";
   return "Manual message";
-}
-
-function batchStatusClass(status: SmsBatchSummary["status"]) {
-  const base = "rounded-full px-2.5 py-1 text-xs font-semibold capitalize";
-  if (status === "sent") return `${base} bg-[#dcfce7] text-[#166534]`;
-  if (status === "failed" || status === "review_required") {
-    return `${base} bg-[#fee2e2] text-[#991b1b]`;
-  }
-  if (status === "partial") return `${base} bg-[#ffedd5] text-[#9a3412]`;
-  return `${base} bg-[#e0ecff] text-[#1d4ed8]`;
 }

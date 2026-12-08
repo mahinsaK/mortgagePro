@@ -326,12 +326,15 @@ table tbody {
     font-size: 16px;
   }
 
-  .portal-content button:not([role="switch"]) {
+  .portal-content button:not([role="switch"]),
+  .app-modal button:not([role="switch"]) {
     min-height: 44px;
   }
 
   .portal-content input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
-  .portal-content select {
+  .portal-content select,
+  .app-modal input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+  .app-modal select {
     min-height: 44px;
   }
 
@@ -342,5 +345,34 @@ table tbody {
 
   [role="dialog"] {
     overscroll-behavior: contain;
+  }
+}
+
+/* Form dialogs: the title and the submit button stay put while fields scroll. */
+.form-sheet {
+  padding-inline: 1.25rem;
+  scroll-padding-block: 5rem;
+}
+
+.form-sheet-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--mp-surface);
+  padding-block: 1rem 0.75rem;
+}
+
+.form-sheet-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  background: var(--mp-surface);
+  padding-block: 0.75rem max(1rem, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 639px) {
+  .form-sheet input:not([type="hidden"]),
+  .form-sheet button {
+    min-height: 44px;
   }
 }

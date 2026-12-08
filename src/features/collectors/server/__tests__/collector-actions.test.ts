@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   clearIdentityLimit: vi.fn(),
   clearCollectorSession: vi.fn(),
   consumeAuthAttempt: vi.fn(),
+  endAuthSession: vi.fn(),
   getLenderCurrencyById: vi.fn(),
   listDocuments: vi.fn(),
   recordTenantLoanPayment: vi.fn(),
@@ -32,6 +33,9 @@ vi.mock("@/server/appwrite/server-client", async () => {
   const { Query } = await import("node-appwrite");
   return { databases: { listDocuments: mocks.listDocuments }, Query };
 });
+vi.mock("@/server/services/auth-session-service", () => ({
+  endAuthSession: mocks.endAuthSession,
+}));
 vi.mock("@/server/services/collector-auth-service", () => ({
   clearCollectorSession: mocks.clearCollectorSession,
   normalizeSessionVersion: mocks.normalizeSessionVersion,
@@ -114,6 +118,7 @@ describe("collectorLoginAction", () => {
       passwordHash: "stored",
       sessionVersion: 1,
     });
+    expect(mocks.endAuthSession).toHaveBeenCalledTimes(1);
     expect(mocks.clearIdentityLimit).toHaveBeenCalledWith(
       "collector_login",
       "jordanlee4821",
@@ -197,6 +202,7 @@ describe("collectorLoginAction", () => {
     );
     expect(mocks.verifyCollectorPassword).not.toHaveBeenCalled();
     expect(mocks.setCollectorSession).not.toHaveBeenCalled();
+    expect(mocks.endAuthSession).not.toHaveBeenCalled();
   });
 
   it("does not collect a loan outside the collector lender", async () => {

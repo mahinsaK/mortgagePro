@@ -1,4 +1,5 @@
 import { Query } from "@/server/appwrite/server-client";
+import { colomboToday, isPastEndDate } from "@/shared/loan-dates";
 import { formatMoney } from "@/server/lib/currency";
 import { normalizeSearchText } from "@/server/services/search-text-service";
 import { listTenantDocuments } from "@/server/services/tenant-data-service";
@@ -18,6 +19,10 @@ export type DashboardLoan = {
   borrowerPhone: string;
   amount: string;
   totalPaid: string;
+  /** Share of the loan amount already paid, 0 to 100. For the progress bar only. */
+  paidPercent: number;
+  /** Display cue: money still owing after the end date. */
+  pastEndDate: boolean;
   remainingAmount: string;
   dailyPayment: string;
   status: string;
@@ -67,7 +72,7 @@ export async function getLenderDashboardData(
     };
   }
 
-  const today = toColomboDateInputValue(new Date());
+  const today = colomboToday();
   const todayRange = getDateRange(today);
 
   const [
@@ -133,6 +138,42 @@ export async function getLenderDashboardData(
     ],
     loans: loanPage.loans,
   };
+}
+
+/** Loads dashboard totals independently of the searchable loan list. */
+export async function getLenderDashboardStatsData(): Promise<DashboardStat[]> {
+  const lender = await getPrimaryLender();
+  if (!lender) return emptyStats();
+
+  const todayRange = getDateRange(colomboToday());
+  const [totalBorrowers, activeLoans, todaysPayments, overdueLoanCount] =
+    await Promise.all([
+      listTenantDocuments("borrowers", lender.id, [Query.limit(1), Query.select(["$id"])]),
+      listTenantDocuments("loans", lender.id, [Query.equal("status", "active"), Query.limit(1), Query.select(["$id"])]),
+      listTenantDocuments("payments", lender.id, [
+        Query.greaterThanEqual("date", todayRange.start),
+        Query.lessThan("date", todayRange.end),
+        Query.limit(MAX_DAILY_PAYMENT_LIMIT),
+        Query.select(["amount"]),
+      ]),
+      listTenantDocuments("loans", lender.id, [
+        Query.equal("status", ["active", "overdue"]),
+        Query.lessThan("end_date", todayRange.start),
+        Query.limit(1),
+        Query.select(["$id"]),
+      ]),
+    ]);
+
+  const todaysCollection = todaysPayments.documents.reduce(
+    (total, payment) => total + Number(payment.amount ?? 0),
+    0,
+  );
+  return [
+    { label: "Total borrowers", value: String(totalBorrowers.total), change: "Registered profiles" },
+    { label: "Active loans", value: String(activeLoans.total), change: "Currently running" },
+    { label: "Today's collection", value: formatMoney(todaysCollection, lender.currency), change: "Collected today" },
+    { label: "Overdue loans", value: String(overdueLoanCount.total), change: "Past the end date" },
+  ];
 }
 
 /** Loads only the dashboard loan list without recalculating dashboard totals. */
@@ -301,6 +342,14 @@ function toDashboardLoan(
     borrowerPhone: contact.phone,
     amount: formatMoney(Number(loan.amount ?? 0), currency),
     totalPaid: formatMoney(Number(loan.total_paid ?? 0), currency),
+    paidPercent: toPaidPercent(Number(loan.total_paid ?? 0), Number(loan.amount ?? 0)),
+    pastEndDate: isPastEndDate({
+      endDate: String(loan.end_date ?? ""),
+      remainingAmount: Number(
+        loan.remaining_amount ?? Math.max(Number(loan.amount ?? 0) - Number(loan.total_paid ?? 0), 0),
+      ),
+      status: String(loan.status ?? "active"),
+    }),
     remainingAmount: formatMoney(
       Number(
         loan.remaining_amount ??
@@ -312,6 +361,11 @@ function toDashboardLoan(
     status: String(loan.status ?? "active"),
     endDate: formatDate(String(loan.end_date ?? "")),
   };
+}
+
+function toPaidPercent(paid: number, amount: number) {
+  if (!(amount > 0) || !(paid > 0)) return 0;
+  return Math.min(100, Math.round((paid / amount) * 100));
 }
 
 async function findLoansByBorrowerSearch(
@@ -435,16 +489,4 @@ function emptyPageInfo(pagination: { page: number; pageSize: number }) {
 
 function uniqueStrings(values: string[]) {
   return Array.from(new Set(values.filter(Boolean)));
-}
-
-function toColomboDateInputValue(date: Date) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone: "Asia/Colombo",
-    year: "numeric",
-  }).formatToParts(date);
-  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-
-  return `${value.year}-${value.month}-${value.day}`;
 }

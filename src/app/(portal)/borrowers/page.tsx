@@ -1,11 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { DateRangeCsvExport } from "@/components/export/csv-export-button";
+import { PageSection } from "@/components/ui/page-section";
+import { ListSkeleton } from "@/components/ui/section-skeletons";
 import { getBorrowersPageData } from "@/server/services/lending-service";
+import type { BorrowerAttentionFilter } from "@/server/services/lending-service";
 import { AddBorrowerForm } from "@/features/borrowers/components/add-borrower-form";
 import { BorrowersInfiniteList } from "@/features/borrowers/components/borrowers-infinite-list";
 
+export const metadata: Metadata = { title: "Borrowers | MortgagePro" };
+
 export const dynamic = "force-dynamic";
 
-/** Renders the lender-scoped borrower directory with its initial result page. */
+/** Renders the borrower page shell; the directory loads on its own. */
 export default async function BorrowersPage({
   searchParams,
 }: {
@@ -16,21 +23,20 @@ export default async function BorrowersPage({
     ? "missing-phone"
     : undefined;
   const query = String(q ?? "").trim().slice(0, 100);
-  const { borrowers, pageInfo } = await getBorrowersPageData({
-    attention,
-    page: 1,
-    pageSize: 20,
-    query,
-  });
-
   return (
     <div>
-      <div className="mb-6 sm:mb-8">
-        <p className="text-sm font-medium text-[#657386]">Borrowers</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:mt-2 sm:text-3xl">Borrower profiles</h1>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4 sm:mb-6">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Borrower profiles</h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <DateRangeCsvExport
+            exportOptions={[{ label: "Export borrowers added in range", path: "/api/exports/borrowers" }]}
+            labelled
+          />
+          <AddBorrowerForm />
+        </div>
       </div>
-
-      <AddBorrowerForm />
 
       {attention ? (
         <div className="mb-5 flex flex-col gap-3 rounded-lg border border-[#fed7aa] bg-[#fff7ed] p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -52,12 +58,25 @@ export default async function BorrowersPage({
         </div>
       ) : null}
 
-      <BorrowersInfiniteList
-        attention={attention}
-        initialPage={{ items: borrowers, pageInfo }}
-        initialQuery={query}
+      <PageSection
+        errorTitle="Borrowers could not load"
+        fallback={<ListSkeleton label="Loading borrowers…" />}
         key={`${attention ?? "all"}:${query}`}
-      />
+      >
+        <BorrowersSection attention={attention} query={query} />
+      </PageSection>
     </div>
+  );
+}
+
+async function BorrowersSection({ attention, query }: { attention?: BorrowerAttentionFilter; query: string }) {
+  const { borrowers, pageInfo } = await getBorrowersPageData({ attention, page: 1, pageSize: 20, query });
+
+  return (
+    <BorrowersInfiniteList
+      attention={attention}
+      initialPage={{ items: borrowers, pageInfo }}
+      initialQuery={query}
+    />
   );
 }

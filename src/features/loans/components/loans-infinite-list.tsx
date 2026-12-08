@@ -6,6 +6,7 @@ import type { LoanAttentionFilter, LoanRow, PageInfo } from "@/server/services/l
 import { InfiniteScrollStatus } from "@/components/ui/infinite-scroll-status";
 import { infiniteQueryKeys } from "@/lib/infinite-query-keys";
 import { LoansTable } from "./loans-table";
+import { useServerPage } from "@/lib/use-server-page";
 
 type LoansPage = { items: LoanRow[]; pageInfo: PageInfo };
 
@@ -19,8 +20,9 @@ export function LoansInfiniteList({
   attention?: LoanAttentionFilter;
   initialPage: LoansPage;
 }) {
+  const queryKey = infiniteQueryKeys.loans(attention ?? "", asOf ?? "");
   const result = useInfiniteQuery({
-    queryKey: infiniteQueryKeys.loans(attention ?? "", asOf ?? ""),
+    queryKey,
     queryFn: ({ pageParam, signal }) => fetchLoansPage({ asOf, attention, page: pageParam, signal }),
     initialData: { pages: [initialPage], pageParams: [1] },
     initialPageParam: 1,
@@ -29,6 +31,7 @@ export function LoansInfiniteList({
         ? lastPage.pageInfo.page + 1
         : undefined,
   });
+  useServerPage(queryKey, initialPage);
   const loans = useMemo(
     () => uniqueLoans(result.data?.pages.flatMap((page) => page.items) ?? []),
     [result.data],

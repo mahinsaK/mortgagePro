@@ -1,10 +1,16 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { userAgentFromString } from "next/server";
+import type { Metadata } from "next";
+import { LandingPage } from "@/components/marketing/landing-page";
 import { requireActiveCollectorPrincipal } from "@/server/services/collector-auth-service";
 import { resolvePrimaryLender } from "@/server/services/lender-service";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "MortgagePro | Lending operations in clear view",
+  description: "Manage borrowers, loans, repayments, and field collections in one lender workspace. Request access to MortgagePro.",
+};
 
 export default async function Home() {
   const userAgent = (await headers()).get("user-agent") ?? "";
@@ -34,5 +40,5 @@ export default async function Home() {
     redirect("/auth/unavailable");
   }
 
-  redirect("/auth/login");
+  return <LandingPage />;
 }

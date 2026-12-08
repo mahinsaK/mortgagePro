@@ -30,6 +30,7 @@ export async function createCollectorAction(
   const username = readOptional(formData, "username");
   const usernameError = validateNewCollectorUsername(username);
   const name = readOptional(formData, "name");
+  const area = readOptional(formData, "area");
   const now = new Date().toISOString();
   const password = readOptional(formData, "password");
   let phone: string;
@@ -44,17 +45,17 @@ export async function createCollectorAction(
     return collectorFormError(usernameError, username, usernameError);
   }
 
-  if (!name) {
-    return collectorFormError("Collector name is required.", username);
+  if (name.length < 2 || name.length > 100 || area.length > 100) {
+    return collectorFormError("Enter a collector name of 2 to 100 characters and an area of up to 100 characters.", username);
   }
 
   if (!password) {
     return collectorFormError("Collector password is required.", username);
   }
 
-  if (password.length < 8) {
+  if (password.length < 8 || password.length > 128) {
     return collectorFormError(
-      "Collector password must be at least 8 characters.",
+      "Collector password must be 8 to 128 characters.",
       username,
     );
   }
@@ -82,7 +83,7 @@ export async function createCollectorAction(
       name,
       contact_info: JSON.stringify({
         phone,
-        area: readOptional(formData, "area"),
+        area,
       }),
       password_hash: hashCollectorPassword(password),
       session_version: 1,
@@ -116,6 +117,8 @@ export async function updateCollectorAction(
   const lender = await getRequiredLender();
   const collectorId = readRequired(formData, "collector_id");
   const password = readOptional(formData, "password");
+  const name = readOptional(formData, "name");
+  const area = readOptional(formData, "area");
   const status = readStatus(formData);
   const currentCollector = await requireTenantDocument(
     "collectors",
@@ -137,20 +140,24 @@ export async function updateCollectorAction(
     };
   }
 
+  if (name.length < 2 || name.length > 100 || area.length > 100) {
+    return { status: "error", message: "Enter a collector name of 2 to 100 characters and an area of up to 100 characters." };
+  }
+
   const data: Record<string, unknown> = {
-    name: readRequired(formData, "name"),
+    name,
     contact_info: JSON.stringify({
       phone,
-      area: readOptional(formData, "area"),
+      area,
     }),
     status,
   };
 
   if (password) {
-    if (password.length < 8) {
+    if (password.length < 8 || password.length > 128) {
       return {
         status: "error",
-        message: "Collector password must be at least 8 characters.",
+        message: "Collector password must be 8 to 128 characters.",
       };
     }
 

@@ -3,7 +3,7 @@ import { cache } from "react";
 import { PageSection } from "@/components/ui/page-section";
 import { CardSkeletons, ListSkeleton } from "@/components/ui/section-skeletons";
 import { getCollectorsPageData } from "@/server/services/lending-service";
-import { AddCollectorForm } from "@/features/collectors/components/add-collector-form";
+import { CollectorsPageShell } from "@/features/collectors/components/collectors-page-shell";
 import { CollectorsInfiniteList } from "@/features/collectors/components/collectors-infinite-list";
 
 export const metadata: Metadata = { title: "Collectors | MortgagePro" };
@@ -16,12 +16,16 @@ const loadCollectors = cache(() => getCollectorsPageData({ page: 1, pageSize: 20
 /** Renders the collector page shell; totals and directory load on their own. */
 export default function CollectorsPage() {
   return (
-    <div>
-      <div className="mb-4 sm:mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Collector profiles</h1>
-      </div>
-
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:mb-6 lg:grid-cols-4">
+    <CollectorsPageShell
+      list={
+        <PageSection
+          errorTitle="Collectors could not load"
+          fallback={<ListSkeleton label="Loading collectors…" />}
+        >
+          <CollectorsSection />
+        </PageSection>
+      }
+      totals={
         <PageSection
           errorClassName="col-span-2 lg:col-span-3"
           errorTitle="Collector totals could not load"
@@ -29,17 +33,8 @@ export default function CollectorsPage() {
         >
           <CollectorTotals />
         </PageSection>
-        {/* The fourth card. */}
-        <AddCollectorForm />
-      </div>
-
-      <PageSection
-        errorTitle="Collectors could not load"
-        fallback={<ListSkeleton label="Loading collectors…" />}
-      >
-        <CollectorsSection />
-      </PageSection>
-    </div>
+      }
+    />
   );
 }
 

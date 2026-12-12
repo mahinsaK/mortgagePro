@@ -1,5 +1,12 @@
-import { PortalListLoading } from "@/components/ui/portal-list-loading";
+import {
+  DailyCollectionsPageShell,
+  DailyCollectionsSkeleton,
+} from "@/features/payments/components/daily-collections-page-shell";
 
 export default function Loading() {
-  return <PortalListLoading title="Payments by day" />;
+  return (
+    <DailyCollectionsPageShell>
+      <DailyCollectionsSkeleton />
+    </DailyCollectionsPageShell>
+  );
 }

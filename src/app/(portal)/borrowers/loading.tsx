@@ -1,5 +1,10 @@
-import { PortalListLoading } from "@/components/ui/portal-list-loading";
+import { ListSkeleton } from "@/components/ui/section-skeletons";
+import { BorrowersPageShell } from "@/features/borrowers/components/borrowers-page-shell";
 
 export default function Loading() {
-  return <PortalListLoading title="Borrower profiles" />;
+  return (
+    <BorrowersPageShell>
+      <ListSkeleton label="Loading borrowers…" />
+    </BorrowersPageShell>
+  );
 }

@@ -222,9 +222,13 @@ textarea {
   touch-action: manipulation;
 }
 
-:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
+/* In the base layer so an element's own `outline-none` (e.g. a search input
+   whose wrapper draws a focus-within ring) wins instead of doubling the ring. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
 }
 
 table tbody {

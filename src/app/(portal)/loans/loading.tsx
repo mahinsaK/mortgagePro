@@ -1,5 +1,10 @@
-import { PortalListLoading } from "@/components/ui/portal-list-loading";
+import { ListSkeleton } from "@/components/ui/section-skeletons";
+import { LoansPageShell } from "@/features/loans/components/loans-page-shell";
 
 export default function Loading() {
-  return <PortalListLoading title="Loan records" />;
+  return (
+    <LoansPageShell>
+      <ListSkeleton label="Loading loans…" />
+    </LoansPageShell>
+  );
 }

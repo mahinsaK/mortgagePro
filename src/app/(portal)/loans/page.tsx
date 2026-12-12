@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageSection } from "@/components/ui/page-section";
 import { ListSkeleton } from "@/components/ui/section-skeletons";
-import { colomboToday } from "@/shared/loan-dates";
 import { isValidDateOnly } from "@/features/notifications/domain/dto";
 import { getLoansPageData } from "@/server/services/lending-service";
 import type { LoanAttentionFilter } from "@/server/services/lending-service";
 import { LoansInfiniteList } from "@/features/loans/components/loans-infinite-list";
+import { LoansPageShell } from "@/features/loans/components/loans-page-shell";
 
 export const metadata: Metadata = { title: "Loans | MortgagePro" };
 
@@ -22,17 +21,10 @@ export default async function LoansPage({
   const attention = normalizeAttention(requestedAttention);
   const normalizedAsOf = asOf && isValidDateOnly(asOf) ? asOf : undefined;
   return (
-    <div>
-      <div className="mb-4 sm:mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Loan records</h1>
-      </div>
-
-      <LoanFilters current={normalizedAsOf ? attention : undefined} />
-
-      {attention && normalizedAsOf ? (
-        <p className="mb-4 text-sm text-[var(--mp-muted)]">Showing unfinished loans with a remaining balance.</p>
-      ) : null}
-
+    <LoansPageShell
+      current={normalizedAsOf ? attention : undefined}
+      showAttentionNote={Boolean(attention && normalizedAsOf)}
+    >
       <PageSection
         errorTitle="Loans could not load"
         fallback={<ListSkeleton label="Loading loans…" />}
@@ -40,7 +32,7 @@ export default async function LoansPage({
       >
         <LoansSection asOf={normalizedAsOf} attention={attention} />
       </PageSection>
-    </div>
+    </LoansPageShell>
   );
 }
 
@@ -56,37 +48,6 @@ async function LoansSection({ asOf, attention }: { asOf?: string; attention?: Lo
         initialPage={{ items: loans, pageInfo }}
       />
     </section>
-  );
-}
-
-/** Links to the attention views that notifications already open. */
-function LoanFilters({ current }: { current?: LoanAttentionFilter }) {
-  const today = colomboToday();
-  const filters = [
-    { label: "All loans", value: undefined },
-    { label: "Overdue", value: "overdue" },
-    { label: "Ending today", value: "ending-today" },
-    { label: "Ending in 7 days", value: "ending-soon" },
-  ] as const;
-
-  return (
-    <nav aria-label="Loan filters" className="mb-4 flex flex-wrap gap-2">
-      {filters.map((filter) => (
-        <Link
-          aria-current={current === filter.value ? "page" : undefined}
-          className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold transition sm:min-h-9 ${
-            current === filter.value
-              ? "border-[var(--mp-primary)] bg-[var(--mp-info-bg)] text-[var(--mp-info-text)]"
-              : "border-[var(--mp-border)] hover:bg-[var(--mp-row-hover)]"
-          }`}
-          href={filter.value ? `/loans?attention=${filter.value}&asOf=${today}` : "/loans"}
-          key={filter.label}
-          scroll={false}
-        >
-          {filter.label}
-        </Link>
-      ))}
-    </nav>
   );
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import type { LoanRow } from "@/server/services/lending-service";
@@ -7,7 +8,7 @@ import { LoanDetailsDialog } from "@/features/loans/components/loan-details-dial
 import { LoanQrTableActions } from "@/features/loans/components/loan-qr-table-actions";
 import { StatusBadge } from "@/components/ui/status-badge";
 
-export function BorrowerLoansGrid({ loans }: { loans: LoanRow[] }) {
+export function BorrowerLoansGrid({ completedOnly = false, loans }: { completedOnly?: boolean; loans: LoanRow[] }) {
   const [selectedLoan, setSelectedLoan] = useState<LoanRow | null>(null);
 
   return (
@@ -71,8 +72,11 @@ export function BorrowerLoansGrid({ loans }: { loans: LoanRow[] }) {
           </article>
         ))}
         {loans.length === 0 ? (
-          <div className="portal-card p-6 text-sm text-[#657386]">
-            No loans found for this borrower.
+          <div className="portal-card">
+            <EmptyState
+              hint={completedOnly ? "Choose Completed loans again to see every loan." : "Use Create loan at the top of this page."}
+              title={completedOnly ? "No completed loans yet" : "No loans yet"}
+            />
           </div>
         ) : null}
       </div>
@@ -81,6 +85,7 @@ export function BorrowerLoansGrid({ loans }: { loans: LoanRow[] }) {
         <LoanDetailsDialog
           loan={selectedLoan}
           onClose={() => setSelectedLoan(null)}
+          showBorrowerLink={false}
         />
       ) : null}
     </>

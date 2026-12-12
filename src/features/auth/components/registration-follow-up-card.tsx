@@ -1,8 +1,5 @@
 import { CheckCircle2, ExternalLink, MessageCircle } from "lucide-react";
-import {
-  lenderWhatsAppDisplayNumber,
-  lenderWhatsAppHref,
-} from "@/shared/lender-contact";
+import { lenderWhatsAppHref } from "@/shared/lender-contact";
 
 /** The next step after a lender request has been saved. */
 export function RegistrationFollowUpCard() {
@@ -34,7 +31,7 @@ export function RegistrationFollowUpCard() {
           rel="noopener noreferrer"
           target="_blank"
         >
-          Message {lenderWhatsAppDisplayNumber}
+          Chat on WhatsApp
           <ExternalLink aria-hidden="true" size={16} />
         </a>
       </div>

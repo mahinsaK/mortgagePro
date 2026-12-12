@@ -424,6 +424,33 @@ describe("SMS management transactions", () => {
     });
   });
 
+  it("rejects enabling automatic messages without an approved sender, but allows turning them off", async () => {
+    mocks.getDocument.mockResolvedValue({
+      $id: "lender_A",
+      lender_id: "lender_A",
+    });
+    mocks.listDocuments.mockImplementation(
+      ({ collectionId }: { collectionId: string }) =>
+        Promise.resolve(
+          collectionId === "sms_templates"
+            ? { documents: [{ $id: "template_A", message: "Thank you." }], total: 1 }
+            : { documents: [], total: 0 },
+        ),
+    );
+
+    await expect(
+      updateAutomaticPaymentSmsSettings("lender_A", true, "template_A"),
+    ).rejects.toMatchObject({ code: "sender_not_found" });
+    expect(mocks.updateDocument).not.toHaveBeenCalled();
+
+    await updateAutomaticPaymentSmsSettings("lender_A", false, "template_A");
+    expect(mocks.updateDocument).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ payment_sms_enabled: false }),
+      }),
+    );
+  });
+
   it("rejects enabling automatic messages with another lender's template", async () => {
     mocks.getDocument.mockResolvedValue({
       $id: "lender_A",

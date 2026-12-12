@@ -5,6 +5,9 @@ Only what exists in the code today. Planned work is in `redesign-roadmap.md`.
 - **Tokens:** `--mp-*` custom properties in `src/styles/theme.css`, with light and dark values.
 - **Primary buttons:** `--mp-action` and `--mp-action-hover`, the same in light and dark.
 - **Wide tables:** show cards below the `xl` breakpoint (1280 px), where the sidebar leaves too little room.
+- **Empty lists:** `EmptyState` says why the list is empty and what to do next; word a no-match search differently from a first-time list.
+- **Failed list requests:** `ListLoadError` under the rows already loaded, and pass `paused` to `InfiniteScrollStatus`.
+- **Saved messages:** `showToast` after the server succeeds, never before.
 - **Status:** use `StatusBadge` (`src/components/ui/status-badge.tsx`). Tones are info, success, warning and neutral; the status word is always shown.
 - **Public pages:** the landing and sign-in pages use light type weights, pill buttons and navy product bands. Reference: `.agents/skills/fintech-design-references`.
 - **Dark mode:** older portal screens still rely on class overrides in `theme.css`. New styles should use tokens instead.

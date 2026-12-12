@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { MortgageProMark } from "@/components/brand/mortgagepro-mark";
-import { lenderWhatsAppDisplayNumber, lenderWhatsAppHref } from "@/shared/lender-contact";
+import { lenderWhatsAppHref } from "@/shared/lender-contact";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -277,9 +277,9 @@ function Footer() {
         <div className="landing-footer-contact">
           <h2>Need lender access?</h2>
           <p>Submit the request form, then message us to confirm your details and help us review your account.</p>
-          <a aria-label={`Message MortgagePro on WhatsApp at ${lenderWhatsAppDisplayNumber} (opens in a new tab)`} href={lenderWhatsAppHref} rel="noopener noreferrer" target="_blank">
+          <a aria-label="Chat on WhatsApp (opens in a new tab)" href={lenderWhatsAppHref} rel="noopener noreferrer" target="_blank">
             <MessageCircle aria-hidden="true" size={18} />
-            <span>WhatsApp {lenderWhatsAppDisplayNumber}</span>
+            <span>Chat on WhatsApp</span>
             <ArrowUpRight aria-hidden="true" size={16} />
           </a>
         </div>

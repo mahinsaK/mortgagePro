@@ -1,5 +1,7 @@
 "use client";
 
+import { showToast } from "@/components/ui/toast";
+import { EmptyState } from "@/components/ui/empty-state";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Pencil, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -27,7 +29,7 @@ type BorrowerRow = {
 };
 
 /** Renders compact mobile borrower rows and the full desktop table. */
-export function BorrowersTable({ borrowers }: { borrowers: BorrowerRow[] }) {
+export function BorrowersTable({ borrowers, filtered = false }: { borrowers: BorrowerRow[]; filtered?: boolean }) {
   const router = useRouter();
 
   function openBorrowerProfile(borrowerId: string) {
@@ -47,7 +49,10 @@ export function BorrowersTable({ borrowers }: { borrowers: BorrowerRow[] }) {
           />
         ))}
         {borrowers.length === 0 ? (
-          <p className="p-5 text-sm text-[#657386]">No borrowers found.</p>
+          <EmptyState
+            hint={filtered ? "Check the spelling, or clear the search and filters." : "Use Add borrower, then create their loan from their profile."}
+            title={filtered ? "No borrower matches" : "No borrowers yet"}
+          />
         ) : null}
       </div>
 
@@ -101,11 +106,14 @@ export function BorrowersTable({ borrowers }: { borrowers: BorrowerRow[] }) {
           </tr>
         ))}
         {borrowers.length === 0 ? (
-          <tr className="border-t border-[#eef2f6]">
-            <td className="px-5 py-6 text-[#657386]" colSpan={5}>
-              No borrowers found.
-            </td>
-          </tr>
+          <tr>
+              <td colSpan={6}>
+                <EmptyState
+                  hint={filtered ? "Check the spelling, or clear the search and filters." : "Use Add borrower, then create their loan from their profile."}
+                  title={filtered ? "No borrower matches" : "No borrowers yet"}
+                />
+              </td>
+            </tr>
         ) : null}
       </tbody>
       </table>
@@ -221,6 +229,7 @@ export function EditBorrowerDialog({
           <form
             action={async (formData) => {
               await updateBorrowerAction(formData);
+              showToast("Borrower updated.");
               setOpen(false);
             }}
             className="grid gap-3 sm:grid-cols-2 sm:gap-4"

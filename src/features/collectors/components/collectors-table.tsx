@@ -1,5 +1,7 @@
 "use client";
 
+import { showToast } from "@/components/ui/toast";
+import { EmptyState } from "@/components/ui/empty-state";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Check, Copy, LoaderCircle, Pencil, Trash2, X } from "lucide-react";
 import { useActionState, useState } from "react";
@@ -92,7 +94,7 @@ export function CollectorsTable({ collectors }: { collectors: CollectorRow[] }) 
           </article>
         ))}
         {collectors.length === 0 ? (
-          <p className="p-5 text-sm text-[#657386]">No collectors found.</p>
+          <EmptyState hint="Add a collector so payments can be recorded in the field." title="No collectors yet" />
         ) : null}
       </div>
 
@@ -156,9 +158,7 @@ export function CollectorsTable({ collectors }: { collectors: CollectorRow[] }) 
             ))}
             {collectors.length === 0 ? (
               <tr className="border-t border-[#eef2f6]">
-                <td className="px-5 py-6 text-[#657386]" colSpan={7}>
-                  No collectors found.
-                </td>
+                <td colSpan={7}><EmptyState hint="Add a collector so payments can be recorded in the field." title="No collectors yet" /></td>
               </tr>
             ) : null}
           </tbody>
@@ -242,6 +242,7 @@ function EditCollectorDialog({
       const result = await updateCollectorFormAction(previousState, formData);
 
       if (result.status === "success") {
+        showToast("Collector updated.");
         setIsOpen(false);
       }
 

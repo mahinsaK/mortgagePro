@@ -1,5 +1,6 @@
 "use client";
 
+import { ListLoadError } from "@/components/ui/list-load-error";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import type { LoanAttentionFilter, LoanRow, PageInfo } from "@/server/services/lending-service";
@@ -43,13 +44,9 @@ export function LoansInfiniteList({
 
   return (
     <>
-      {result.isError && loans.length === 0 ? (
-        <ListError label="Loans" retry={() => void result.refetch()} />
-      ) : (
-        <LoansTable loans={loans} />
-      )}
-      {result.isError && loans.length > 0 ? (
-        <ListError label="More loans" retry={() => void result.fetchNextPage()} />
+      <LoansTable filtered={Boolean(attention)} loans={loans} />
+      {result.isError ? (
+        <ListLoadError message="Loans could not be loaded." onRetry={() => void (result.isFetchNextPageError ? result.fetchNextPage() : result.refetch())} />
       ) : null}
       <InfiniteScrollStatus
         hasMore={Boolean(result.hasNextPage)}
@@ -57,18 +54,9 @@ export function LoansInfiniteList({
         itemCount={loans.length}
         loadMore={loadMore}
         noMoreLabel="No more loans"
+        paused={result.isError}
       />
     </>
-  );
-}
-
-/** Displays a recoverable list-loading error without discarding loaded rows. */
-function ListError({ label, retry }: { label: string; retry: () => void }) {
-  return (
-    <div className="p-5 text-sm text-[#b91c1c]" role="alert">
-      <p>{label} could not be loaded.</p>
-      <button className="mt-2 font-semibold underline" onClick={retry} type="button">Try again</button>
-    </div>
   );
 }
 

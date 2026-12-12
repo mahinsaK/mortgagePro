@@ -1,3 +1,5 @@
+import { SetupChecklist } from "@/features/dashboard/components/setup-checklist";
+import { getSetupProgress } from "@/features/dashboard/server/setup-progress-service";
 import type { Metadata } from "next";
 import { colomboToday } from "@/shared/loan-dates";
 import { PageSection } from "@/components/ui/page-section";
@@ -23,6 +25,11 @@ export default async function LenderDashboardPage({
     <div>
       <h1 className="sr-only">Business overview</h1>
 
+      {/* No placeholder: most accounts have finished setup and show nothing here. */}
+      <PageSection errorTitle="Setup progress could not load" errorClassName="mb-6" fallback={null}>
+        <SetupSection />
+      </PageSection>
+
       <PageSection
         errorClassName="mb-6"
         errorTitle="Business totals could not load"
@@ -43,6 +50,11 @@ export default async function LenderDashboardPage({
       </PageSection>
     </div>
   );
+}
+
+async function SetupSection() {
+  const progress = await getSetupProgress();
+  return progress ? <SetupChecklist progress={progress} /> : null;
 }
 
 async function DashboardStatsSection({ today }: { today: string }) {

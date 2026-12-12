@@ -10,19 +10,22 @@ export function InfiniteScrollStatus({
   itemCount,
   loadMore,
   noMoreLabel,
+  paused = false,
 }: {
   hasMore: boolean;
   isLoading: boolean;
   itemCount: number;
   loadMore: () => void;
   noMoreLabel: string;
+  /** Set after a failed request, so scrolling does not retry on its own. */
+  paused?: boolean;
 }) {
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
 
-    if (!sentinel || !hasMore || isLoading) {
+    if (!sentinel || !hasMore || isLoading || paused) {
       return;
     }
 
@@ -37,7 +40,7 @@ export function InfiniteScrollStatus({
 
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasMore, isLoading, loadMore]);
+  }, [hasMore, isLoading, loadMore, paused]);
 
   return (
     <div

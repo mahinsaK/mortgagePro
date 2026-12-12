@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   getTenantDocument: vi.fn(),
+  listTenantDocuments: vi.fn(),
   requireActiveCollectorPrincipal: vi.fn(),
   recordSecurityEvent: vi.fn(),
 }));
@@ -11,7 +12,12 @@ vi.mock("@/server/services/collector-auth-service", () => ({
 }));
 vi.mock("@/server/services/tenant-data-service", () => ({
   getTenantDocument: mocks.getTenantDocument,
+  listTenantDocuments: mocks.listTenantDocuments,
 }));
+vi.mock("@/server/appwrite/server-client", async () => {
+  const { Query } = await import("node-appwrite");
+  return { Query };
+});
 vi.mock("@/server/services/security-event-service", () => ({
   recordSecurityEvent: mocks.recordSecurityEvent,
 }));
@@ -21,11 +27,32 @@ import { GET } from "../route";
 describe("collector loan lookup", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.listTenantDocuments.mockResolvedValue({ documents: [], total: 0 });
     mocks.requireActiveCollectorPrincipal.mockResolvedValue({
       collectorId: "collector_A",
       lenderId: "lender_A",
       name: "Jordan Lee",
     });
+  });
+
+  it("adds what was already collected today, scoped to the lender and loan", async () => {
+    mocks.getTenantDocument
+      .mockResolvedValueOnce({ $id: "loan_A", borrower_id: "borrower_A" })
+      .mockResolvedValueOnce({ $id: "borrower_A", name: "Amal Perera" });
+    mocks.listTenantDocuments.mockResolvedValue({
+      documents: [{ amount: 250 }, { amount: 100 }],
+      total: 2,
+    });
+
+    const response = await GET(
+      new Request("https://example.test/api/collector/loan?loanId=loan_A"),
+    );
+    const data = await response.json();
+
+    expect(data.loan.collectedToday).toBe(350);
+    const [collection, lenderId, queries] = mocks.listTenantDocuments.mock.calls[0];
+    expect([collection, lenderId]).toEqual(["payments", "lender_A"]);
+    expect(queries.join(" ")).toContain("loan_A");
   });
 
   it("returns only the payment essentials for a lender-owned loan", async () => {

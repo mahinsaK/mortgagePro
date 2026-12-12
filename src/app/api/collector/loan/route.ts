@@ -1,5 +1,7 @@
 import { requireActiveCollectorPrincipal } from "@/server/services/collector-auth-service";
-import { getTenantDocument } from "@/server/services/tenant-data-service";
+import { getTenantDocument, listTenantDocuments } from "@/server/services/tenant-data-service";
+import { Query } from "@/server/appwrite/server-client";
+import { colomboToday } from "@/shared/loan-dates";
 import { recordSecurityEvent } from "@/server/services/security-event-service";
 
 export const dynamic = "force-dynamic";
@@ -45,12 +47,36 @@ export async function GET(request: Request) {
     ["$id", "name"],
   );
 
+  const collectedToday = await getCollectedToday(session.lenderId, loan.$id);
+
   return Response.json({
     loan: {
       id: loan.$id,
       borrowerName: String(borrower?.name ?? "Unknown borrower"),
       remainingAmount: Number(loan.remaining_amount ?? 0),
       dailyPayment: Number(loan.daily_payment ?? 0),
+      // Sent only when there is something to warn about.
+      ...(collectedToday > 0 ? { collectedToday } : {}),
     },
   });
+}
+
+/**
+ * What was already taken on this loan since midnight in Sri Lanka, for a warning
+ * only. Uses the save time, so it does not depend on the stored payment date.
+ */
+async function getCollectedToday(lenderId: string, loanId: string) {
+  try {
+    const midnight = new Date(`${colomboToday()}T00:00:00+05:30`).toISOString();
+    const payments = await listTenantDocuments("payments", lenderId, [
+      Query.equal("loan_id", loanId),
+      Query.greaterThanEqual("$createdAt", midnight),
+      Query.limit(100),
+      Query.select(["amount"]),
+    ]);
+    return payments.documents.reduce((total, payment) => total + Number(payment.amount ?? 0), 0);
+  } catch {
+    // The warning is optional; collecting must still work without it.
+    return 0;
+  }
 }

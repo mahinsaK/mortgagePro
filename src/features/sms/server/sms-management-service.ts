@@ -404,6 +404,27 @@ export async function updateAutomaticPaymentSmsSettings(
       }
     }
 
+    // Turning it off is always allowed; turning it on needs a sender to send from.
+    if (enabled) {
+      const approvedSenders = await databases.listDocuments({
+        databaseId: appwriteServerConfig.databaseId,
+        collectionId: appwriteServerConfig.collections.smsSenderRequests,
+        queries: [
+          Query.equal("lender_id", lenderId),
+          Query.equal("status", "approved"),
+          Query.limit(1),
+          Query.select(["$id"]),
+        ],
+        transactionId,
+      });
+      if (approvedSenders.documents.length === 0) {
+        throw new SmsManagementError(
+          "sender_not_found",
+          "Automatic payment messages can be turned on only after a sender ID is approved.",
+        );
+      }
+    }
+
     await databases.updateDocument({
       databaseId: appwriteServerConfig.databaseId,
       collectionId: appwriteServerConfig.collections.smsAccounts,

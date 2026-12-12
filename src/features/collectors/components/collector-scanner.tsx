@@ -11,6 +11,7 @@ type LoanPreview = {
   borrowerName: string;
   remainingAmount: number;
   dailyPayment: number;
+  collectedToday?: number;
 };
 
 type CollectorScannerProps = {
@@ -240,6 +241,11 @@ export function CollectorScanner({
                   <Detail label="Remaining" value={formatMoney(loan.remainingAmount, currency)} />
                   <Detail label="Daily payment" value={formatMoney(loan.dailyPayment, currency)} />
                 </dl>
+                {loan.collectedToday ? (
+                  <p className="mb-4 rounded-md border border-[#fed7aa] bg-[#fff7ed] px-3 py-2 text-sm font-medium text-[#9a3412]" role="alert">
+                    {formatMoney(loan.collectedToday, currency)} was already collected on this loan today. Collect again only if this is another payment.
+                  </p>
+                ) : null}
                 {loan.remainingAmount <= 0 ? (
                   <p className="mb-4 rounded-md border border-[#bbf7d0] bg-[#f0fdf4] px-3 py-2 text-sm font-medium text-[#166534]" role="status">
                     This loan has no remaining balance, so there is nothing to collect.
@@ -285,6 +291,7 @@ export function CollectorScanner({
                   pendingLabel="Collecting…"
                 >
                   Collect payment
+                  {Number(paymentAmount) > 0 ? ` · ${formatMoney(Number(paymentAmount), currency)}` : ""}
                 </PendingSubmitButton>
 
               </form>

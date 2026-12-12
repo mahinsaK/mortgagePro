@@ -1,5 +1,6 @@
 "use client";
 
+import { showToast } from "@/components/ui/toast";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Calculator, Check, ChevronDown, LoaderCircle, Plus, X } from "lucide-react";
 import { useActionState, useMemo, useRef, useState } from "react";
@@ -119,6 +120,7 @@ function CreateLoanActionForm({
       if (result.status === "success") {
         formRef.current?.reset();
         resetForm();
+        showToast("Loan created.");
         onSuccess();
       }
 
@@ -237,6 +239,13 @@ function CreateLoanActionForm({
           }}
           value={endDate}
         />
+        <RepaymentPreview
+          amount={Number(amount)}
+          currency={currency}
+          dailyPayment={Number(dailyPayment)}
+          endDate={endDate}
+          startDate={startDate}
+        />
         {errorMessage ? (
           <p
             aria-live="polite"
@@ -261,6 +270,43 @@ function CreateLoanActionForm({
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+/** Reads the typed figures back. Display only: nothing here changes what is saved. */
+function RepaymentPreview({
+  amount,
+  currency,
+  dailyPayment,
+  endDate,
+  startDate,
+}: {
+  amount: number;
+  currency: string;
+  dailyPayment: number;
+  endDate: string;
+  startDate: string;
+}) {
+  if (!(amount > 0) || !(dailyPayment > 0)) return null;
+
+  const payments = Math.ceil(amount / dailyPayment - 1e-9);
+  const days = endDate > startDate ? Math.round((Date.parse(endDate) - Date.parse(startDate)) / 86_400_000) : 0;
+  const unpaid = days ? amount - dailyPayment * days : 0;
+
+  return (
+    <div aria-live="polite" className="col-span-2 rounded-md border border-[var(--mp-border)] bg-[var(--mp-surface)] px-3 py-2.5 text-sm">
+      <p>
+        <strong className="tabular-nums">{formatMoney(amount, currency)}</strong> repaid at{" "}
+        <strong className="tabular-nums">{formatMoney(dailyPayment, currency)}</strong> a day takes{" "}
+        <strong>{payments.toLocaleString("en-US")} daily payment{payments === 1 ? "" : "s"}</strong>.
+      </p>
+      {/* Under one unit of currency is rounding, not a shortfall. */}
+      {unpaid >= 1 ? (
+        <p className="status-warning-text mt-1 font-medium">
+          By the end date ({days} days), {formatMoney(unpaid, currency)} would still be unpaid.
+        </p>
+      ) : null}
     </div>
   );
 }

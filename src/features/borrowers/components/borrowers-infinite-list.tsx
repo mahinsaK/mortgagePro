@@ -1,5 +1,6 @@
 "use client";
 
+import { ListLoadError } from "@/components/ui/list-load-error";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { LoaderCircle, Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -122,28 +123,22 @@ export function BorrowersInfiniteList({
           <LoaderCircle aria-hidden="true" className="animate-spin text-[#2563eb]" size={18} />
           Loading borrowers…
         </div>
-      ) : result.isError ? (
-        <div className="p-5 text-sm text-[#b91c1c]" role="alert">
-          <p>Borrowers could not be loaded.</p>
-          <button
-            className="mt-3 font-semibold underline underline-offset-4"
-            onClick={() => void result.refetch()}
-            type="button"
-          >
-            Try again
-          </button>
-        </div>
-      ) : (
-        <BorrowersTable borrowers={borrowers} />
+      ) : result.isError && borrowers.length === 0 ? null : (
+        <BorrowersTable borrowers={borrowers} filtered={Boolean(query || attention)} />
       )}
 
-      {!result.isPending && !result.isError ? (
+      {result.isError ? (
+        <ListLoadError message="Borrowers could not be loaded." onRetry={() => void (result.isFetchNextPageError ? result.fetchNextPage() : result.refetch())} />
+      ) : null}
+
+      {!result.isPending ? (
         <InfiniteScrollStatus
           hasMore={Boolean(result.hasNextPage)}
           isLoading={result.isFetchingNextPage}
           itemCount={borrowers.length}
           loadMore={loadMore}
           noMoreLabel="No more borrowers"
+          paused={result.isError}
         />
       ) : null}
     </section>

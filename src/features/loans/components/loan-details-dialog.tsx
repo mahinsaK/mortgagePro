@@ -1,8 +1,10 @@
 "use client";
 
+import { showToast } from "@/components/ui/toast";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Modal } from "@/components/ui/modal";
-import { EllipsisVertical } from "lucide-react";
+import { EllipsisVertical, UserRound } from "lucide-react";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import {
   deleteLoanAction,
@@ -18,9 +20,12 @@ import { StatusBadge } from "@/components/ui/status-badge";
 export function LoanDetailsDialog({
   loan,
   onClose,
+  showBorrowerLink = true,
 }: {
   loan: LoanRow;
   onClose: () => void;
+  /** Hide on the borrower's own profile, where the link would point back to the same page. */
+  showBorrowerLink?: boolean;
 }) {
   const [isActionsOpen, setIsActionsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -71,6 +76,7 @@ export function LoanDetailsDialog({
                 <form
                   action={async (formData) => {
                     await deleteLoanAction(formData);
+                    showToast("Loan deleted.");
                     onClose();
                   }}
                 >
@@ -99,6 +105,17 @@ export function LoanDetailsDialog({
       </div>
 
       <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
+        {showBorrowerLink && loan.borrowerId ? (
+          <div className="mb-4 flex sm:mb-5">
+            <Link
+              className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-[#cfd8e3] px-4 text-sm font-semibold text-[#2d3745] transition hover:bg-[#f8fafc] sm:min-h-10 sm:flex-none sm:rounded-md sm:border-transparent sm:bg-[var(--mp-action)] sm:text-white sm:hover:bg-[var(--mp-action-hover)]"
+              href={`/borrowers/${encodeURIComponent(loan.borrowerId)}`}
+            >
+              <UserRound aria-hidden="true" className="sm:hidden" size={16} />
+              <span>View <span className="hidden sm:inline">borrower </span>profile</span>
+            </Link>
+          </div>
+        ) : null}
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:gap-4">
           <Detail label="Status" value={<StatusBadge status={loan.status} />} />
           <Detail label="Amount" value={loan.amount} />
@@ -117,6 +134,7 @@ export function LoanDetailsDialog({
           <form
             action={async (formData) => {
               await updateLoanAction(formData);
+              showToast("Loan updated.");
               onClose();
             }}
             className="mt-6 grid gap-4 border-t border-[#eef2f6] pt-5 sm:grid-cols-2"

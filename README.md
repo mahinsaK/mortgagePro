@@ -34,6 +34,8 @@ visitors. Do not enter real personal, borrower, or financial information.
 - `docs/backend` - architecture and Appwrite documentation.
 - `scripts` - Appwrite setup and demo data seeding scripts.
 
+See [application structure](docs/architecture.md) for ownership and route boundaries.
+
 ## Key Routes
 
 - `/auth/login` - lender sign-in.

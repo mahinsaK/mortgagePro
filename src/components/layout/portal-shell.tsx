@@ -1,5 +1,6 @@
 "use client";
 
+import { Toaster } from "@/components/ui/toast";
 import { CalendarDays, Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -163,6 +164,7 @@ export function PortalShell({
           {children}
         </main>
       </div>
+      <Toaster />
       <div inert={mobileMenuOpen}>
         <MobileBottomNavigation onOpenMenu={openMobileMenu} />
       </div>

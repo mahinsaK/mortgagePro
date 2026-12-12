@@ -1,5 +1,6 @@
 "use client";
 
+import { ListLoadError } from "@/components/ui/list-load-error";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import type { CollectorRow, PageInfo } from "@/server/services/lending-service";
@@ -28,7 +29,7 @@ export function CollectorsInfiniteList({ initialPage }: { initialPage: Collector
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = result;
   const loadMore = useCallback(() => { if (hasNextPage && !isFetchingNextPage) void fetchNextPage(); }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
-  return <><CollectorsTable collectors={collectors} />{result.isError ? <p className="p-5 text-sm text-[#b91c1c]" role="alert">Collectors could not be loaded.</p> : null}<InfiniteScrollStatus hasMore={Boolean(result.hasNextPage)} isLoading={result.isFetchingNextPage} itemCount={collectors.length} loadMore={loadMore} noMoreLabel="No more collectors" /></>;
+  return <><CollectorsTable collectors={collectors} />{result.isError ? <ListLoadError message="Collectors could not be loaded." onRetry={() => void (result.isFetchNextPageError ? result.fetchNextPage() : result.refetch())} /> : null}<InfiniteScrollStatus hasMore={Boolean(result.hasNextPage)} isLoading={result.isFetchingNextPage} itemCount={collectors.length} loadMore={loadMore} noMoreLabel="No more collectors" paused={result.isError} /></>;
 }
 
 /** Fetches an abortable collector page. */

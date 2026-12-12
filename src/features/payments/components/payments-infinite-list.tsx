@@ -1,5 +1,6 @@
 "use client";
 
+import { ListLoadError } from "@/components/ui/list-load-error";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import type { PageInfo, PaymentRow } from "@/server/services/lending-service";
@@ -43,11 +44,9 @@ export function PaymentsInfiniteList({ initialPage }: { initialPage: PaymentsPag
         payments={payments}
       />
       {result.isError ? (
-        <div className="p-5 text-sm text-[#b91c1c]" role="alert">
-          Payments could not be loaded. <button className="font-semibold underline" onClick={() => void result.refetch()} type="button">Try again</button>
-        </div>
+        <ListLoadError message="Payments could not be loaded." onRetry={() => void (result.isFetchNextPageError ? result.fetchNextPage() : result.refetch())} />
       ) : null}
-      <InfiniteScrollStatus hasMore={Boolean(result.hasNextPage)} isLoading={result.isFetchingNextPage} itemCount={payments.length} loadMore={loadMore} noMoreLabel="No more payments" />
+      <InfiniteScrollStatus hasMore={Boolean(result.hasNextPage)} isLoading={result.isFetchingNextPage} itemCount={payments.length} loadMore={loadMore} noMoreLabel="No more payments" paused={result.isError} />
     </>
   );
 }

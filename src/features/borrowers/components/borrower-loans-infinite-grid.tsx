@@ -1,5 +1,6 @@
 "use client";
 
+import { ListLoadError } from "@/components/ui/list-load-error";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import type { LoanRow, PageInfo } from "@/server/services/lending-service";
@@ -29,7 +30,7 @@ export function BorrowerLoansInfiniteGrid({ borrowerId, initialPage, status }: {
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = result;
   const loadMore = useCallback(() => { if (hasNextPage && !isFetchingNextPage) void fetchNextPage(); }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
-  return <><BorrowerLoansGrid loans={loans} />{result.isError ? <p className="mt-3 text-sm text-[#b91c1c]" role="alert">More loans could not be loaded.</p> : null}<InfiniteScrollStatus hasMore={Boolean(result.hasNextPage)} isLoading={result.isFetchingNextPage} itemCount={loans.length} loadMore={loadMore} noMoreLabel="No more loans" /></>;
+  return <><BorrowerLoansGrid completedOnly={status === "completed"} loans={loans} />{result.isError ? <ListLoadError message="Loans could not be loaded." onRetry={() => void (result.isFetchNextPageError ? result.fetchNextPage() : result.refetch())} /> : null}<InfiniteScrollStatus hasMore={Boolean(result.hasNextPage)} isLoading={result.isFetchingNextPage} itemCount={loans.length} loadMore={loadMore} noMoreLabel="No more loans" paused={result.isError} /></>;
 }
 
 /** Fetches an abortable borrower-loan page. */

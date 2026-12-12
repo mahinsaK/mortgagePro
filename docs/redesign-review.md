@@ -53,7 +53,6 @@ The stand-in is not Appwrite. Its indexes, permissions, limits and network speed
 | L3 | Borrower names are shortened on some phone cards and in the dashboard table |
 | L4 | Between 1024 and 1279 px, lists show large cards, so fewer records fit on screen |
 | L5 | Small targets: landing page links (20 px high) |
-| L6 | Empty lists do not distinguish "nothing yet" from "no search match" |
 | L7 | The 404 page keeps the generic tab title |
 
 ## Fixed in this review
@@ -86,6 +85,14 @@ No financial calculation, payment rule, deletion behaviour or permission was cha
 Checked on the local stand-in at both sizes and themes: cancel sends nothing, confirm sends once, no axe violations, no sideways scrolling.
 
 Still open: whether inactive borrowers should be left out of "Send all" (messaging rule, needs approval).
+
+## UX list, follow-up
+
+Added: first-time setup checklist; empty states with a next step; failed "load more" keeps loaded rows and stops retrying; loan form reads the figures back and flags a shortfall at the end date (display only); collect button shows the amount; success message shows amount and balance; warning when the loan was already paid today (collectors now see today's total for the scanned loan); short saved messages.
+
+Not built, needs approval: owner name at registration (new field), borrower documents (file storage and privacy), extra authorization for destructive actions, new dashboard money totals, column sorting and search on Loans and Payments (database indexes).
+
+The scores below were not re-assessed after these changes.
 
 ## Scores
 

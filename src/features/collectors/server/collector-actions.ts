@@ -194,6 +194,7 @@ export async function collectScannedPaymentAction(formData: FormData) {
   }
 
   let duplicate = false;
+  let receipt = "";
   let automaticSms: AutomaticPaymentSmsResult = { status: "disabled" };
 
   try {
@@ -208,6 +209,12 @@ export async function collectScannedPaymentAction(formData: FormData) {
     });
     duplicate = result.duplicate;
     if (!result.duplicate) {
+      const money = new Intl.NumberFormat("en-LK", {
+        currency: session.currency || "LKR",
+        currencyDisplay: "code",
+        style: "currency",
+      });
+      receipt = ` ${money.format(amount)} received. ${money.format(result.remainingAmount)} still to pay.`;
       automaticSms = await sendAutomaticPaymentSms({
         lenderId: session.lenderId,
         loanId: result.loanId,
@@ -234,7 +241,7 @@ export async function collectScannedPaymentAction(formData: FormData) {
     "success",
     duplicate
       ? "This payment was already recorded. No duplicate was added."
-      : paymentSuccessMessage(automaticSms),
+      : `${paymentSuccessMessage(automaticSms)}${receipt}`,
   );
 }
 

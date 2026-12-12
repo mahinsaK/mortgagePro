@@ -85,6 +85,7 @@ export function BorrowerLoansGrid({ completedOnly = false, loans }: { completedO
         <LoanDetailsDialog
           loan={selectedLoan}
           onClose={() => setSelectedLoan(null)}
+          showBorrowerLink={false}
         />
       ) : null}
     </>
